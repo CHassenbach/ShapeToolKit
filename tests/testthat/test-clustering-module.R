@@ -34,6 +34,14 @@ test_that("clustering module supports distance-threshold clustering", {
   })
 })
 
+test_that("clustering module computes the elbow analysis and reports the optimal k", {
+  data <- make_cluster_data()
+  shiny::testServer(clustering_server, args = list(data_reactive = shiny::reactive(data)), {
+    session$setInputs(x_col = "x", y_col = "y", scale = FALSE, max_k = 5, run_elbow = 1)
+    expect_match(output$elbow_summary, "Optimal k")
+  })
+})
+
 test_that("clustering module refuses identical X and Y variables", {
   data <- make_cluster_data()
   shiny::testServer(clustering_server, args = list(data_reactive = shiny::reactive(data)), {
