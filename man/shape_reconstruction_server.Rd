@@ -4,7 +4,7 @@
 \alias{shape_reconstruction_server}
 \title{Shape Reconstruction Module Server}
 \usage{
-shape_reconstruction_server(id)
+shape_reconstruction_server(id, store = NULL)
 }
 \arguments{
 \item{id}{Module id}

@@ -2,6 +2,11 @@
 
 ## ShapeToolKit 0.1.0
 
+* A Shape Analysis run now shares its PCA model with the Plotting, Shape
+  Reconstruction and PC Contributions tabs for the same session. They load the
+  model automatically, so it no longer has to be selected again. File selection
+  remains available.
+
 * Image Processing has a new "Split / Cut Images" tab. It exposes
   `split_image()` (vertical or horizontal split, with optional mirroring of
   the parts) and `cut_image_right_half()` (keep the left or right side, with an

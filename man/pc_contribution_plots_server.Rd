@@ -4,7 +4,7 @@
 \alias{pc_contribution_plots_server}
 \title{PC Contribution Plots Module Server}
 \usage{
-pc_contribution_plots_server(id)
+pc_contribution_plots_server(id, store = NULL)
 }
 \arguments{
 \item{id}{Module id}

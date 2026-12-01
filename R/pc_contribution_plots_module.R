@@ -76,7 +76,7 @@ pc_contribution_plots_ui <- function(id) {
 #'
 #' @param id Module id
 #' @export
-pc_contribution_plots_server <- function(id) {
+pc_contribution_plots_server <- function(id, store = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
@@ -84,6 +84,21 @@ pc_contribution_plots_server <- function(id) {
     loaded_model  <- reactiveVal(NULL)
     panel_data    <- reactiveVal(NULL)
     shinyfiles_ready <- reactiveVal(FALSE)
+
+    # Load the model published by Shape Analysis into this session's store
+    if (!is.null(store)) {
+      observeEvent(store$model_dir, {
+        req(store$model_dir)
+        model <- tryCatch(
+          load_reconstruction_csv(store$model_dir, validate = TRUE, verbose = FALSE),
+          error = function(e) NULL
+        )
+        if (!is.null(model)) {
+          loaded_model(model)
+          panel_data(NULL)
+        }
+      })
+    }
 
     # --- Try shinyFiles ---
     observe({

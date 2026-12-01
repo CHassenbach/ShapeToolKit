@@ -721,8 +721,10 @@ plotting_ui <- function(id) {
 #'
 #' @param id Module id
 #' @param data_reactive A reactive function returning a data.frame from Data Import
+#' @param store Optional per-session shared store (a `reactiveValues` object). When
+#'   `store$model_dir` is set, the PCA model is loaded from that folder.
 #' @export
-plotting_server <- function(id, data_reactive) {
+plotting_server <- function(id, data_reactive, store = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
@@ -746,6 +748,15 @@ plotting_server <- function(id, data_reactive) {
     hover_shape_coords <- reactiveVal(NULL)
     hover_point_info <- reactiveVal(NULL)
     pca_model_file_path <- reactiveVal("")
+
+    # Load the PCA model published by Shape Analysis into this session's store
+    if (!is.null(store)) {
+      observeEvent(store$model_dir, {
+        req(store$model_dir)
+        model <- load_pca_model_for_plotting(store$model_dir)
+        if (!is.null(model)) pca_model(model)
+      })
+    }
     observe({
       if (isTRUE(input$mode_3d) && isTRUE(input$specimen_viewer) && isTRUE(input$interactive_mode)) {
         updateCheckboxInput(session, "interactive_mode", value = FALSE)

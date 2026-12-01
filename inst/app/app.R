@@ -71,18 +71,21 @@ ui <- dashboardPage(
 )
 
 server <- function(input, output, session) {
+  # Per-session store shared between tabs (Shape Analysis publishes, others consume)
+  model_store <- shiny::reactiveValues(model_dir = NULL)
+
   # Initialize modules
   ShapeToolKit::image_processing_server("img")
   ShapeToolKit::split_cut_server("sc")
   ShapeToolKit::complete_shapes_server("cs")
   ShapeToolKit::morph_shapes_server("ms")
-  ShapeToolKit::shape_analysis_server("sa")
-  ShapeToolKit::shape_reconstruction_server("sr")
-  ShapeToolKit::pc_contribution_plots_server("pcp")
+  ShapeToolKit::shape_analysis_server("sa", store = model_store)
+  ShapeToolKit::shape_reconstruction_server("sr", store = model_store)
+  ShapeToolKit::pc_contribution_plots_server("pcp", store = model_store)
 
   # Data Import provides data for plotting
   imported <- ShapeToolKit::data_import_server("di")  # list with $data reactive
-  ShapeToolKit::plotting_server("pl", data_reactive = imported$data)
+  ShapeToolKit::plotting_server("pl", data_reactive = imported$data, store = model_store)
   ShapeToolKit::distribution_server("dist", data_reactive = imported$data)
   ShapeToolKit::gap_detection_server("gd")
   ShapeToolKit::pca_saturation_server("pca_sat")

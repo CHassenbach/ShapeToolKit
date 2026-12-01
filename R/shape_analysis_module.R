@@ -103,8 +103,10 @@ shape_analysis_ui <- function(id) {
 #' Server counterpart for the Shape Analysis Module.
 #'
 #' @param id Module id
+#' @param store Optional per-session shared store (a `reactiveValues` object). When
+#'   supplied, a successful run publishes its PCA model folder as `store$model_dir`.
 #' @export
-shape_analysis_server <- function(id) {
+shape_analysis_server <- function(id, store = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
@@ -459,6 +461,9 @@ shape_analysis_server <- function(id) {
 
       if (!is.null(results())) {
         showNotification("Shape analysis completed.", type = "message")
+        if (!is.null(store) && !is.null(res$reconstruction_files$rotation)) {
+          store$model_dir <- dirname(res$reconstruction_files$rotation)
+        }
       }
     }
     observeEvent(input$run, {

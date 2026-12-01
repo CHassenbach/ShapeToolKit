@@ -164,7 +164,7 @@ shape_reconstruction_ui <- function(id) {
 #'
 #' @param id Module id
 #' @export
-shape_reconstruction_server <- function(id) {
+shape_reconstruction_server <- function(id, store = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
     
@@ -172,6 +172,18 @@ shape_reconstruction_server <- function(id) {
     loaded_model <- reactiveVal(NULL)
     reconstructed_shape <- reactiveVal(NULL)
     batch_shapes <- reactiveVal(NULL)
+
+    # Load the model published by Shape Analysis into this session's store
+    if (!is.null(store)) {
+      observeEvent(store$model_dir, {
+        req(store$model_dir)
+        model <- tryCatch(
+          load_reconstruction_csv(store$model_dir, validate = TRUE, verbose = FALSE),
+          error = function(e) NULL
+        )
+        if (!is.null(model)) loaded_model(model)
+      })
+    }
     
     # Package availability
     shinyfiles_ready <- reactiveVal(FALSE)
