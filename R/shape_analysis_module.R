@@ -243,11 +243,11 @@ shape_analysis_server <- function(id) {
 
     observeEvent(shinyfiles_ready(), ignoreInit = FALSE, handlerExpr = {
       if (!isTRUE(shinyfiles_ready())) return()
-      shinyFiles::shinyDirChoose(input, id = "shape_dir_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "shape_dir_btn", roots = stk_file_roots(), session = session)
     })
     observeEvent(input$shape_dir_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$shape_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$shape_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) shape_dir(as.character(sel))
     })
     output$shape_dir_selected <- renderText({
@@ -268,11 +268,11 @@ shape_analysis_server <- function(id) {
     out_dir <- reactiveVal(getwd())
     observeEvent(shinyfiles_ready(), ignoreInit = FALSE, handlerExpr = {
       if (!isTRUE(shinyfiles_ready())) return()
-      shinyFiles::shinyDirChoose(input, id = "out_dir_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "out_dir_btn", roots = stk_file_roots(), session = session)
     })
     observeEvent(input$out_dir_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$out_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$out_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) out_dir(as.character(sel))
     })
     output$out_dir_selected <- renderText({

@@ -264,13 +264,13 @@ morph_shapes_server <- function(id) {
     observeEvent(rv$shinyfiles_ready, ignoreInit = FALSE, {
       if (!rv$shinyfiles_ready) return()
       
-      shinyFiles::shinyDirChoose(input, id = "output_dir_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "output_dir_btn", roots = stk_file_roots(), session = session)
     })
     
     observeEvent(input$output_dir_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$output_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$output_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_output_dir(as.character(sel))
       }

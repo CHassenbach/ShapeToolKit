@@ -457,11 +457,11 @@ data_import_server <- function(id) {
     shape_dir_path <- reactiveVal("")
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      shinyFiles::shinyDirChoose(input, id = "shape_dir", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "shape_dir", roots = stk_file_roots(), session = session)
     })
     observeEvent(input$shape_dir, {
       req(shinyfiles_ready())
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$shape_dir), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$shape_dir), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0) shape_dir_path(as.character(sel))
     })
     output$shape_dir_txt <- renderText({
@@ -477,11 +477,11 @@ data_import_server <- function(id) {
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
       # Configure save dialog (omit defaultFile for compatibility with older shinyFiles)
-      shinyFiles::shinyFileSave(input, id = "save_excel_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyFileSave(input, id = "save_excel_btn", roots = stk_file_roots(), session = session)
     })
     observeEvent(input$save_excel_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      save_path_df <- try(shinyFiles::parseSavePath(stk_file_roots(session)(), input$save_excel_btn), silent = TRUE)
+      save_path_df <- try(shinyFiles::parseSavePath(stk_file_roots(), input$save_excel_btn), silent = TRUE)
       if (inherits(save_path_df, "try-error") || is.null(save_path_df) || nrow(save_path_df) == 0) {
         output$save_status <- renderText("Save cancelled or invalid path."); return()
       }

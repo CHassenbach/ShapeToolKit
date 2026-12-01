@@ -116,12 +116,12 @@ overview_server <- function(id, data_reactive) {
     export_dir_path <- reactiveVal("")
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- stk_file_roots(session)
+      roots <- stk_file_roots()
       shinyFiles::shinyDirChoose(input, id = "export_dir", roots = roots, session = session)
     })
     observeEvent(input$export_dir, {
       req(shinyfiles_ready())
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$export_dir), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$export_dir), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0) export_dir_path(as.character(sel))
     })
     output$export_dir_txt <- renderText({

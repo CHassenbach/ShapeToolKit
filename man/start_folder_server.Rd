@@ -13,6 +13,7 @@ start_folder_server(id)
 `NULL`, invisibly. Called for its side effects.
 }
 \description{
-Stores the chosen folder in `session$userData` so all module sessions can
-read it.
+Stores the chosen folder for the running app. shinyFiles reads its roots
+when a chooser is created, so the new folder applies after the page is
+reloaded; the server shows a prompt to do so.
 }

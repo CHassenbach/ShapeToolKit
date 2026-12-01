@@ -763,13 +763,13 @@ plotting_server <- function(id, data_reactive) {
 
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      shinyFiles::shinyDirChoose(input, id = "rotation_out_dir_btn", roots = stk_file_roots(session), session = session)
-      shinyFiles::shinyDirChoose(input, id = "html_export_dir_btn",  roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "rotation_out_dir_btn", roots = stk_file_roots(), session = session)
+      shinyFiles::shinyDirChoose(input, id = "html_export_dir_btn",  roots = stk_file_roots(), session = session)
     })
 
     observeEvent(input$rotation_out_dir_btn, {
       req(shinyfiles_ready())
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$rotation_out_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$rotation_out_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0 && nzchar(sel)) {
         rotation_out_dir(normalizePath(as.character(sel), winslash = "/"))
       }
@@ -777,7 +777,7 @@ plotting_server <- function(id, data_reactive) {
 
     observeEvent(input$html_export_dir_btn, {
       req(shinyfiles_ready())
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$html_export_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$html_export_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0 && nzchar(sel)) {
         html_export_dir(normalizePath(as.character(sel), winslash = "/"))
       }
@@ -820,7 +820,7 @@ plotting_server <- function(id, data_reactive) {
       shinyFiles::shinyFileChoose(
         input, 
         id = "pca_model_file_btn", 
-        roots = stk_file_roots(session), 
+        roots = stk_file_roots(), 
         session = session,
         filetypes = c("csv", "CSV")
       )
@@ -830,7 +830,7 @@ plotting_server <- function(id, data_reactive) {
     observeEvent(input$pca_model_file_btn, {
       req(shinyfiles_ready())
       
-      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(session)(), input$pca_model_file_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(), input$pca_model_file_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && nrow(sel) > 0) {
         pca_model_file_path(as.character(sel$datapath[1]))
       }

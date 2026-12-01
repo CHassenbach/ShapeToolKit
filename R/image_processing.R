@@ -107,13 +107,13 @@ image_processing_server <- function(id) {
     # Setup folder chooser when shinyFiles becomes available
     observeEvent(shinyfiles_ready(), ignoreInit = FALSE, handlerExpr = {
       if (!isTRUE(shinyfiles_ready())) return()
-      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = stk_file_roots(session), session = session)
-      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = stk_file_roots(), session = session)
+      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = stk_file_roots(), session = session)
     })
 
     observeEvent(input$folder_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$folder_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$folder_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_folder(as.character(sel))
       }
@@ -121,7 +121,7 @@ image_processing_server <- function(id) {
 
     observeEvent(input$outdir_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$outdir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$outdir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_output_dir(as.character(sel))
       }

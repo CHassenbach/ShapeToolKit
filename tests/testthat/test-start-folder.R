@@ -1,7 +1,9 @@
-make_session <- function(start = NULL) {
-  session <- list(userData = new.env())
-  session$userData$stk_start_dir <- shiny::reactiveVal(start)
-  session
+reset_start_dir <- function() stk_set_start_dir(NULL)
+
+temp_dir <- function() {
+  dir <- tempfile("start-folder-")
+  dir.create(dir)
+  dir
 }
 
 mock_volumes <- function(env = parent.frame()) {
@@ -12,27 +14,37 @@ mock_volumes <- function(env = parent.frame()) {
   )
 }
 
+test_that("roots are a plain named vector, as shinyFiles requires", {
+  mock_volumes()
+  reset_start_dir()
+  roots <- stk_file_roots()
+  expect_true(is.character(roots))
+  expect_false(is.function(roots))
+  expect_true(all(c("Data", "Home", "Working Dir") %in% names(roots)))
+})
+
 test_that("a set start folder becomes the first root", {
   mock_volumes()
-  start <- withr::local_tempdir()
-  roots <- stk_file_roots(make_session(start))()
+  reset_start_dir()
+  start <- temp_dir()
+  stk_set_start_dir(start)
+  roots <- stk_file_roots()
   expect_equal(names(roots)[1], "Start folder")
   expect_equal(unname(roots[[1]]), start)
   expect_true("Data" %in% names(roots))
 })
 
-test_that("roots are built on each call so a later start folder is picked up", {
+test_that("clearing the start folder removes it from the roots", {
   mock_volumes()
-  session <- make_session(NULL)
-  roots_fn <- stk_file_roots(session)
-  expect_false("Start folder" %in% names(roots_fn()))
-  session$userData$stk_start_dir(withr::local_tempdir())
-  expect_equal(names(roots_fn())[1], "Start folder")
+  reset_start_dir()
+  stk_set_start_dir(temp_dir())
+  stk_set_start_dir(NULL)
+  expect_false("Start folder" %in% names(stk_file_roots()))
 })
 
 test_that("a start folder that no longer exists is ignored", {
   mock_volumes()
-  missing <- file.path(withr::local_tempdir(), "gone")
-  roots <- stk_file_roots(make_session(missing))()
-  expect_false("Start folder" %in% names(roots))
+  reset_start_dir()
+  stk_set_start_dir(file.path(temp_dir(), "gone"))
+  expect_false("Start folder" %in% names(stk_file_roots()))
 })

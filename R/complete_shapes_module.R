@@ -234,7 +234,7 @@ complete_shapes_server <- function(id) {
     observeEvent(rv$shinyfiles_ready, ignoreInit = FALSE, {
       if (!rv$shinyfiles_ready) return()
       
-      roots <- stk_file_roots(session)
+      roots <- stk_file_roots()
       shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = roots, session = session)
       shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = roots, session = session)
     })
@@ -243,7 +243,7 @@ complete_shapes_server <- function(id) {
     observeEvent(input$folder_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$folder_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$folder_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         rv$selected_folder <- as.character(sel)
       }
@@ -253,7 +253,7 @@ complete_shapes_server <- function(id) {
     observeEvent(input$outdir_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$outdir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$outdir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         rv$selected_output_dir <- as.character(sel)
       }

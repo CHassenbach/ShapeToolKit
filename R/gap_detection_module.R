@@ -622,7 +622,7 @@ gap_detection_server <- function(id, pca_data = NULL) {
       shinyFiles::shinyDirChoose(
         input,
         id = "browse_folder",
-        roots = stk_file_roots(session),
+        roots = stk_file_roots(),
         session = session
       )
     })
@@ -631,7 +631,7 @@ gap_detection_server <- function(id, pca_data = NULL) {
     observeEvent(input$browse_folder, {
       req(shinyfiles_ready())
       
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$browse_folder), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$browse_folder), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0) {
         updateTextInput(session, "output_folder", value = as.character(sel))
       }

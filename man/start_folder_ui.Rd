@@ -14,6 +14,6 @@ A UI element for the sidebar.
 }
 \description{
 Lets the user pick one folder that every file or folder chooser in the app
-opens in for the rest of the session. The choice is not saved between
-sessions.
+opens in. The choice is kept while the app runs and applies after the page
+is reloaded.
 }

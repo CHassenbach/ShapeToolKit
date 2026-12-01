@@ -117,7 +117,7 @@ pc_contribution_plots_server <- function(id) {
       shinyFiles::shinyFileChoose(
         input,
         id = "model_file_btn",
-        roots = stk_file_roots(session),
+        roots = stk_file_roots(),
         session = session,
         filetypes = c("csv", "CSV")
       )
@@ -125,7 +125,7 @@ pc_contribution_plots_server <- function(id) {
 
     observeEvent(input$model_file_btn, {
       req(shinyfiles_ready())
-      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(session)(), input$model_file_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(), input$model_file_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && nrow(sel) > 0) {
         model_file_path(as.character(sel$datapath[1]))
       }

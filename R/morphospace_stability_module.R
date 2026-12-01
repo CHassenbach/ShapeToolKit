@@ -321,12 +321,12 @@ morphospace_stability_server <- function(id) {
 
     shiny::observe({
       if (!requireNamespace("shinyFiles", quietly = TRUE)) return()
-      shinyFiles::shinyDirChoose(input, id = "shape_dir_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "shape_dir_btn", roots = stk_file_roots(), session = session)
     })
 
     shiny::observeEvent(input$shape_dir_btn, {
       if (!requireNamespace("shinyFiles", quietly = TRUE)) return()
-      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$shape_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$shape_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         shape_dir(as.character(sel))
       }
