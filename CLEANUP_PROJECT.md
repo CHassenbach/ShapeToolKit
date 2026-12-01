@@ -269,7 +269,11 @@ Shared infrastructure to add:
       - [x] Clustering elbow analysis button (optimal k output) - 2026-12-06
       - [x] Complete shapes process (folder run writes outputs and summary) - 2026-12-06
       - [x] PC contributions model info and PC selector from the shared store - 2026-12-06
-      - [ ] Remaining modules (see work log)
+      - [x] PCA saturation RDS upload reports specimens and PC axes - 2026-12-07
+      - [x] Morph shapes upload info and split-and-morph run writes outputs - 2026-12-07
+      - [ ] Remaining modules: shape reconstruction, morphospace stability, gap
+            detection, shape analysis, shape panel, plotting, data explorer, data
+            import, image processing (see work log)
 - [ ] Smoke test: app starts, all tabs render
 - [ ] Verify every app feature manually; log results here
 
@@ -313,6 +317,10 @@ Shared infrastructure to add:
 | 2026-12-06 | 6, testServer | Added `testServer` tests in tests/testthat/test-complete-shapes-module.R (no folder returns NULL; a run over a chosen folder returns a summary with 1 successful file and writes one output) and tests/testthat/test-pc-contribution-plots-module.R (published store model shows coefficients and PC selector). Both files pass. Full suite run file by file: all files pass, except test-shape-import-fallback.R, which halts the R process when run in a loop with the silent reporter but passes alone with the summary reporter. Not committed. |
 | 2026-12-06 | 6, testServer | Added `shiny::testServer()` tests for `split_cut_server` in tests/testthat/test-split-cut-module.R: no-folder guard returns NULL; split run via mocked `shinyFiles::parseDirPath` returns a `split_image_result` with the two halves; cut mode (side = left) returns a `cut_image_result`. Split-cut file: 14 expectations pass, 0 fail (1 environment warning: Shiny built under R 4.5.3). Not committed. |
 | 2026-12-01 | 4 | Split/cut Images UI in Image Processing: R/split_cut_module.R `split_cut_ui`/`split_cut_server`, tab `split_cut`, wired in inst/app/app.R and `stk_section_packages()`. Mode switch for `split_image` (direction, position, mirror parts, suffixes) and `cut_image_right_half` (side, offset). Tests in test-split-cut-module.R (split naming/widths, custom suffix, cut right half). NAMESPACE regenerated (2 exports). NEWS.md updated. Full suite: 892 pass / 0 fail / 0 error / 2 skip. Not committed. Known: the module server is not covered by testServer. App smoke test: HTTP 200 and the menu item renders. |
+| 2026-12-07 | 6, debug output | Removed the leftover `cat()`/`print()` split debug block and the "for debugging" comment from R/morph_shapes_module.R (split step). `verbose = TRUE` is kept: it only emits `message()` progress. Other `print()` calls in modules are plot renders inside `renderPlot`, not debug output. |
+| 2026-12-07 | 6, morph filenames | Fixed `.generate_morph_filename()` in R/morph_shapes.R: `{step}` is now substituted directly and `{step:0Nd}` is zero-padded with `formatC()`; the `sprintf()` on the whole pattern is gone. The default module pattern `shape_morphed_{step}` used to raise "one argument not used by format" and "NAs introduced by coercion" warnings. Tests in tests/testthat/test-morph-shapes.R. |
+| 2026-12-07 | 6, testServer | Added `testServer` tests in tests/testthat/test-morph-shapes-module.R: an uploaded PNG reports its dimensions, and a split-and-morph run (synthetic 80x40 image, vertical split) returns a processing summary and writes morphed files to the output subfolder (run in a temp working directory). Full suite (`testthat::test_local`): no failures or errors; 2 skips and 1 environment warning unchanged. Not committed. |
+| 2026-12-07 | 6, testServer | Added `testServer` test for the PCA saturation upload in tests/testthat/test-pca-saturation-module.R (uploaded RDS PCA reports specimens and PC axes). Full suite passes. Not committed. Still open: testServer for the other modules listed in Phase 6, unit tests per exported function, app smoke test, manual walkthrough. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 
