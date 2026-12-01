@@ -1505,13 +1505,15 @@ shape_plot <- function(data,
 
   # Arrowed axes through origin
   plot <- plot +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x_range[1] - x_expand, xend = x_range[2] + x_expand, y = 0, yend = 0),
-      arrow = grid::arrow(length = grid::unit(0.3, "cm")), color = axis_col, size = lw
+    ggplot2::annotate(
+      "segment",
+      x = x_range[1] - x_expand, xend = x_range[2] + x_expand, y = 0, yend = 0,
+      arrow = grid::arrow(length = grid::unit(0.3, "cm")), colour = axis_col, linewidth = lw
     ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(y = y_range[1] - y_expand, yend = y_range[2] + y_expand, x = 0, xend = 0),
-      arrow = grid::arrow(length = grid::unit(0.3, "cm")), color = axis_col, size = lw
+    ggplot2::annotate(
+      "segment",
+      x = 0, xend = 0, y = y_range[1] - y_expand, yend = y_range[2] + y_expand,
+      arrow = grid::arrow(length = grid::unit(0.3, "cm")), colour = axis_col, linewidth = lw
     )
 
   # Tick marks
