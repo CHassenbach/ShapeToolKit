@@ -32,11 +32,13 @@ ui <- dashboardPage(
         menuSubItem("Data Explorer", tabName = "data_explorer"),
         menuSubItem("Gap Analysis", tabName = "gap_detection"),
         menuSubItem("Morphospace Stability", tabName = "morphospace_stability"),
-        menuSubItem("PCA Saturation", tabName = "pca_saturation")
+        menuSubItem("PCA Saturation", tabName = "pca_saturation"),
+        menuSubItem("Clustering", tabName = "clustering")
       ),
       menuItem("4. Visualization", icon = icon("chart-line"),
         menuSubItem("Data Import", tabName = "data_import"),
         menuSubItem("Plotting", tabName = "plotting"),
+        menuSubItem("Distributions", tabName = "distribution"),
         menuSubItem("Shape Panel", tabName = "shape_panel"),
         menuSubItem("Overview", tabName = "overview")
       ),
@@ -54,8 +56,10 @@ ui <- dashboardPage(
   tabItem(tabName = "pc_contribution_plots", ShapeToolKit::pc_contribution_plots_ui("pcp")),
   tabItem(tabName = "data_import",      ShapeToolKit::data_import_ui("di")),
   tabItem(tabName = "plotting",         ShapeToolKit::plotting_ui("pl")),
+  tabItem(tabName = "distribution",     ShapeToolKit::distribution_ui("dist")),
   tabItem(tabName = "gap_detection",    ShapeToolKit::gap_detection_ui("gd")),
   tabItem(tabName = "pca_saturation",   ShapeToolKit::pca_saturation_ui("pca_sat")),
+  tabItem(tabName = "clustering",       ShapeToolKit::clustering_ui("clu")),
   tabItem(tabName = "morphospace_stability", ShapeToolKit::morphospace_stability_ui("msd")),
   tabItem(tabName = "overview",         ShapeToolKit::overview_ui("ov")),
   tabItem(tabName = "shape_panel",      ShapeToolKit::shape_panel_ui("sp")),
@@ -76,8 +80,10 @@ server <- function(input, output, session) {
   # Data Import provides data for plotting
   imported <- ShapeToolKit::data_import_server("di")  # list with $data reactive
   ShapeToolKit::plotting_server("pl", data_reactive = imported$data)
+  ShapeToolKit::distribution_server("dist", data_reactive = imported$data)
   ShapeToolKit::gap_detection_server("gd")
   ShapeToolKit::pca_saturation_server("pca_sat")
+  ShapeToolKit::clustering_server("clu", data_reactive = imported$data)
   ShapeToolKit::morphospace_stability_server("msd")
   ShapeToolKit::overview_server("ov", data_reactive = imported$data)
   ShapeToolKit::shape_panel_server("sp", data_reactive = imported$data)

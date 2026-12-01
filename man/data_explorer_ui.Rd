@@ -11,7 +11,9 @@ data_explorer_ui(id)
 }
 \description{
 Interactive data analysis tab with independent, self-contained panels for
-distribution plots, scatter + custom regression, correlation analysis,
-group comparison tests, and disparity analysis (PC morphospace via dispRity).
+scatter + custom regression, correlation analysis, group comparison tests,
+and disparity analysis (PC morphospace via dispRity).
 Each panel has its own configuration controls and its own run button.
+Distribution plots live in the Visualization section (see
+`distribution_ui()`).
 }

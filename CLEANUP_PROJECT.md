@@ -228,13 +228,16 @@ Shared infrastructure to add:
       (smoke-tested: HTTP 200, all sections render)
 - [x] Single app source of truth: deleted stale root `app.R`; removed the
       root-app fallback from `run_shape_app()`
-- [ ] Split data explorer: stats features stay in Statistics; distribution
-      plots move to Visualization
+- [x] Split data explorer: stats features stay in Statistics; distribution
+      plots move to Visualization (R/distribution_module.R, shared helpers in
+      R/explorer_helpers.R)
 - [ ] Rebuild Overview on plotting-module infrastructure
 - [ ] Build UI for `split_image`/`cut_image_right_half` in Image Processing
       (currently programmatic API only)
 - [ ] Central shared data store across tabs
-- [ ] Wire clustering tab in Statistics using `cluster_plot()`/`elbow_plot()`
+- [x] Wire clustering tab in Statistics using `cluster_plot()`/`elbow_plot()`
+      (R/clustering_module.R; Statistics > Clustering; tests in
+      test-clustering-module.R)
 
 ### Phase 5 - Unified styling
 - [ ] Create `R/app_theme.R` (CSS + layout helpers)
@@ -280,6 +283,9 @@ Shared infrastructure to add:
 | 2026-12-02 | 3, dead-code prune | Removed 194 unused top-level vendored Momocs functions (R/momocs_*.R) and stripped commented-out R code and the stale TODO. The first reachability scan missed calls from unexported functions, so 31 live helpers were restored from HEAD after R CMD check reported undefined globals. NEWS.md breaking entry extended. Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. App not smoke-tested after this step. Known: duplicate `is_slidings` in R/momocs_cl-helpers.R left as-is. |
 | 2026-12-02 | 3, NAMESPACE reduction | Unexported the Momocs-derived `coo_*`, `calibrate_*`, `PCA2shp_*` and `is_*` families (roxygen `@noRd`; S3 methods kept exported). Their Rd pages were removed and the cross-links in `efourier`, `get_chull_area` and coo utilities were converted to `\code{}`. NAMESPACE 254 -> 120 exports. Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. Vendored pruning and commented-out code/TODO cleanup remain open. |
   | 2026-12-01 | 2, alphahull + AGENTS.md | alphahull moved from Imports to Suggests; 2D gap-detection default `hull_type` changed to `"convex"` (R/gap_detection.R, R/gap_detection_module.R UI default); roxygen and Rd regenerated; NEWS.md entry; new test in tests/testthat/test-gap-detection.R. Created AGENTS.md (replaces root copilot-instructions.md, which was deleted; AGENTS.md is buildignored). Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. |
+| 2026-12-03 | 4 | Clustering tab added to Statistics (R/clustering_module.R: `clustering_ui`/`clustering_server` wrapping `cluster_plot()` and `elbow_plot()`, PNG/CSV downloads, server returns `result` reactive). Wired in inst/app/app.R. `size` -> `linewidth` for lines in `elbow_plot`. Tests in test-clustering-module.R (k-means, distance threshold, identical X/Y guard). App UI smoke check: menu, tab and outputs present. Test suite: 873 pass / 0 fail / 0 error / 2 skip. Not committed. Known: elbow analysis button has no test; shared `shape_plot` still uses `aes_string`. |
+| 2026-12-04 | 4 | Split data explorer: distribution plots moved out of Statistics > Data Explorer into Visualization > Distributions (R/distribution_module.R `distribution_ui`/`distribution_server`, tab `distribution`, wired in inst/app/app.R). Shared panel/appearance/palette/theme/download helpers moved to R/explorer_helpers.R. Data explorer keeps scatter, correlation, group tests and disparity. Tests in test-distribution-module.R (grouped boxplot, multi-column violin, histogram). Full suite run: no failures or errors. Not committed. Downloads for distributions still use the `data_explorer_dp_` filename prefix. |
+
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 
@@ -310,8 +316,8 @@ Shared infrastructure to add:
 
 **Branch state:** `clean-up`, all work since commit `827ca97` is **uncommitted**
 (modified tracked files plus untracked `R/package_install_prompt.R`,
-`R/start_folder.R`, their man pages and two test files). Decide whether to commit
-per phase before starting new work.
+`R/start_folder.R`, `R/clustering_module.R`, their man pages and test files).
+Decide whether to commit per phase before starting new work.
 
 **Done this session:**
 - Resolved the R CMD check code-analysis NOTE (Phase 2 item, now ticked):
@@ -344,7 +350,8 @@ per phase before starting new work.
    to Suggests.
 3. Phase 3: prune vendored Momocs code. Trace transitive calls, S3 methods and
    exported APIs first; the ~97% estimate must not be used as a deletion target.
-4. Phase 4 items, then Phase 5 styling and Phase 6 tests.
+4. Phase 4 remaining items (data explorer split, Overview rebuild, image
+   split/cut UI, central data store), then Phase 5 styling and Phase 6 tests.
 5. Manual browser walkthrough of the start-folder control and install prompt
    (both still pending), and a vignette build once Pandoc is available.
 
