@@ -13,6 +13,17 @@ test_that("tps2coo returns no curves when none are present", {
   expect_null(res$cur)
 })
 
+test_that("tps2coo reads curves that follow the landmarks", {
+  tps <- c("LM=2", "0 0", "1 1", "CURVES=2",
+           "POINTS=3", "2 0", "3 0", "4 0",
+           "POINTS=2", "5 5", "6 6")
+  res <- tps2coo(tps, curves = TRUE)
+  expect_equal(nrow(res$coo), 2)
+  expect_length(res$cur, 2)
+  expect_equal(dim(res$cur[[1]]), c(3, 2))
+  expect_equal(unname(res$cur[[2]][2, ]), c(6, 6))
+})
+
 test_that("import_tps names each specimen after its IMAGE line", {
   tps_file <- tempfile(fileext = ".tps")
   on.exit(unlink(tps_file), add = TRUE)

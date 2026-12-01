@@ -562,15 +562,16 @@ tps2coo <- function(tps, curves=TRUE){
   # some tps files (for outlines?) have a special
   # format with no LM= but POINTS=
   gPOINTS <- grep("POINTS=", tps)
-  if (length(gPOINTS)>0){
-    coo.nb <- tps[gPOINTS] %>% gsub("POINTS=", "", .) %>% as.numeric()
+  if (length(gPOINTS)>0 && !grepl("^LM=", tps[1])){
+    coo.nb <- as.numeric(gsub("POINTS=", "", tps[gPOINTS[1]]))
   } else {
     coo.nb <- as.numeric(gsub("LM=", "", tps[1]))
   }
   # we read "SCALE=", if any
   scale  <- as.numeric(gsub("SCALE=", "", grep("SCALE=", tps, value=TRUE)))
   # removes the first line "LM=" and, if any, "IMAGE=", "ID=" and "SCALE=" lines
-  rm.ids <- c(1, grep("IMAGE|ID|SCALE|OUTLINES|POINTS", tps))
+  # "POINTS=" lines are kept: they mark the start of each curve
+  rm.ids <- c(1, grep("IMAGE|ID|SCALE|OUTLINES", tps))
   tps <- tps[-rm.ids]
   # this function turns lines of coordinates into a shp
   lines2shp <- function(l) {

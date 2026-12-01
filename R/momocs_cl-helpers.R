@@ -111,13 +111,13 @@ which_out.Coe <- function(x, conf=1e-3, nax=0.99, ...){
 
 #' @export
 which_out.Ldk <- function(x, conf=1e-3, ...){
-  arr <- x$coo %>% l2a %>% apply(1:2, function(.) dnorm(., mean(.), sd(.)))
+  arr <- x$coo %>% l2a %>% apply(1:2, function(v) dnorm(v, mean(v), sd(v)))
   out <- which(arr < conf, arr.ind=TRUE)
   if (nrow(out)==0){
     return(NA)
   } else {
-    message("found ", nrow(arr), " possible outliers")
-    data.frame(shape=names(x)[out[, 1]],
+    message("found ", nrow(out), " possible outliers")
+    data.frame(shape=names(x$coo)[out[, 1]],
                id=out[, 1],
                row=out[, 2],
                coordinate=c("x", "y")[out[, 3]])
