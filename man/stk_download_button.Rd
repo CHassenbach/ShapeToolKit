@@ -4,7 +4,7 @@
 \alias{stk_download_button}
 \title{Download button with the app's style}
 \usage{
-stk_download_button(outputId, label, block = FALSE)
+stk_download_button(outputId, label, block = FALSE, ...)
 }
 \arguments{
 \item{outputId}{Output id of the download handler.}
@@ -12,6 +12,8 @@ stk_download_button(outputId, label, block = FALSE)
 \item{label}{Button label, such as a format name (`"PNG"`).}
 
 \item{block}{Whether the button spans the full width of its container.}
+
+\item{...}{Further arguments passed to [shiny::downloadButton()].}
 }
 \value{
 A [shiny::downloadButton()] with a download icon.

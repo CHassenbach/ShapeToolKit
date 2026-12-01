@@ -8,7 +8,8 @@ stk_notify(
   message,
   type = c("message", "warning", "error"),
   duration = stk_notify_duration(type),
-  id = NULL
+  id = NULL,
+  ...
 )
 }
 \arguments{
@@ -19,6 +20,8 @@ stk_notify(
 \item{duration}{Seconds before the notification closes, or `NULL`.}
 
 \item{id}{Optional id, used to update or remove the notification later.}
+
+\item{...}{Further arguments passed to [shiny::showNotification()].}
 }
 \value{
 The notification id, invisibly, from [shiny::showNotification()].

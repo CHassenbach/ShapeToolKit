@@ -8,6 +8,9 @@ shape_reconstruction_server(id, store = NULL)
 }
 \arguments{
 \item{id}{Module id}
+
+\item{store}{Optional per-session shared store (a `reactiveValues` object). When
+supplied, the PCA model published by Shape Analysis as `store$model_dir` is loaded.}
 }
 \description{
 Server counterpart for the Shape Reconstruction Module.

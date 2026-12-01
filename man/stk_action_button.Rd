@@ -9,7 +9,8 @@ stk_action_button(
   label,
   role = c("primary", "secondary", "danger"),
   icon = NULL,
-  block = FALSE
+  block = FALSE,
+  ...
 )
 }
 \arguments{
@@ -23,6 +24,8 @@ stk_action_button(
 \item{icon}{Optional icon passed to [shiny::actionButton()].}
 
 \item{block}{Whether the button spans the full width of its container.}
+
+\item{...}{Further arguments passed to [shiny::actionButton()].}
 }
 \value{
 A [shiny::actionButton()].

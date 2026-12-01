@@ -283,14 +283,14 @@ Shared infrastructure to add:
 - [ ] Verify every app feature manually; log results here
 
 ### Phase 7 - Documentation
-- [ ] Overhaul README (move deep detail to vignettes)
-- [ ] Merge useful ad-hoc md content into vignettes; delete the md files
-- [ ] Update NEWS.md
-- [ ] Regenerate roxygen docs
+- [x] Overhaul README (move deep detail to vignettes)
+- [x] Merge useful ad-hoc md content into vignettes; delete the md files
+- [x] Update NEWS.md
+- [x] Regenerate roxygen docs
 
 ### Phase 8 - Final validation
-- [ ] `R CMD check` clean (0/0/0)
-- [ ] Full test suite green
+- [x] `R CMD check` clean (0/0/0), vignette build skipped (Pandoc unavailable)
+- [x] Full test suite green
 - [ ] App walkthrough of all 4 sections
 
 ## 6. Work log
@@ -334,8 +334,12 @@ Shared infrastructure to add:
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `morphospace_stability_server` in tests/testthat/test-morphospace-stability-module.R: a run on five synthetic outlines (2 repeats, fractions 0.6 and 1) completes and reports "Analysis complete"; running with no folder, a step schedule with two JPGs, and non-numeric fractions each show the matching error. Full suite: no failures or errors. Not committed. Open in this module: the plots, summary table, axis-shift and PC-contribution outputs, the recommendation table, and the CSV/RDS downloads. |
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `gap_detection_server` in tests/testthat/test-gap-detection-module.R: a CSV of 40 specimens with PC1-PC3 loads with its counts reported; a file with one PC column and a `.txt` file are rejected; PC scores passed in from Shape Analysis are used; a small run (2 Monte Carlo and 2 bootstrap iterations, grid 50) saves a `gap_results_*.rds`; grid resolution 20 is refused. Full suite: no failures or errors. Not committed. Open in this module: the N-dimensional analysis, the manual PC-pair mode, group filtering, and the result plots and downloads. |
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `shape_analysis_server` in tests/testthat/test-shape-analysis-module.R: a run on five synthetic outlines (seed 42, 2 PCs) writes `module_analysis.xlsx` and publishes the model folder to the store (`module_analysis_pca_rotation.csv` present); running with no input folder warns and publishes nothing. Full suite: no failures or errors. Not committed. Open in this module: check shapes, the manual seed-point flow, and the downloads. |
-| 2026-12-01 | 6, smoke test | Launched the app with `run_shape_app(port = 4321, launch.browser = FALSE)` from `devtools::load_all()`. The root returns HTTP 200 (about 370 KB). The served HTML contains all 17 tab `data-value`s from inst/app/app.R (image_processing ... data_explorer). Server log shows no runtime errors on page load, only the known e1071 S3 notice and Shiny/R version warnings. Server stopped afterwards. Not committed (no file changes). Open: manual walkthrough of each feature in a browser. |
 | 2026-12-01 | 6, testServer | Added `testServer` tests for `shape_panel_server` in tests/testthat/test-shape-panel-module.R: the status alert reports no data, a missing shape column, no mapped shapes, and "3 of 3 rows have mapped shapes"; a grouped run on three synthetic circles notifies "Panel generated with 3 specimens." and shows the download button; generating without a shape column warns. Full suite: no failures or errors. Not committed. Open in this module: the per-group colour pickers, the label and grid options' effects on the plot, and the PNG/PDF export. |
+| 2026-12-01 | 7, partial | Rewrote `vignettes/getting-started.Rmd` (install, optional video packages, app sections, first analysis, overview plots); its R chunks parse (checked by parsing each chunk, pandoc unavailable). Trimmed `README.md`: new quick start (no `source('app.R')`), function list grouped by section, links to the getting-started vignette, and the morphing section with links to the guides removed. Kept the Data Explorer disparity text as its own README section until the statistics vignette exists. Checked `shape_analysis` seed behaviour and `Haug_overview(export_options = list(pdf = TRUE))` against the code. Not done: section vignettes, guide deletion, NEWS entry, `devtools::document()`. Not committed. |
+| 2026-12-01 | 6, smoke test | Launched the app with `run_shape_app(port = 4321, launch.browser = FALSE)` from `devtools::load_all()`. The root returns HTTP 200 (about 370 KB). The served HTML contains all 17 tab `data-value`s from inst/app/app.R (image_processing ... data_explorer). Server log shows no runtime errors on page load, only the known e1071 S3 notice and Shiny/R version warnings. Server stopped afterwards. Not committed (no file changes). Open: manual walkthrough of each feature in a browser. |
+| 2026-12-01 | 7 | Wrote the section vignettes `image-processing`, `shape-analysis`, `statistics` and `visualization`, each checked against its module and the function signatures; their R chunks parse (pandoc unavailable, so not knitted). `README.md`: disparity section moved to the Statistics vignette, with a Vignettes section added. Merged the useful content of the 18 root guides into the vignettes (interactive plotting, PCA saturation details), removed their entries from `.Rbuildignore`, and deleted them. `NEWS.md` entry added; `devtools::document()` regenerated the `stk_*` help pages. Test suite: 1009 pass / 0 fail / 0 error / 2 skip. Not committed. |
+| 2026-12-01 | 7, roxygen | Added the missing `@param store` to `pc_contribution_plots_server` and `shape_reconstruction_server` (R/pc_contribution_plots_module.R, R/shape_reconstruction_module.R); regenerated their Rd files. Checked the Data Import section of `vignettes/visualization.Rmd` against R/data_import.R. Not committed. |
+| 2026-12-01 | 8, R CMD check | `rcmdcheck` with `--no-build-vignettes --ignore-vignettes`: 0 errors / 0 warnings / 0 notes. Vignettes are not built here because Pandoc is unavailable. Test suite: 1009 pass / 0 fail / 0 error / 2 skip. Not committed. Open: app walkthrough of all 4 sections (manual). |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 

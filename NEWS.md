@@ -2,6 +2,11 @@
 
 ## ShapeToolKit 0.1.0
 
+* The documentation has been rewritten. The vignettes cover getting started and
+  each app section (Image Processing, Shape Analysis, Statistics and
+  Visualization). The README is shorter and links to them. The ad-hoc root
+  guides were removed, and their useful content was merged into the vignettes.
+
 * The app has a shared theme (`stk_theme_head()`) with one stylesheet for
   colours, spacing and box styling, plus `stk_box()`, a box wrapper with the
   app's default look.

@@ -151,6 +151,8 @@ shape_reconstruction_ui <- function(id) {
 #' Server counterpart for the Shape Reconstruction Module.
 #'
 #' @param id Module id
+#' @param store Optional per-session shared store (a `reactiveValues` object). When
+#'   supplied, the PCA model published by Shape Analysis as `store$model_dir` is loaded.
 #' @export
 shape_reconstruction_server <- function(id, store = NULL) {
   moduleServer(id, function(input, output, session) {
