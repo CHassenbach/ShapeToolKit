@@ -158,7 +158,7 @@ gap_detection_ui <- function(id) {
                 "Domain Hull Type",
                 choices = c("Alpha Hull (Concave)" = "alpha",
                            "Convex Hull" = "convex"),
-                selected = "alpha"
+                selected = "convex"
               ),
               br(),
               h5("Group Filtering (optional)"),

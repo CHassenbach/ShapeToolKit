@@ -56,10 +56,10 @@ Imports:
     utils,
     viridisLite,
     sf,
-    alphahull,
     geometry,
     htmlwidgets
 Suggests:
+    alphahull,
     av,
     webshot2,
     chromote,

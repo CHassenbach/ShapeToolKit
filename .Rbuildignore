@@ -14,7 +14,7 @@
 ^setup\.bat$
 ^test_.*\.R$
 ^tmp_.*\.R$
-^copilot-instructions\.md$
+^AGENTS\.md$
 ^ATTRIBUTION\.md$
 ^CITATION_GUIDE\.md$
 ^CSV_RECONSTRUCTION_IMPLEMENTATION\.md$

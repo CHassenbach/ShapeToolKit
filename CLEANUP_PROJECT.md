@@ -191,7 +191,10 @@ Shared infrastructure to add:
       - [x] Session-wide start folder: one sidebar control sets the initial
             folder for every shinyFiles chooser (R/start_folder.R); choosers
             and parsers share `stk_file_roots(session)`.
-      - [ ] Revisit alphahull optionality and its explicit fallback policy
+      - [x] Decided 2026-12-01: `alphahull` moves to Suggests; the 2D gap-detection
+            default `hull_type` becomes `"convex"` (function and app UI). Alpha
+            hull still works when the package is installed; the missing-package
+            warning now names the install command. Test: test-gap-detection.R.
 - [x] Repair malformed stability/N-dimensional gap Rd markup and raw percent
       signs in stability CI descriptions; document shape_plot's gradient
       argument; regenerate and validate help pages
@@ -267,6 +270,7 @@ Shared infrastructure to add:
 
  | 2026-11-11 | 2, start folder | Added session-wide start folder (R/start_folder.R): sidebar control stores the chosen folder in session userData; every shinyFiles chooser and parser in the 11 data-import/analysis modules now uses `stk_file_roots(session)`, which puts "Start folder" first when it exists. Tests in test-start-folder.R. Full suite: 111 tests, 0 failed / 0 error / 2 skipped. Browser check pending. |
 | 2026-12-01 | 2, code-analysis NOTE | Resolved the R CMD check NOTE: explicit importFrom() for stats/graphics/grDevices/utils added in R/HaugShape-package.R and NAMESPACE regenerated (no man churn). Replaced bare dplyr column refs `x_t`/`y_t` in morphospace2PCA with `.data$` (false positive from NSE). Check: 0 errors / 0 warnings / 0 notes apart from the 2 vignette warnings (Pandoc unavailable). Test suite: 862 pass / 0 fail / 0 error / 2 skip. |
+| 2026-12-01 | 2, alphahull + AGENTS.md | alphahull moved from Imports to Suggests; 2D gap-detection default `hull_type` changed to `"convex"` (R/gap_detection.R, R/gap_detection_module.R UI default); roxygen and Rd regenerated; NEWS.md entry; new test in tests/testthat/test-gap-detection.R. Created AGENTS.md (replaces root copilot-instructions.md, which was deleted; AGENTS.md is buildignored). Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 

@@ -2,6 +2,12 @@
 
 ## ShapeToolKit 0.1.0
 
+* `alphahull` is now a suggested package rather than an import. The default
+  2D gap-detection domain (`hull_type`) is now the convex hull, so the default
+  analysis works without `alphahull`. Choose `hull_type = "alpha"` (or the
+  "Alpha Hull (Concave)" option in the app) to use the alpha hull; it needs
+  `install.packages("alphahull")`.
+
 * Added a session-wide start folder in the sidebar. Every file and folder
   chooser in the app opens in this folder first, so users no longer click
   through the folder tree in each module. The setting lasts for the current
