@@ -764,7 +764,7 @@ shape_plot <- function(data,
   style_colors <- .get_style_colors(params$styling$plot_style)
   
   # Create base plot
-  plot <- ggplot2::ggplot(data, ggplot2::aes_string(x = x_col, y = y_col))
+  plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]))
 
   # Add background rectangle for publication style (numeric x only)
   x_is_categorical <- is.character(data[[x_col]]) || is.factor(data[[x_col]])
@@ -904,7 +904,7 @@ shape_plot <- function(data,
         plot <- plot +
           ggplot2::geom_point(
             data = group_data,
-            ggplot2::aes_string(x = x_col, y = y_col),
+            ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
             color = point_colors[i],
             fill = point_fills[i], 
             shape = point_shapes[i],
@@ -944,7 +944,7 @@ shape_plot <- function(data,
     # Add ungrouped points
     plot <- plot +
       ggplot2::geom_point(
-        ggplot2::aes_string(x = x_col, y = y_col),
+        ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
         color = params$styling$point$color[1],
         fill = params$styling$point$fill[1],
         shape = params$styling$point$shape[1],
@@ -968,12 +968,12 @@ shape_plot <- function(data,
       plot <- plot +
         ggplot2::geom_polygon(
           data = hull_data,
-          ggplot2::aes_string(x = x_col, y = y_col),
+          ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
           fill = params$features$hulls$fill[1],
           color = params$features$hulls$color[1],
           alpha = params$features$hulls$alpha[1],
           linetype = params$features$hulls$linetype[1],
-          size = params$features$hulls$linewidth[1]
+          linewidth = params$features$hulls$linewidth[1]
         )
     } else if (verbose) {
       warning("Insufficient points for hull calculation (need >= 3)")
@@ -1016,12 +1016,12 @@ shape_plot <- function(data,
           plot <- plot +
             ggplot2::geom_polygon(
               data = hull_data,
-              ggplot2::aes_string(x = x_col, y = y_col),
+              ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
               fill = hull_fills[i],
               color = hull_colors[i],
               alpha = hull_alphas[i],
               linetype = .resolve_group_vector(params$features$hulls$linetype, hull_groups, function(n) rep("solid", n))[i],
-              size = .resolve_group_vector(params$features$hulls$linewidth, hull_groups, function(n) rep(0.5, n))[i]
+              linewidth = .resolve_group_vector(params$features$hulls$linewidth, hull_groups, function(n) rep(0.5, n))[i]
             )
         }, error = function(e) {
           if (verbose) warning("Failed to create hull for group ", group_val, ": ", e$message)
@@ -1147,7 +1147,7 @@ shape_plot <- function(data,
           data = contour_data,
           ggplot2::aes(x = x, y = y, z = z),
           color = params$features$contours$colors[1],
-          size = params$features$contours$linewidth
+          linewidth = params$features$contours$linewidth
         )
     }, error = function(e) {
       if (verbose) warning("Failed to create contours: ", e$message)
@@ -1174,7 +1174,7 @@ shape_plot <- function(data,
               data = contour_data,
               ggplot2::aes(x = x, y = y, z = z),
               color = contour_colors[i],
-              size = params$features$contours$linewidth
+              linewidth = params$features$contours$linewidth
             )
         }, error = function(e) {
           if (verbose) warning("Failed to create contours for group ", group_val, ": ", e$message)
@@ -1427,11 +1427,11 @@ shape_plot <- function(data,
       ),
       axis.line = ggplot2::element_line(
         color = style_colors$axis,
-        size = params$styling$axis$linewidth
+        linewidth = params$styling$axis$linewidth
       ),
       axis.ticks = ggplot2::element_line(
         color = style_colors$axis,
-        size = params$styling$axis$linewidth
+        linewidth = params$styling$axis$linewidth
       ),
       axis.ticks.length = ggplot2::unit(params$styling$axis$tick_length, "npc"),
       legend.position = if (isTRUE(params$styling$show_legend)) "right" else "none",
@@ -1522,7 +1522,7 @@ shape_plot <- function(data,
       ggplot2::geom_segment(
         data = data.frame(x = x_ticks),
         ggplot2::aes(x = x, xend = x, y = -x_tick_len, yend = x_tick_len),
-        color = axis_col, size = lw
+        color = axis_col, linewidth = lw
       )
   }
   if (length(y_ticks)) {
@@ -1530,7 +1530,7 @@ shape_plot <- function(data,
       ggplot2::geom_segment(
         data = data.frame(y = y_ticks),
         ggplot2::aes(y = y, yend = y, x = -y_tick_len, xend = y_tick_len),
-        color = axis_col, size = lw
+        color = axis_col, linewidth = lw
       )
   }
 

@@ -451,7 +451,7 @@ boxplot.PCA <- function(x, fac=NULL, nax, ...){
                                     value=df[,i])) %>%
       do.call("rbind", .) %>%
       `colnames<-`(c("score", "PC", "value"))
-    gg <- ggplot(data=df, aes_string(x="PC", y="value")) +
+    gg <- ggplot(data=df, aes(x = .data$PC, y = .data$value)) +
       geom_boxplot() + labs(x=NULL, y="score")
     return(gg)
   } else {
@@ -474,7 +474,7 @@ boxplot.PCA <- function(x, fac=NULL, nax, ...){
                                       value=df[,i])) %>%
         do.call("rbind", .) %>%
         `colnames<-`(c("fac", "name", "PC", "value"))
-      gg <- ggplot(data=df, aes_string(x="PC", y="value", fill="fac")) +
+      gg <- ggplot(data=df, aes(x = .data$PC, y = .data$value, fill = .data$fac)) +
         geom_boxplot() + labs(x=NULL, y="score", fill=NULL)
     }
     return(gg)
@@ -642,7 +642,7 @@ scree_plot <- function(x, nax){
   # for entire x-axis
   df$axis <- ordered(df$axis)
   ggplot(df) +
-    aes_string(x="axis", y="proportion") +
+    aes(x = .data$axis, y = .data$proportion) +
     geom_bar(stat="identity") +
   geom_text(label=round(df$cumsum, 3), vjust=0) +
     labs(x="Components", y="Proportion")

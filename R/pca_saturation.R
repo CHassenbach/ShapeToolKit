@@ -309,18 +309,18 @@ plot_pca_saturation <- function(saturation_result,
   }
   
   # Create base plot
-  p <- ggplot2::ggplot(data, ggplot2::aes_string(x = x_var, y = "mean", 
-                                                  color = "metric_type", 
-                                                  fill = "metric_type"))
+  p <- ggplot2::ggplot(data, ggplot2::aes(x = .data[[x_var]], y = .data$mean, 
+                                                  color = .data$metric_type, 
+                                                  fill = .data$metric_type))
   
   # Add confidence interval ribbon if requested
   if (show_ci) {
-    p <- p + ggplot2::geom_ribbon(ggplot2::aes_string(ymin = "q025", ymax = "q975"),
+    p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = .data$q025, ymax = .data$q975),
                                    alpha = 0.2, color = NA)
   }
   
   # Add line
-  p <- p + ggplot2::geom_line(size = 1.2)
+  p <- p + ggplot2::geom_line(linewidth = 1.2)
   
   # Add points if requested
   if (show_points) {

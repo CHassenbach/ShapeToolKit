@@ -282,11 +282,11 @@ plot_morphospace_stability <- function(stability_result,
   x_var <- if (x_axis == "fraction") "fraction" else "realized_n"
   x_lab <- if (x_axis == "fraction") "Sample Fraction" else "Number of Specimens"
 
-  p <- ggplot2::ggplot(plot_df, ggplot2::aes_string(x = x_var, y = "mean", color = "metric_type", fill = "metric_type"))
+  p <- ggplot2::ggplot(plot_df, ggplot2::aes(x = .data[[x_var]], y = .data$mean, color = .data$metric_type, fill = .data$metric_type))
   if (show_ci) {
-    p <- p + ggplot2::geom_ribbon(ggplot2::aes_string(ymin = "q025", ymax = "q975"), alpha = 0.2, color = NA)
+    p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = .data$q025, ymax = .data$q975), alpha = 0.2, color = NA)
   }
-  p <- p + ggplot2::geom_line(size = 1.1)
+  p <- p + ggplot2::geom_line(linewidth = 1.1)
   if (show_points) {
     p <- p + ggplot2::geom_point(size = 2.0)
   }
@@ -408,12 +408,12 @@ plot_pca_axis_shift <- function(stability_result,
   y_lab <- if (value_type == "angle_deg") "Axis Shift (degrees)" else "Axis Similarity (|cos|)"
   title <- if (value_type == "angle_deg") "PC Axis Rotation vs Reference" else "PC Axis Similarity vs Reference"
 
-  p <- ggplot2::ggplot(sum_df, ggplot2::aes_string(x = "fraction", y = "mean", color = "pc_axis", fill = "pc_axis"))
+  p <- ggplot2::ggplot(sum_df, ggplot2::aes(x = .data$fraction, y = .data$mean, color = .data$pc_axis, fill = .data$pc_axis))
   if (show_ci) {
-    p <- p + ggplot2::geom_ribbon(ggplot2::aes_string(ymin = "q025", ymax = "q975"), alpha = 0.2, color = NA)
+    p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = .data$q025, ymax = .data$q975), alpha = 0.2, color = NA)
   }
   p <- p +
-    ggplot2::geom_line(size = 1.1) +
+    ggplot2::geom_line(linewidth = 1.1) +
     ggplot2::geom_point(size = 2.0) +
     ggplot2::theme_minimal() +
     ggplot2::labs(

@@ -260,8 +260,9 @@ Shared infrastructure to add:
 - [ ] Consistent naming/wording in UI labels
 
 ### Phase 6 - Tests for every feature
-- [ ] Triage the 67 pre-existing test warnings (suite: 779 pass / 0 fail as
-      of 2026-11-11)
+- [x] Triage the 67 pre-existing test warnings (done 2026-12-05: 1 warning
+      left, from the Shiny/R version mismatch in the environment; vendored
+      Momocs `aes_string` calls also converted, see work log)
 - [ ] Unit tests per exported function (currently 15 test files)
 - [ ] `shiny::testServer()` tests per module server
 - [ ] Smoke test: app starts, all tabs render
@@ -287,25 +288,23 @@ Shared infrastructure to add:
 | 2026-11-11 | 2+3 | Relicensed to GPL (>= 3) (LICENSE.md, DESCRIPTION, ATTRIBUTION.md). DESCRIPTION: Authors@R with Momocs ctb credits, new Description, no LazyData, testthat edition 3, fixed Suggests comma. Fixed morph_shapes Rd braces. Removed all non-ASCII chars from R/. Deleted dead code: install_packages.R, R/run_app.R, run_haug_app alias, shape_plot_momocs.R, Haug_panel.R (+ man pages). Regenerated roxygen docs/NAMESPACE. Test suite: 779 pass / 0 fail / 2 skip / 67 warn (pre-existing). |
 | 2026-11-11 | 4 | Restructured inst/app/app.R into the 4 target sections (Image Processing / Shape Analysis / Statistics / Visualization). Deleted stale root app.R duplicate; simplified run_shape_app() fallback. Smoke test passed (HTTP 200, all sections render). |
 | 2026-11-11 | 2, continued | Audited dependencies: moved av/webshot2/chromote to Suggests, removed unused nnet, removed plotting startup auto-installs for video dependencies. Added clear UI/helper guards, retry checks and mocked successful video-export coverage. Updated README requirements/video instructions and corrected its stale MIT license statement; updated NEWS. |
-
- Fresh source-package check: 0 errors / 4 warnings / 2 notes; installed-package tests 846 pass / 0 fail / 67 warnings / 2 skips. Fixed doubled Rd macro backslashes in stability/N-dimensional gap docs, raw percent signs breaking stability argument parsing, and missing gradient documentation. Recheck: 0 errors / 2 warnings / 1 note; documentation, examples and dependency checks pass. Both warnings concern unbuilt vignettes; the note is code-analysis/namespace findings.  Final expanded video tests: 71 pass / 0 fail / 1 environment warning. |
- | 2026-11-11 | 2, auto-installers | Removed all runtime `install.packages()` calls from app modules (shinyFiles, magick, imager, colourpicker, openxlsx, readODS). Modules now check availability and show the install command instead. Parsed all R files; test suite: 847 pass / 0 fail / 0 error / 2 skip. NEWS.md updated. |
+| 2026-11-11 | 2, validation | Fresh source-package check: 0 errors / 4 warnings / 2 notes; installed-package tests 846 pass / 0 fail / 67 warnings / 2 skips. Fixed doubled Rd macro backslashes in stability/N-dimensional gap docs, raw percent signs breaking stability argument parsing, and missing gradient documentation. Recheck: 0 errors / 2 warnings / 1 note; documentation, examples and dependency checks pass. Both warnings concern unbuilt vignettes; the note is code-analysis/namespace findings. Final expanded video tests: 71 pass / 0 fail / 1 environment warning. |
+| 2026-11-11 | 2, auto-installers | Removed all runtime `install.packages()` calls from app modules (shinyFiles, magick, imager, colourpicker, openxlsx, readODS). Modules now check availability and show the install command instead. Parsed all R files; test suite: 847 pass / 0 fail / 0 error / 2 skip. NEWS.md updated. |
  | 2026-11-11 | 2, install prompt | Added `package_install_prompt_server()` (R/package_install_prompt.R): on first visit to a sidebar section with missing optional packages, shows a dialog. Installs only after confirmation, then offers a page reload. Wired into inst/app/app.R; tests in test-package-install-prompt.R (installer injected). Full suite: 0 failed / 0 error / 2 skipped. |
- |
-
-
  | 2026-11-11 | 2, start folder | Added session-wide start folder (R/start_folder.R). Fixed a crash ("object of type 'closure' is not subsettable" in shinyFiles `sendDirectoryData`): `roots` must be a named character vector, not a function. The start folder is now kept in a process-level store and applied after a page reload (reload prompt shown). Every chooser and parser in the modules calls `stk_file_roots()`. Tests in test-start-folder.R pin the plain-vector contract. Browser/app smoke test still to do. |
 | 2026-12-01 | 2, code-analysis NOTE | Resolved the R CMD check NOTE: explicit importFrom() for stats/graphics/grDevices/utils added in R/HaugShape-package.R and NAMESPACE regenerated (no man churn). Replaced bare dplyr column refs `x_t`/`y_t` in morphospace2PCA with `.data$` (false positive from NSE). Check: 0 errors / 0 warnings / 0 notes apart from the 2 vignette warnings (Pandoc unavailable). Test suite: 862 pass / 0 fail / 0 error / 2 skip. |
 | 2026-12-02 | 3, dead-code prune | Removed 194 unused top-level vendored Momocs functions (R/momocs_*.R) and stripped commented-out R code and the stale TODO. The first reachability scan missed calls from unexported functions, so 31 live helpers were restored from HEAD after R CMD check reported undefined globals. NEWS.md breaking entry extended. Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. App not smoke-tested after this step. Known: duplicate `is_slidings` in R/momocs_cl-helpers.R left as-is. |
 | 2026-12-02 | 3, NAMESPACE reduction | Unexported the Momocs-derived `coo_*`, `calibrate_*`, `PCA2shp_*` and `is_*` families (roxygen `@noRd`; S3 methods kept exported). Their Rd pages were removed and the cross-links in `efourier`, `get_chull_area` and coo utilities were converted to `\code{}`. NAMESPACE 254 -> 120 exports. Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. Vendored pruning and commented-out code/TODO cleanup remain open. |
-  | 2026-12-01 | 2, alphahull + AGENTS.md | alphahull moved from Imports to Suggests; 2D gap-detection default `hull_type` changed to `"convex"` (R/gap_detection.R, R/gap_detection_module.R UI default); roxygen and Rd regenerated; NEWS.md entry; new test in tests/testthat/test-gap-detection.R. Created AGENTS.md (replaces root copilot-instructions.md, which was deleted; AGENTS.md is buildignored). Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. |
+| 2026-12-01 | 2, alphahull + AGENTS.md | alphahull moved from Imports to Suggests; 2D gap-detection default `hull_type` changed to `"convex"` (R/gap_detection.R, R/gap_detection_module.R UI default); roxygen and Rd regenerated; NEWS.md entry; new test in tests/testthat/test-gap-detection.R. Created AGENTS.md (replaces root copilot-instructions.md, which was deleted; AGENTS.md is buildignored). Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. |
 | 2026-12-03 | 4 | Clustering tab added to Statistics (R/clustering_module.R: `clustering_ui`/`clustering_server` wrapping `cluster_plot()` and `elbow_plot()`, PNG/CSV downloads, server returns `result` reactive). Wired in inst/app/app.R. `size` -> `linewidth` for lines in `elbow_plot`. Tests in test-clustering-module.R (k-means, distance threshold, identical X/Y guard). App UI smoke check: menu, tab and outputs present. Test suite: 873 pass / 0 fail / 0 error / 2 skip. Not committed. Known: elbow analysis button has no test; shared `shape_plot` still uses `aes_string`. |
 | 2026-12-04 | 4 | Split data explorer: distribution plots moved out of Statistics > Data Explorer into Visualization > Distributions (R/distribution_module.R `distribution_ui`/`distribution_server`, tab `distribution`, wired in inst/app/app.R). Shared panel/appearance/palette/theme/download helpers moved to R/explorer_helpers.R. Data explorer keeps scatter, correlation, group tests and disparity. Tests in test-distribution-module.R (grouped boxplot, multi-column violin, histogram). Full suite run: no failures or errors. Not committed. Downloads for distributions still use the `data_explorer_dp_` filename prefix. |
 | 2026-12-01 | 4 | Overview rebuilt on shared style helpers (approach A). New R/plot_style_helpers.R: `stk_point_shape_choices()` (full pch 0-25, now also used by the plotting module instead of its inline copy) and `stk_group_colours()` (picked colours with hue-palette fallback). Overview UI gets per-group colour pickers (colourpicker, guarded) passed to `Haug_overview(colors)`; ungrouped runs get one colour. Tests in test-overview-module.R (colour mapping via mocked `Haug_overview`). Full suite: 884 pass / 0 fail / 0 error / 2 skip. Not committed. Overview PDF/table/export controls unchanged. |
 | 2026-12-01 | 4 | Per-session `model_store` (reactiveValues) created in inst/app/app.R. Shape Analysis publishes `dirname(reconstruction_files$rotation)` as `store$model_dir` after a successful run. Plotting, Shape Reconstruction and PC Contributions take an optional `store` argument and load that folder with their existing loaders (`load_pca_model_for_plotting`, `load_reconstruction_csv`). Uploads remain as fallback. Tests in test-shared-model-store.R (`ignoreInit` dropped so a store value set before the first flush is not missed). Full suite: 895 pass / 0 fail / 0 error / 2 skip. Not committed. Not covered: the publish step in Shape Analysis is not tested (needs a full run). |
 | 2026-12-01 | 5 | Started unified styling. New R/app_theme.R: `stk_theme_head()` (shared CSS custom properties, box and panel classes, applied in `inst/app/app.R` dashboardBody) and `stk_box()` (shinydashboard box wrapper with app defaults). NAMESPACE regenerated (2 exports). Tests in test-app-theme.R. NEWS.md updated. Full suite (`testthat::test_local`): 0 failed / 0 error. App smoke test: HTTP 200, theme present, menu renders. Module migration still open. |
+| 2026-12-05 | 6, warning triage | Converted deprecated ggplot2 calls in package code: `aes_string()` to `aes(.data[[...]])` in R/shape_plot.R, R/morphospace_stability.R, R/pca_saturation.R and R/Haug_overview.R; line `size` to `linewidth` in shape_plot.R, morphospace_stability.R and pca_saturation.R; `all_of()` in the pivot_longer call in R/distribution_module.R. Vendored Momocs `aes_string()` calls (69 in R/momocs_core-calibrate.R, 3 in R/momocs_gr-PCA.R) converted to `aes(.data$...)`; these are not covered by tests. Test suite: 135 tests / 0 fail / 0 error / 2 skip, 67 warnings reduced to 1 (Shiny built under R 4.5.3, running R 4.5.1). Not committed. |
 | 2026-12-01 | 5 | Migrated all `box()` calls to `stk_box()` across R/ (about 100 call sites, one module at a time, starting with the image_processing pilot). Dropped `status = "primary"`, `solidHeader = TRUE` and `width = 12` where they equal the `stk_box()` defaults. Kept `width = NULL`, `collapsible`/`collapsed`, non-primary `status`, and the info tip's `solidHeader = FALSE`. Verified with grep (only `graphics::box()`/`momocs` base-graphics calls remain), all 17 `*_ui` functions render, and the full suite gives 903 pass / 0 fail / 0 error / 2 skip. Not committed. Open: visual review of boxes whose width/header changed. |
-| 2026-12-01 | 5 | Unified spinners, buttons, download controls and notifications in R/app_theme.R: `stk_spinner()` (withSpinner, type 6, accent colour), `stk_action_button(role = primary/secondary/danger)`, `stk_download_button()` (btn-default btn-sm with download icon), `stk_notify()` (messages 5 s, warnings 6 s, errors sticky). All call sites in R/ migrated; the plotting-module rotation test now mocks `stk_notify`. NAMESPACE regenerated (4 exports). Tests in test-app-theme.R. Exceptions: `btn-xs` PNG/PDF/RDS group in explorer_helpers.R, the `shinyDirButton` browse button, and raw `tags$button` HTML. Full suite: 916 pass / 0 fail / 0 error / 2 skip. Not committed. Open: visual review in the browser. | to Image Processing (R/split_cut_module.R `split_cut_ui`/`split_cut_server`, tab `split_cut`, wired in inst/app/app.R and `stk_section_packages()`). Mode switch for `split_image` (direction, position, mirror parts, suffixes) and `cut_image_right_half` (side, offset). Tests in test-split-cut-module.R (split naming/widths, custom suffix, cut right half). NAMESPACE regenerated (2 exports). NEWS.md updated. Full suite: 892 pass / 0 fail / 0 error / 2 skip. Not committed. Known: the module server is not covered by testServer. App smoke test: HTTP 200 and the menu item renders. |
+| 2026-12-01 | 5 | Unified spinners, buttons, download controls and notifications in R/app_theme.R: `stk_spinner()` (withSpinner, type 6, accent colour), `stk_action_button(role = primary/secondary/danger)`, `stk_download_button()` (btn-default btn-sm with download icon), `stk_notify()` (messages 5 s, warnings 6 s, errors sticky). All call sites in R/ migrated; the plotting-module rotation test now mocks `stk_notify`. NAMESPACE regenerated (4 exports). Tests in test-app-theme.R. Exceptions: `btn-xs` PNG/PDF/RDS group in explorer_helpers.R, the `shinyDirButton` browse button, and raw `tags$button` HTML. Full suite: 916 pass / 0 fail / 0 error / 2 skip. Not committed. Open: visual review in the browser. |
+| 2026-12-01 | 4 | Split/cut Images UI in Image Processing: R/split_cut_module.R `split_cut_ui`/`split_cut_server`, tab `split_cut`, wired in inst/app/app.R and `stk_section_packages()`. Mode switch for `split_image` (direction, position, mirror parts, suffixes) and `cut_image_right_half` (side, offset). Tests in test-split-cut-module.R (split naming/widths, custom suffix, cut right half). NAMESPACE regenerated (2 exports). NEWS.md updated. Full suite: 892 pass / 0 fail / 0 error / 2 skip. Not committed. Known: the module server is not covered by testServer. App smoke test: HTTP 200 and the menu item renders. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 
@@ -332,30 +331,26 @@ Shared infrastructure to add:
   Remaining runtime auto-installers, app feature wiring, styling and broader
   feature coverage remain open in the phases above.
 
-## 8. Handoff (2026-12-01)
+## 8. Handoff (2026-12-05)
 
-**Branch state (refreshed 2026-12-01):** `clean-up` at `b86f1b2` contains the
-install prompt, start folder, clustering and distribution work (committed).
-The Overview rebuild (plot_style_helpers.R, overview_module.R,
-plotting_module.R shape list, test-overview-module.R) is uncommitted.
-Commit per phase when the user asks.
+**Branch state:** `clean-up` at `07f6e89`. Uncommitted: `CLEANUP_PROJECT.md`,
+`R/shape_plot.R`, `R/morphospace_stability.R`, `R/pca_saturation.R`,
+`R/Haug_overview.R`, `R/distribution_module.R`, `R/momocs_core-calibrate.R`,
+`R/momocs_gr-PCA.R`. Commit per phase when the user asks.
 
-**Done this session:**
-- Resolved the R CMD check code-analysis NOTE (Phase 2 item, now ticked):
-  - `R/HaugShape-package.R`: `@importFrom` for stats, graphics, grDevices and
-    utils added to the usethis namespace block; NAMESPACE regenerated with
-    `devtools::document()` (+63 importFrom lines, no man churn).
-  - `R/momocs_gr-morphospaces2.R` (`morphospace2PCA`): `x_t`/`y_t` changed to
-    `.data$x_t`/`.data$y_t`. These were a non-standard-evaluation false positive,
-    not a bug. Verified the arithmetic with a standalone dplyr snippet.
+**Done since the last handoff:**
+- Phase 4 is complete: split/cut UI, shared model store, Overview colour
+  pickers, Distributions tab, Clustering tab.
+- Phase 5 styling is in place (`R/app_theme.R`): shared theme, `stk_box()`,
+  buttons, spinners and notifications. Visual review is still open.
+- Phase 6 warning triage: 67 warnings reduced to 1 (environment). The vendored
+  Momocs `aes_string()` calls were converted too (not covered by tests).
 
-**Current validation:**
-- `R CMD check --no-tests --no-manual --no-vignettes --no-build-vignettes`:
-  **0 errors, 0 notes, 2 warnings** (both vignette warnings, Pandoc unavailable).
-- Full testthat suite (`testthat::test_local`): **862 pass / 0 fail / 0 error /
-  2 skip**; 67 warnings are pre-existing ggplot deprecations.
-- No existing test calls `morphospace2PCA` directly; that line is covered only
-  by the code-analysis check and the standalone snippet.
+**Current validation (2026-12-05):**
+- Full testthat suite (`testthat::test_local`): **135 tests, 0 fail, 0 error,
+  2 skip, 1 warning** (Shiny built under R 4.5.3, running R 4.5.1).
+- `R CMD check` has not been re-run since the ggplot migration.
+- Pandoc is unavailable here, so vignettes cannot be built.
 
 **Environment gotchas:**
 - In PowerShell, `R` resolves to the `Invoke-History` alias. Call
@@ -363,12 +358,13 @@ Commit per phase when the user asks.
 - Build the tarball outside the repo (`ShapeToolKit_0.1.0.tar.gz`, not
   `HaugShape*`) and run `R CMD check` on it, as done in `%TEMP%`.
 
-**Next steps (refreshed 2026-12-01, in priority order):**
-1. Commit the Overview rebuild once the user confirms, and the other uncommitted changes if any.
-2. Phase 4 remaining: UI for `split_image` / `cut_image_right_half` (Image Processing),
-   central shared data store across tabs.
-3. Phase 3 is closed. The vendored-prune and NAMESPACE reduction are done.
-4. Phase 5 styling (`R/app_theme.R`) and Phase 6 tests (warning triage, `testServer` per module).
-5. Manual browser walkthrough of the start-folder control, install prompt and Overview
-   colour pickers, plus a vignette build once Pandoc is available.
+**Next steps (in priority order):**
+1. Phase 6: `testServer` tests per module, unit tests per exported function,
+   an app smoke test, and a manual walkthrough of every feature (including the
+   Momocs calibration and PCA plots, which tests do not cover).
+2. Phase 5: browser visual review of boxes, buttons and notifications; naming
+   and wording consistency.
+3. Phase 7 docs: README, vignettes, NEWS. Phase 8: `R CMD check` (0/0/0) and the
+   app walkthrough once Pandoc is available.
+4. Commit when the user asks.
 

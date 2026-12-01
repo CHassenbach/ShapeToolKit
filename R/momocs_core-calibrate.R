@@ -111,9 +111,9 @@ calibrate_reconstructions_efourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -179,9 +179,9 @@ calibrate_reconstructions_rfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -247,9 +247,9 @@ calibrate_reconstructions_tfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -315,9 +315,9 @@ calibrate_reconstructions_sfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -391,8 +391,8 @@ calibrate_reconstructions_npoly <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
-      coord_equal() + geom_path(data=best, aes_string(x="x", y="y"), alpha=0.5) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
+      coord_equal() + geom_path(data=best, aes(x = .data$x, y = .data$y), alpha=0.5) +
       geom_path(aes(col=id)) +
       # scale_color_gradient2() +
       facet_wrap(~ id) +
@@ -469,8 +469,8 @@ calibrate_reconstructions_opoly <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
-      coord_equal() + geom_path(data=best, aes_string(x="x", y="y"), alpha=0.5) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
+      coord_equal() + geom_path(data=best, aes(x = .data$x, y = .data$y), alpha=0.5) +
       geom_path(aes(col=id)) +
       # scale_color_gradient2() +
       facet_wrap(~ id) +
@@ -542,8 +542,8 @@ calibrate_reconstructions_dfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
-      coord_equal() + geom_path(data=best, aes_string(x="x", y="y"), alpha=0.5) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
+      coord_equal() + geom_path(data=best, aes(x = .data$x, y = .data$y), alpha=0.5) +
       geom_path(aes(col=id)) +
       # scale_color_gradient2() +
       facet_wrap(~ id) +
@@ -649,10 +649,10 @@ calibrate_deviations_efourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -668,7 +668,7 @@ calibrate_deviations_efourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -778,10 +778,10 @@ calibrate_deviations_tfourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -797,7 +797,7 @@ calibrate_deviations_tfourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -907,10 +907,10 @@ calibrate_deviations_rfourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -926,7 +926,7 @@ calibrate_deviations_rfourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -1035,10 +1035,10 @@ calibrate_deviations_sfourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1054,7 +1054,7 @@ calibrate_deviations_sfourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -1157,10 +1157,10 @@ calibrate_deviations_npoly <-
       xx$mmsd <- xx$med - xx$sd
       xx$mpsd <- xx$med + xx$sd
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                        fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the open outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1180,7 +1180,7 @@ calibrate_deviations_npoly <-
       xx$mpsd <- xx$med
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the open outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -1282,10 +1282,10 @@ calibrate_deviations_opoly <-
       xx$mmsd <- xx$med - xx$sd
       xx$mpsd <- xx$med + xx$sd
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                        fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the open outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1305,7 +1305,7 @@ calibrate_deviations_opoly <-
       xx$mpsd <- xx$med
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the open outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -1413,10 +1413,10 @@ calibrate_deviations_dfourier <-
       xx$mmsd <- xx$med
       xx$mpsd <- xx$med
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                        fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the open outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1436,7 +1436,7 @@ calibrate_deviations_dfourier <-
       xx$mpsd <- xx$med
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the open outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -1493,11 +1493,11 @@ calibrate_harmonicpower_efourier <-
         do.call("rbind", .) %>%
         `colnames<-`(c("shp", "harm", "hp")) -> xx
       if (length(id) > 2) {
-        gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+        gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
           labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
           coord_cartesian(xlim=c(0.5, h_display+0.5))
       } else {
-        gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+        gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
           labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
           coord_cartesian(xlim=c(0.5, h_display+0.5))
         print(gg)
@@ -1556,11 +1556,11 @@ calibrate_harmonicpower_rfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }
@@ -1619,11 +1619,11 @@ calibrate_harmonicpower_tfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }
@@ -1681,11 +1681,11 @@ calibrate_harmonicpower_sfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }
@@ -1744,11 +1744,11 @@ calibrate_harmonicpower_dfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }

@@ -178,7 +178,7 @@ distribution_server <- function(id, data_reactive) {
         keep_cols <- unique(c(valid_ycols, if (has_g) gcol else NULL))
         df_long <- tidyr::pivot_longer(
           df[, keep_cols, drop = FALSE],
-          cols = valid_ycols,
+          cols = dplyr::all_of(valid_ycols),
           names_to  = ".PC",
           values_to = ".value"
         )
