@@ -127,7 +127,7 @@ l2a <- function(l) {
 #' @rdname bridges
 #' @export
 a2l <- function(a) {
-  .check(is.array(a) & length(dim(a)==3),
+  .check(is.array(a) && length(dim(a)) == 3,
          "An array of dimension 3 must be provided")
   k <- dim(a)[3]
   l <- list()
