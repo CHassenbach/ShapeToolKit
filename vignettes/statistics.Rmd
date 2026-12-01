@@ -12,8 +12,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
 The **4. Statistics** section analyses the morphospace produced by Shape Analysis
-(see the *Shape Analysis* vignette). It has five tabs: *Data Explorer*, *Gap
-Analysis*, *Morphospace Stability*, *PCA Saturation*, and *Clustering*.
+(see the *Shape Analysis* vignette) and the table loaded in the **3. Data** section.
+It has five tabs: *Data Explorer*, *Gap Analysis*, *Morphospace Stability*, *PCA
+Saturation*, and *Clustering*.
 
 ## Data Explorer
 
@@ -91,8 +92,9 @@ validation failure, so an old result is never shown as a new one.
 
 ## Gap Analysis
 
-Detects empty regions of the PCA morphospace with `detect_morphospace_gaps()`.
-Its main settings are:
+Uses the PC scores of the table loaded in the **3. Data** section (or a scores file
+uploaded in the tab) to detect empty regions of the PCA morphospace with
+`detect_morphospace_gaps()`. Its main settings are:
 
 - `uncertainty` (default 0.05) and `grid_resolution` (default 150).
 - `domain_reference`: `"subset"` or `"all"`, which sets whether the domain comes

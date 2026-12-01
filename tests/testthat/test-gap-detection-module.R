@@ -74,7 +74,7 @@ test_that("PC scores supplied by Shape Analysis are used without an upload", {
   })
 
   expect_length(messages, 1)
-  expect_match(messages[[1]]$msg, "Using PCA scores from Shape Analysis: 40 specimens with 3 PCs", fixed = TRUE)
+  expect_match(messages[[1]]$msg, "Using PCA scores from the app: 40 specimens with 3 PCs", fixed = TRUE)
 })
 
 test_that("a gap analysis run on loaded scores saves a results file", {

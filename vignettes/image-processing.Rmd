@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-The **2. Image Processing** section of the app prepares images before shape
+The **1. Image Processing** section of the app prepares images before shape
 analysis. It has four tabs: *Convert & Resize*, *Split / Cut Images*,
 *Complete Halved Shapes*, and *Morph Shapes*.
 

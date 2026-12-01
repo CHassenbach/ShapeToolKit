@@ -2,9 +2,10 @@
 
 ## ShapeToolKit 0.1.0
 
-* The app has a new "1. Data" section with the Data Import tab. It sits above
-  the analysis sections because the Statistics and Visualization tabs use the
-  imported data. The other sections are renumbered 2 to 5.
+* The app has a new "3. Data" section with the Data Import tab. It sits before
+  the Statistics and Visualization sections, which use the imported data. The
+  gap analysis in Statistics now uses the imported table's PC scores. Sections
+  are numbered 1 to 5.
 
 * The documentation has been rewritten. The vignettes cover getting started and
   each app section (Data, Image Processing, Shape Analysis, Statistics and

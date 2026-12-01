@@ -18,19 +18,19 @@ ui <- dashboardPage(
   dashboardSidebar(
     sidebarMenu(
       id = "tabs",
-      menuItem("1. Data", icon = icon("file-import"), startExpanded = TRUE,
-        menuSubItem("Data Import", tabName = "data_import")
-      ),
-      menuItem("2. Image Processing", icon = icon("images"),
+      menuItem("1. Image Processing", icon = icon("images"), startExpanded = TRUE,
         menuSubItem("Convert & Resize", tabName = "image_processing"),
         menuSubItem("Split / Cut Images", tabName = "split_cut"),
         menuSubItem("Complete Halved Shapes", tabName = "complete_shapes"),
         menuSubItem("Morph Shapes", tabName = "morph_shapes")
       ),
-      menuItem("3. Shape Analysis", icon = icon("project-diagram"),
+      menuItem("2. Shape Analysis", icon = icon("project-diagram"),
         menuSubItem("Run Analysis", tabName = "shape_analysis"),
         menuSubItem("Reconstruct Shapes", tabName = "shape_reconstruction"),
         menuSubItem("PC Contributions", tabName = "pc_contribution_plots")
+      ),
+      menuItem("3. Data", icon = icon("file-import"),
+        menuSubItem("Data Import", tabName = "data_import")
       ),
       menuItem("4. Statistics", icon = icon("chart-column"),
         menuSubItem("Data Explorer", tabName = "data_explorer"),
@@ -90,7 +90,7 @@ server <- function(input, output, session) {
   imported <- ShapeToolKit::data_import_server("di")  # list with $data reactive
   ShapeToolKit::plotting_server("pl", data_reactive = imported$data, store = model_store)
   ShapeToolKit::distribution_server("dist", data_reactive = imported$data)
-  ShapeToolKit::gap_detection_server("gd")
+  ShapeToolKit::gap_detection_server("gd", pca_data = imported$data)
   ShapeToolKit::pca_saturation_server("pca_sat")
   ShapeToolKit::clustering_server("clu", data_reactive = imported$data)
   ShapeToolKit::morphospace_stability_server("msd")

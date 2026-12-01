@@ -13,10 +13,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 The **5. Visualization** section plots the results of the earlier sections. It has
 four tabs: *Plotting*, *Distributions*, *Shape Panel*, and *Overview*. The data
-they use is loaded in the **1. Data** section with the *Data Import* tab, which
+they use is loaded in the **3. Data** section with the *Data Import* tab, which
 is described below.
 
-## Data Import (section 1)
+## Data Import (section 3)
 
 Loads a table of scores and metadata (for example, the workbook written by
 *Run Analysis*) so the Statistics and Visualization tabs can use it. It can also map

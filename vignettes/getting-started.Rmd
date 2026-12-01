@@ -51,11 +51,11 @@ run_shape_app()
 
 The app has five sections, each with its own tabs:
 
-1. **Data**: import a table of scores and metadata, and map shape images to it.
-2. **Image Processing**: convert and resize images, split or cut images, complete
+1. **Image Processing**: convert and resize images, split or cut images, complete
    halved shapes, and morph shapes.
-3. **Shape Analysis**: run the EFA/PCA analysis, reconstruct shapes, and inspect
+2. **Shape Analysis**: run the EFA/PCA analysis, reconstruct shapes, and inspect
    PC contributions.
+3. **Data**: import a table of scores and metadata, and map shape images to it.
 4. **Statistics**: the Data Explorer, gap analysis, morphospace stability, PCA
    saturation, and clustering.
 5. **Visualization**: plotting, distributions, the shape panel, and an overview.
