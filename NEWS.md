@@ -2,6 +2,10 @@
 
 ## ShapeToolKit 0.1.0
 
+* The app has a shared theme (`stk_theme_head()`) with one stylesheet for
+  colours, spacing and box styling, plus `stk_box()`, a box wrapper with the
+  app's default look.
+
 * A Shape Analysis run now shares its PCA model with the Plotting, Shape
   Reconstruction and PC Contributions tabs for the same session. They load the
   model automatically, so it no longer has to be selected again. File selection

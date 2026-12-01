@@ -48,6 +48,7 @@ ui <- dashboardPage(
     )
   ),
   dashboardBody(
+    ShapeToolKit::stk_theme_head(),
     tabItems(
   tabItem(tabName = "image_processing", ShapeToolKit::image_processing_ui("img")),
   tabItem(tabName = "split_cut",        ShapeToolKit::split_cut_ui("sc")),

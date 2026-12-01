@@ -18,11 +18,8 @@ image_processing_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Image Conversion (JPG / PNG / BMP)",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
 
           uiOutput(ns("folder_chooser_ui")),
 

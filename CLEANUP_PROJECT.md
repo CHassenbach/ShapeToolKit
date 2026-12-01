@@ -247,9 +247,14 @@ Shared infrastructure to add:
       test-clustering-module.R)
 
 ### Phase 5 - Unified styling
-- [ ] Create `R/app_theme.R` (CSS + layout helpers)
-- [ ] Migrate every module to shared helpers (consistent box usage,
-      spinners, buttons, download controls, notification style)
+- [x] Create `R/app_theme.R` (CSS + `stk_box()` helper, `stk_theme_head()`
+      wired into `inst/app/app.R`). `stk_sidebar_layout()` not yet added; add
+      it when the first module migration needs it.
+- [ ] Migrate every module to shared helpers (replace `box()` with `stk_box()`,
+      spinners, buttons, download controls, notification style). Module
+      Pilot started with `image_processing_ui` (box migrated, tests green).
+      Remaining sections to migrate one at a time after review; the theme is
+      applied app-wide already.
 - [ ] Consistent naming/wording in UI labels
 
 ### Phase 6 - Tests for every feature
@@ -294,6 +299,7 @@ Shared infrastructure to add:
 | 2026-12-04 | 4 | Split data explorer: distribution plots moved out of Statistics > Data Explorer into Visualization > Distributions (R/distribution_module.R `distribution_ui`/`distribution_server`, tab `distribution`, wired in inst/app/app.R). Shared panel/appearance/palette/theme/download helpers moved to R/explorer_helpers.R. Data explorer keeps scatter, correlation, group tests and disparity. Tests in test-distribution-module.R (grouped boxplot, multi-column violin, histogram). Full suite run: no failures or errors. Not committed. Downloads for distributions still use the `data_explorer_dp_` filename prefix. |
 | 2026-12-01 | 4 | Overview rebuilt on shared style helpers (approach A). New R/plot_style_helpers.R: `stk_point_shape_choices()` (full pch 0-25, now also used by the plotting module instead of its inline copy) and `stk_group_colours()` (picked colours with hue-palette fallback). Overview UI gets per-group colour pickers (colourpicker, guarded) passed to `Haug_overview(colors)`; ungrouped runs get one colour. Tests in test-overview-module.R (colour mapping via mocked `Haug_overview`). Full suite: 884 pass / 0 fail / 0 error / 2 skip. Not committed. Overview PDF/table/export controls unchanged. |
 | 2026-12-01 | 4 | Per-session `model_store` (reactiveValues) created in inst/app/app.R. Shape Analysis publishes `dirname(reconstruction_files$rotation)` as `store$model_dir` after a successful run. Plotting, Shape Reconstruction and PC Contributions take an optional `store` argument and load that folder with their existing loaders (`load_pca_model_for_plotting`, `load_reconstruction_csv`). Uploads remain as fallback. Tests in test-shared-model-store.R (`ignoreInit` dropped so a store value set before the first flush is not missed). Full suite: 895 pass / 0 fail / 0 error / 2 skip. Not committed. Not covered: the publish step in Shape Analysis is not tested (needs a full run). |
+| 2026-12-01 | 5 | Started unified styling. New R/app_theme.R: `stk_theme_head()` (shared CSS custom properties, box and panel classes, applied in `inst/app/app.R` dashboardBody) and `stk_box()` (shinydashboard box wrapper with app defaults). NAMESPACE regenerated (2 exports). Tests in test-app-theme.R. NEWS.md updated. Full suite (`testthat::test_local`): 0 failed / 0 error. App smoke test: HTTP 200, theme present, menu renders. Module migration still open. |
 | 2026-12-01 | 4 | Split / Cut Images tab added to Image Processing (R/split_cut_module.R `split_cut_ui`/`split_cut_server`, tab `split_cut`, wired in inst/app/app.R and `stk_section_packages()`). Mode switch for `split_image` (direction, position, mirror parts, suffixes) and `cut_image_right_half` (side, offset). Tests in test-split-cut-module.R (split naming/widths, custom suffix, cut right half). NAMESPACE regenerated (2 exports). NEWS.md updated. Full suite: 892 pass / 0 fail / 0 error / 2 skip. Not committed. Known: the module server is not covered by testServer. App smoke test: HTTP 200 and the menu item renders. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
