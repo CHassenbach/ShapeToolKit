@@ -46,6 +46,7 @@ Imports:
     progress,
     RColorBrewer,
     cluster,
+    mclust,
     dispRity,
     vegan,
     permute,

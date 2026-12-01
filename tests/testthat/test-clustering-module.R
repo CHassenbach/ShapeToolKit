@@ -51,3 +51,16 @@ test_that("clustering module refuses identical X and Y variables", {
     expect_null(session$returned$result())
   })
 })
+
+test_that("clustering module runs GMM with BIC selection over the chosen variables", {
+  data <- make_cluster_data()
+  shiny::testServer(clustering_server, args = list(data_reactive = shiny::reactive(data)), {
+    session$setInputs(x_col = "x", y_col = "y", method = "gmm", gmm_vars = c("x", "y"),
+                      gmm_max_g = 4, scale = FALSE, title = "", run_clustering = 1)
+    res <- session$returned$result()
+    expect_equal(res$gmm$summary$components, 3)
+    expect_equal(length(res$result$clusters), nrow(data))
+    expect_true(all(res$gmm$certainty >= 0 & res$gmm$certainty <= 1))
+    expect_match(output$cluster_summary, "GMM model")
+  })
+})

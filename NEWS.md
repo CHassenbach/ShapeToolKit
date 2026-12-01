@@ -2,6 +2,11 @@
 
 ## ShapeToolKit 0.1.0
 
+* The clustering module in Statistics has a new Gaussian mixture model (GMM)
+  method. It fits the selected variables (at least two, for example PC1 to PC7),
+  selects the number of components by BIC, and offers XLSX, CSV, RDS and PDF
+  downloads of the results.
+
 * The app has a new "3. Data" section with the Data Import tab. It sits before
   the Statistics and Visualization sections, which use the imported data. The
   gap analysis in Statistics now uses the imported table's PC scores. Sections

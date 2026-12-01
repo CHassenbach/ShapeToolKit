@@ -1,7 +1,7 @@
 #' Clustering Module - UI
 #'
-#' Shiny module UI for k-means / hierarchical clustering and elbow analysis
-#' of two numeric variables from the imported data.
+#' Shiny module UI for k-means / hierarchical / Gaussian mixture (GMM) clustering
+#' and elbow analysis of the imported data.
 #'
 #' @param id Module namespace ID
 #'
@@ -34,21 +34,33 @@ clustering_ui <- function(id) {
             choices = c(
               "k-means" = "kmeans",
               "Hierarchical" = "hierarchical",
-              "Distance threshold (hierarchical)" = "distance_threshold"
+              "Distance threshold (hierarchical)" = "distance_threshold",
+              "Gaussian mixture (GMM, BIC selection)" = "gmm"
             ),
             selected = "kmeans"
           ),
           shiny::conditionalPanel(
-            condition = sprintf("input['%s'] != 'distance_threshold'", ns("method")),
+            condition = sprintf("input['%s'] != 'distance_threshold' && input['%s'] != 'gmm'",
+                                ns("method"), ns("method")),
             shiny::numericInput(ns("k"), "Number of clusters (k):", value = 3, min = 2, max = 50, step = 1)
           ),
           shiny::conditionalPanel(
             condition = sprintf("input['%s'] == 'distance_threshold'", ns("method")),
             shiny::numericInput(ns("distance_threshold"), "Distance threshold:", value = 1, min = 0, step = 0.1)
           ),
-          shiny::checkboxInput(ns("show_hulls"), "Show convex hulls", value = TRUE),
-          shiny::checkboxInput(ns("show_centers"), "Show cluster centres", value = TRUE),
-          shiny::checkboxInput(ns("show_ellipses"), "Show confidence ellipses", value = FALSE),
+          shiny::conditionalPanel(
+            condition = sprintf("input['%s'] == 'gmm'", ns("method")),
+            shiny::selectInput(ns("gmm_vars"), "Variables for GMM (at least 2):",
+                               choices = NULL, multiple = TRUE),
+            shiny::numericInput(ns("gmm_max_g"), "Maximum components to test (BIC):",
+                                value = 30, min = 1, max = 100, step = 1)
+          ),
+          shiny::conditionalPanel(
+            condition = sprintf("input['%s'] != 'gmm'", ns("method")),
+            shiny::checkboxInput(ns("show_hulls"), "Show convex hulls", value = TRUE),
+            shiny::checkboxInput(ns("show_centers"), "Show cluster centres", value = TRUE),
+            shiny::checkboxInput(ns("show_ellipses"), "Show confidence ellipses", value = FALSE)
+          ),
           shiny::textInput(ns("title"), "Plot title:", value = "")
         ),
 
@@ -66,7 +78,15 @@ clustering_ui <- function(id) {
           shiny::br(),
           stk_download_button(ns("download_plot"), "Download Plot (PNG)", block = TRUE),
           shiny::br(),
-          stk_download_button(ns("download_assignments"), "Download Assignments (CSV)", block = TRUE)
+          stk_download_button(ns("download_assignments"), "Download Assignments (CSV)", block = TRUE),
+          shiny::br(),
+          stk_download_button(ns("download_gmm_results"), "Download GMM Results (XLSX)", block = TRUE),
+          shiny::br(),
+          stk_download_button(ns("download_gmm_summary"), "Download GMM Summary (CSV)", block = TRUE),
+          shiny::br(),
+          stk_download_button(ns("download_gmm_model"), "Download GMM Model (RDS)", block = TRUE),
+          shiny::br(),
+          stk_download_button(ns("download_gmm_plots"), "Download GMM Plots (PDF)", block = TRUE)
         ),
 
         stk_box(
@@ -131,6 +151,7 @@ clustering_server <- function(id, data_reactive) {
       shiny::updateSelectInput(session, "x_col", choices = cols, selected = cols[1])
       shiny::updateSelectInput(session, "y_col", choices = cols,
                                selected = if (length(cols) >= 2) cols[2] else cols[1])
+      shiny::updateSelectInput(session, "gmm_vars", choices = cols, selected = character(0))
     })
 
     # Complete rows only, so cluster assignments align with the data
@@ -149,7 +170,45 @@ clustering_server <- function(id, data_reactive) {
       df
     }
 
+    # GMM uses the selected variables (not just X/Y) and keeps complete rows
+    # across those variables plus the X/Y plotting variables.
+    run_gmm_clustering <- function() {
+      vars <- input$gmm_vars
+      if (length(vars) < 2) {
+        stk_notify("Select at least two variables for GMM.", type = "warning")
+        return()
+      }
+      df_all <- data_reactive()
+      shiny::req(df_all, input$x_col, input$y_col)
+      df <- df_all[stats::complete.cases(df_all[unique(c(vars, input$x_col, input$y_col))]), , drop = FALSE]
+      if (nrow(df) < 3) {
+        stk_notify("At least 3 complete rows are needed.", type = "error")
+        return()
+      }
+
+      shiny::withProgress(message = "Fitting GMM (BIC model selection)...", value = 0.5, {
+        tryCatch({
+          analysis <- gmm_analysis(
+            df, vars, max_g = input$gmm_max_g, scale = isTRUE(input$scale)
+          )
+          analysis$summary$n_excluded <- nrow(df_all) - nrow(df)
+          res <- list(
+            plot = gmm_cluster_plot(analysis, input$x_col, input$y_col),
+            clusters = analysis$clusters
+          )
+          cluster_result(list(result = res, data = analysis$data, gmm = analysis))
+        }, error = function(e) {
+          cluster_result(NULL)
+          stk_notify(paste("GMM clustering failed:", e$message), type = "error")
+        })
+      })
+    }
+
     shiny::observeEvent(input$run_clustering, {
+      if (identical(input$method, "gmm")) {
+        run_gmm_clustering()
+        return()
+      }
       df <- clean_subset()
       if (is.null(df)) return()
 
@@ -223,11 +282,21 @@ clustering_server <- function(id, data_reactive) {
       cr <- cluster_result()
       shiny::req(cr)
       counts <- table(cr$result$clusters)
-      paste0(
+      lines <- paste0(
         "Clusters: ", length(counts), "\n",
         "Specimens per cluster: ",
         paste(names(counts), counts, sep = " = ", collapse = ", ")
       )
+      if (!is.null(cr$gmm)) {
+        s <- cr$gmm$summary
+        lines <- paste0(
+          lines, "\n",
+          "GMM model: ", s$model, " with ", s$components, " components (BIC = ",
+          round(s$BIC, 1), ")\n",
+          "Mean uncertainty: ", round(mean(cr$gmm$uncertainty), 3)
+        )
+      }
+      lines
     })
 
     output$elbow_plot <- shiny::renderPlot({
@@ -259,6 +328,48 @@ clustering_server <- function(id, data_reactive) {
         out <- cr$data
         out$cluster <- cr$result$clusters
         utils::write.csv(out, file, row.names = FALSE)
+      }
+    )
+
+    output$download_gmm_results <- shiny::downloadHandler(
+      filename = function() paste0("gmm_results_", Sys.Date(), ".xlsx"),
+      content = function(file) {
+        gmm <- cluster_result()$gmm
+        shiny::req(gmm)
+        out <- gmm$data
+        out$gmm_cluster <- gmm$clusters
+        out$gmm_certainty <- gmm$certainty
+        out$gmm_uncertainty <- gmm$uncertainty
+        openxlsx::write.xlsx(
+          list(results = out, cluster_summary = gmm$cluster_summary), file
+        )
+      }
+    )
+
+    output$download_gmm_summary <- shiny::downloadHandler(
+      filename = function() paste0("gmm_summary_", Sys.Date(), ".csv"),
+      content = function(file) {
+        gmm <- cluster_result()$gmm
+        shiny::req(gmm)
+        utils::write.csv(gmm$summary, file, row.names = FALSE)
+      }
+    )
+
+    output$download_gmm_model <- shiny::downloadHandler(
+      filename = function() paste0("gmm_fit_", Sys.Date(), ".rds"),
+      content = function(file) {
+        gmm <- cluster_result()$gmm
+        shiny::req(gmm)
+        saveRDS(gmm$fit, file)
+      }
+    )
+
+    output$download_gmm_plots <- shiny::downloadHandler(
+      filename = function() paste0("gmm_plots_", Sys.Date(), ".pdf"),
+      content = function(file) {
+        gmm <- cluster_result()$gmm
+        shiny::req(gmm)
+        gmm_write_pdf(gmm, file)
       }
     )
 

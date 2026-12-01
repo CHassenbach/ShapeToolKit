@@ -141,13 +141,34 @@ change the PCA. Treat these as descriptive guides, not formal tests.
 ## Clustering
 
 Clusters the PC scores. The **Method** options are k-means (default),
-hierarchical clustering with a chosen number of clusters, and hierarchical
-clustering cut at a distance threshold. The defaults are:
+hierarchical clustering with a chosen number of clusters, hierarchical
+clustering cut at a distance threshold, and Gaussian mixture models (GMM). The
+defaults are:
 
 - **Number of clusters (k)**: 3 (for the k-means and hierarchical methods).
 - **Distance threshold** (distance-threshold method): 1.
 - **Standardise variables before clustering**: on.
 - **Maximum k to test** (for the elbow plot): 10.
+- **Maximum components to test** (GMM): 30.
 
 Plot options include convex hulls, cluster centres, and confidence ellipses. Use
 *Compute Elbow Plot* to help choose k.
+
+### Gaussian mixture models (GMM)
+
+The GMM method fits mixture models to the variables selected under **Variables
+for GMM** (at least two numeric columns, for example PC1 to PC7). It tests
+1 up to the maximum number of components, keeps the model with the best BIC, and
+assigns each specimen to its most likely cluster. The scatter plot shows the
+chosen X and Y variables coloured by GMM cluster. The summary reports the
+selected model, its BIC, and the mean uncertainty.
+
+After a run, the Step 3 buttons download:
+
+- **GMM Results (XLSX)**: the data with `gmm_cluster`, `gmm_certainty` and
+  `gmm_uncertainty` columns, plus a cluster summary sheet.
+- **GMM Summary (CSV)**: the selected model and fit statistics.
+- **GMM Model (RDS)**: the fitted `mclust` model, including posterior
+  probabilities and BIC scores.
+- **GMM Plots (PDF)**: cluster projections, uncertainty, cluster sizes, and the
+  BIC curve.
