@@ -612,31 +612,17 @@ gap_detection_server <- function(id, pca_data = NULL) {
     # Check for shinyFiles availability
     shinyfiles_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
     
     # Setup directory chooser
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
       
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
       shinyFiles::shinyDirChoose(
         input,
         id = "browse_folder",
-        roots = roots,
+        roots = stk_file_roots(session),
         session = session
       )
     })
@@ -645,16 +631,7 @@ gap_detection_server <- function(id, pca_data = NULL) {
     observeEvent(input$browse_folder, {
       req(shinyfiles_ready())
       
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
-      sel <- try(shinyFiles::parseDirPath(roots, input$browse_folder), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$browse_folder), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0) {
         updateTextInput(session, "output_folder", value = as.character(sel))
       }

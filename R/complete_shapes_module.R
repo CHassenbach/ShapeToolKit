@@ -173,31 +173,12 @@ complete_shapes_server <- function(id) {
     
     # Check for shinyFiles availability
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!ready) {
-        try({
-          install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-        if (ready) {
-          showNotification("Installed 'shinyFiles'. Folder chooser enabled.", type = "message")
-        }
-      }
-      rv$shinyfiles_ready <- ready
+      rv$shinyfiles_ready <- requireNamespace("shinyFiles", quietly = TRUE)
     })
     
     # Check for magick availability
     observe({
       ready <- requireNamespace("magick", quietly = TRUE)
-      if (!ready) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready <- requireNamespace("magick", quietly = TRUE)
-        if (ready) {
-          showNotification("Installed 'magick'. Image processing enabled.", type = "message")
-        }
-      }
       rv$magick_ready <- ready
     })
     
@@ -253,25 +234,16 @@ complete_shapes_server <- function(id) {
     observeEvent(rv$shinyfiles_ready, ignoreInit = FALSE, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      
-      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = vols, session = session)
-      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = vols, session = session)
+      roots <- stk_file_roots(session)
+      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = roots, session = session)
+      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = roots, session = session)
     })
     
     # Handle folder selection
     observeEvent(input$folder_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      
-      sel <- try(shinyFiles::parseDirPath(vols, input$folder_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$folder_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         rv$selected_folder <- as.character(sel)
       }
@@ -281,12 +253,7 @@ complete_shapes_server <- function(id) {
     observeEvent(input$outdir_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      
-      sel <- try(shinyFiles::parseDirPath(vols, input$outdir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$outdir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         rv$selected_output_dir <- as.character(sel)
       }
@@ -327,22 +294,15 @@ complete_shapes_server <- function(id) {
       }
       
       # Ensure magick is available
-      if (!rv$magick_ready) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        if (!requireNamespace("magick", quietly = TRUE)) {
-          showNotification(
-            "Package 'magick' is required and could not be installed automatically. Please install it: install.packages('magick')",
-            type = "error",
-            duration = 10
-          )
-          return()
-        } else {
-          rv$magick_ready <- TRUE
-          showNotification("'magick' installed. Proceeding with processing.", type = "message", duration = 5)
-        }
+      if (!requireNamespace("magick", quietly = TRUE)) {
+        showNotification(
+          "Package 'magick' is required. Please install it: install.packages('magick')",
+          type = "error",
+          duration = 10
+        )
+        return()
       }
+      rv$magick_ready <- TRUE
       
       # Resolve output directory
       out_dir <- if (rv$shinyfiles_ready) rv$selected_output_dir else input$output_dir_fallback

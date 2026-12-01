@@ -66,34 +66,13 @@ image_processing_server <- function(id) {
   shinyfiles_ready <- reactiveVal(FALSE)
   magick_ready <- reactiveVal(FALSE)
 
-    # Attempt silent install of shinyFiles if missing (run once in a reactive context)
+    # Availability checks
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try({
-          install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-        if (isTRUE(ready)) {
-          showNotification("Installed 'shinyFiles'. Folder chooser enabled.", type = "message")
-        }
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
 
-    # Attempt silent install of magick (run once in a reactive context)
     observe({
-      ready_m <- requireNamespace("magick", quietly = TRUE)
-      if (!isTRUE(ready_m)) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready_m <- requireNamespace("magick", quietly = TRUE)
-        if (isTRUE(ready_m)) {
-          showNotification("Installed 'magick'. Image conversion enabled.", type = "message")
-        }
-      }
-      magick_ready(isTRUE(ready_m))
+      magick_ready(requireNamespace("magick", quietly = TRUE))
     })
 
     # Render folder chooser UI dynamically based on availability
@@ -128,21 +107,13 @@ image_processing_server <- function(id) {
     # Setup folder chooser when shinyFiles becomes available
     observeEvent(shinyfiles_ready(), ignoreInit = FALSE, handlerExpr = {
       if (!isTRUE(shinyfiles_ready())) return()
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = vols, session = session)
-      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = vols, session = session)
+      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = stk_file_roots(session), session = session)
     })
 
     observeEvent(input$folder_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      sel <- try(shinyFiles::parseDirPath(vols, input$folder_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$folder_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_folder(as.character(sel))
       }
@@ -150,11 +121,7 @@ image_processing_server <- function(id) {
 
     observeEvent(input$outdir_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      sel <- try(shinyFiles::parseDirPath(vols, input$outdir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$outdir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_output_dir(as.character(sel))
       }
@@ -184,19 +151,12 @@ image_processing_server <- function(id) {
         }
       }
 
-      # Ensure magick is available (attempt on-demand install if needed)
-      if (!isTRUE(magick_ready())) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        if (!requireNamespace("magick", quietly = TRUE)) {
-          showNotification("Package 'magick' is required and could not be installed automatically. Please install it: install.packages('magick')", type = "error", duration = 10)
-          return(invisible(NULL))
-        } else {
-          magick_ready(TRUE)
-          showNotification("'magick' installed. Proceeding with conversion.", type = "message", duration = 5)
-        }
+      # Ensure magick is available
+      if (!requireNamespace("magick", quietly = TRUE)) {
+        showNotification("Package 'magick' is required. Please install it: install.packages('magick')", type = "error", duration = 10)
+        return(invisible(NULL))
       }
+      magick_ready(TRUE)
 
       # build dimensions from user selection
       dims <- list()

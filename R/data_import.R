@@ -182,10 +182,7 @@ data_import_server <- function(id) {
       sheets <- tryCatch({
         if (identical(ext, "ods")) {
           # Ensure readODS is available
-          if (!requireNamespace("readODS", quietly = TRUE)) {
-            try(install.packages("readODS", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-          }
-          validate(need(requireNamespace("readODS", quietly = TRUE), "Package 'readODS' is required to read .ods files."))
+          validate(need(requireNamespace("readODS", quietly = TRUE), "Package 'readODS' is required to read .ods files. Install it with: install.packages('readODS')"))
           # List sheet names from ODS
           readODS::ods_sheets(path)
         } else {
@@ -236,10 +233,7 @@ data_import_server <- function(id) {
       df <- tryCatch({
         if (identical(ext, "ods")) {
           # Ensure readODS is available
-          if (!requireNamespace("readODS", quietly = TRUE)) {
-            try(install.packages("readODS", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-          }
-          validate(need(requireNamespace("readODS", quietly = TRUE), "Package 'readODS' is required to read .ods files."))
+          validate(need(requireNamespace("readODS", quietly = TRUE), "Package 'readODS' is required to read .ods files. Install it with: install.packages('readODS')"))
           # Read ODS; sheet can be name or index
           readODS::read_ods(
             path = input$file$datapath,
@@ -454,12 +448,7 @@ data_import_server <- function(id) {
     # shinyFiles directory picker for shape folder
     shinyfiles_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
     output$shape_dir_ui <- renderUI({
       if (!isTRUE(shinyfiles_ready())) return(helpText("Directory picker unavailable"))
@@ -468,27 +457,11 @@ data_import_server <- function(id) {
     shape_dir_path <- reactiveVal("")
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      shinyFiles::shinyDirChoose(input, id = "shape_dir", roots = roots, session = session)
+      shinyFiles::shinyDirChoose(input, id = "shape_dir", roots = stk_file_roots(session), session = session)
     })
     observeEvent(input$shape_dir, {
       req(shinyfiles_ready())
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      sel <- try(shinyFiles::parseDirPath(roots, input$shape_dir), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$shape_dir), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0) shape_dir_path(as.character(sel))
     })
     output$shape_dir_txt <- renderText({
@@ -503,28 +476,12 @@ data_import_server <- function(id) {
     })
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
       # Configure save dialog (omit defaultFile for compatibility with older shinyFiles)
-      shinyFiles::shinyFileSave(input, id = "save_excel_btn", roots = roots, session = session)
+      shinyFiles::shinyFileSave(input, id = "save_excel_btn", roots = stk_file_roots(session), session = session)
     })
     observeEvent(input$save_excel_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      save_path_df <- try(shinyFiles::parseSavePath(roots, input$save_excel_btn), silent = TRUE)
+      save_path_df <- try(shinyFiles::parseSavePath(stk_file_roots(session)(), input$save_excel_btn), silent = TRUE)
       if (inherits(save_path_df, "try-error") || is.null(save_path_df) || nrow(save_path_df) == 0) {
         output$save_status <- renderText("Save cancelled or invalid path."); return()
       }

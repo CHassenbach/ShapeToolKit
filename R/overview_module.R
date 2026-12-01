@@ -106,12 +106,7 @@ overview_server <- function(id, data_reactive) {
     # Optional directory picker for export
     shinyfiles_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
 
     output$export_dir_ui <- renderUI({
@@ -121,27 +116,12 @@ overview_server <- function(id, data_reactive) {
     export_dir_path <- reactiveVal("")
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
+      roots <- stk_file_roots(session)
       shinyFiles::shinyDirChoose(input, id = "export_dir", roots = roots, session = session)
     })
     observeEvent(input$export_dir, {
       req(shinyfiles_ready())
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      sel <- try(shinyFiles::parseDirPath(roots, input$export_dir), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$export_dir), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0) export_dir_path(as.character(sel))
     })
     output$export_dir_txt <- renderText({

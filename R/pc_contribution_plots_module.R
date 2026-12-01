@@ -114,11 +114,10 @@ pc_contribution_plots_server <- function(id) {
 
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- .pc_contrib_get_roots()
       shinyFiles::shinyFileChoose(
         input,
         id = "model_file_btn",
-        roots = roots,
+        roots = stk_file_roots(session),
         session = session,
         filetypes = c("csv", "CSV")
       )
@@ -126,8 +125,7 @@ pc_contribution_plots_server <- function(id) {
 
     observeEvent(input$model_file_btn, {
       req(shinyfiles_ready())
-      roots <- .pc_contrib_get_roots()
-      sel <- try(shinyFiles::parseFilePaths(roots, input$model_file_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(session)(), input$model_file_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && nrow(sel) > 0) {
         model_file_path(as.character(sel$datapath[1]))
       }
@@ -348,18 +346,6 @@ pc_contribution_plots_server <- function(id) {
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
-
-#' Build file-system roots for shinyFiles
-#' @noRd
-.pc_contrib_get_roots <- function() {
-  roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-  if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-  if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-    roots <- c(`C:` = "C:/", roots)
-  }
-  c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-}
-
 
 #' Reconstruct a shape outline from a model and a PC score vector (SD units)
 #'

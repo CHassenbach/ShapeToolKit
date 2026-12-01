@@ -733,15 +733,10 @@ plotting_server <- function(id, data_reactive) {
       a
     }
 
-    # Ensure colourpicker is available (auto-install quietly like other modules)
+    # Ensure colourpicker is available
     colourpicker_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("colourpicker", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("colourpicker", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("colourpicker", quietly = TRUE)
-      }
-      colourpicker_ready(isTRUE(ready))
+      colourpicker_ready(requireNamespace("colourpicker", quietly = TRUE))
     })
 
     # Reactive values for interactive mode
@@ -768,21 +763,13 @@ plotting_server <- function(id, data_reactive) {
 
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) roots <- c(`C:` = "C:/", roots)
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      shinyFiles::shinyDirChoose(input, id = "rotation_out_dir_btn", roots = roots, session = session)
-      shinyFiles::shinyDirChoose(input, id = "html_export_dir_btn",  roots = roots, session = session)
+      shinyFiles::shinyDirChoose(input, id = "rotation_out_dir_btn", roots = stk_file_roots(session), session = session)
+      shinyFiles::shinyDirChoose(input, id = "html_export_dir_btn",  roots = stk_file_roots(session), session = session)
     })
 
     observeEvent(input$rotation_out_dir_btn, {
       req(shinyfiles_ready())
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) roots <- c(`C:` = "C:/", roots)
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      sel <- try(shinyFiles::parseDirPath(roots, input$rotation_out_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$rotation_out_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0 && nzchar(sel)) {
         rotation_out_dir(normalizePath(as.character(sel), winslash = "/"))
       }
@@ -790,11 +777,7 @@ plotting_server <- function(id, data_reactive) {
 
     observeEvent(input$html_export_dir_btn, {
       req(shinyfiles_ready())
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) roots <- c(`C:` = "C:/", roots)
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      sel <- try(shinyFiles::parseDirPath(roots, input$html_export_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$html_export_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0 && nzchar(sel)) {
         html_export_dir(normalizePath(as.character(sel), winslash = "/"))
       }
@@ -806,12 +789,7 @@ plotting_server <- function(id, data_reactive) {
     # Check for shinyFiles availability
     shinyfiles_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
     
     # PCA model file chooser UI
@@ -839,20 +817,10 @@ plotting_server <- function(id, data_reactive) {
     # Setup file chooser for PCA model
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
       shinyFiles::shinyFileChoose(
         input, 
         id = "pca_model_file_btn", 
-        roots = roots, 
+        roots = stk_file_roots(session), 
         session = session,
         filetypes = c("csv", "CSV")
       )
@@ -862,16 +830,7 @@ plotting_server <- function(id, data_reactive) {
     observeEvent(input$pca_model_file_btn, {
       req(shinyfiles_ready())
       
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
-      sel <- try(shinyFiles::parseFilePaths(roots, input$pca_model_file_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(session)(), input$pca_model_file_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && nrow(sel) > 0) {
         pca_model_file_path(as.character(sel$datapath[1]))
       }

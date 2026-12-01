@@ -39,7 +39,9 @@ ui <- dashboardPage(
         menuSubItem("Plotting", tabName = "plotting"),
         menuSubItem("Shape Panel", tabName = "shape_panel"),
         menuSubItem("Overview", tabName = "overview")
-      )
+      ),
+      tags$hr(),
+      ShapeToolKit::start_folder_ui("start_folder")
     )
   ),
   dashboardBody(
@@ -80,6 +82,8 @@ server <- function(input, output, session) {
   ShapeToolKit::overview_server("ov", data_reactive = imported$data)
   ShapeToolKit::shape_panel_server("sp", data_reactive = imported$data)
   ShapeToolKit::data_explorer_server("de", data_reactive = imported$data)
+  ShapeToolKit::start_folder_server("start_folder")
+  ShapeToolKit::package_install_prompt_server(input, session)
 }
 
 shinyApp(ui, server)

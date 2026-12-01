@@ -230,24 +230,9 @@ morph_shapes_server <- function(id) {
     
     # Check package availability
     observe({
-      rv$magick_ready <- requireNamespace("magick", quietly = TRUE)
-      rv$imager_ready <- requireNamespace("imager", quietly = TRUE)
       rv$shinyfiles_ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      
-      # Try to install missing packages silently
-      if (!rv$magick_ready) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-          rv$magick_ready <- requireNamespace("magick", quietly = TRUE)
-        }, silent = TRUE)
-      }
-      
-      if (!rv$imager_ready) {
-        try({
-          install.packages("imager", repos = "https://cran.r-project.org", quiet = TRUE)
-          rv$imager_ready <- requireNamespace("imager", quietly = TRUE)
-        }, silent = TRUE)
-      }
+      rv$imager_ready <- requireNamespace("imager", quietly = TRUE)
+      rv$magick_ready <- requireNamespace("magick", quietly = TRUE)
     })
     
     # Output directory UI
@@ -279,22 +264,13 @@ morph_shapes_server <- function(id) {
     observeEvent(rv$shinyfiles_ready, ignoreInit = FALSE, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      shinyFiles::shinyDirChoose(input, id = "output_dir_btn", roots = vols, session = session)
+      shinyFiles::shinyDirChoose(input, id = "output_dir_btn", roots = stk_file_roots(session), session = session)
     })
     
     observeEvent(input$output_dir_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      
-      sel <- try(shinyFiles::parseDirPath(vols, input$output_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$output_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_output_dir(as.character(sel))
       }

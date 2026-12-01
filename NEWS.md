@@ -2,6 +2,16 @@
 
 ## ShapeToolKit 0.1.0
 
+* Added a session-wide start folder in the sidebar. Every file and folder
+  chooser in the app opens in this folder first, so users no longer click
+  through the folder tree in each module. The setting lasts for the current
+  session only.
+
+* The app no longer installs missing packages automatically (`shinyFiles`,
+  `magick`, `imager`, `colourpicker`, `openxlsx`, `readODS`). When a section
+  with missing optional packages is opened, the app asks whether to install
+  them from CRAN. Nothing is installed without confirmation.
+
 * Rotation video export now uses optional dependencies (`av`, `webshot2`, and
   `chromote`) instead of requiring them for every installation. Missing packages
   are reported with installation instructions; the plotting module no longer

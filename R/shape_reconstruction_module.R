@@ -179,12 +179,7 @@ shape_reconstruction_server <- function(id) {
     
     # Try to ensure dependencies
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
     
     # Model file chooser UI
@@ -213,19 +208,10 @@ shape_reconstruction_server <- function(id) {
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
       
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
       shinyFiles::shinyFileChoose(
         input, 
         id = "model_file_btn", 
-        roots = roots, 
+        roots = stk_file_roots(session),
         session = session,
         filetypes = c("csv", "CSV")
       )
@@ -235,16 +221,7 @@ shape_reconstruction_server <- function(id) {
     observeEvent(input$model_file_btn, {
       req(shinyfiles_ready())
       
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
-      sel <- try(shinyFiles::parseFilePaths(roots, input$model_file_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(session)(), input$model_file_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && nrow(sel) > 0) {
         model_file_path(as.character(sel$datapath[1]))
       }
@@ -793,16 +770,6 @@ shape_reconstruction_server <- function(id) {
     output_dir_path    <- reactiveVal("")
     file_batch_log_text <- reactiveVal("No reconstruction run yet.")
     
-    # Helper: build shinyFiles roots
-    get_file_roots <- function() {
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-    }
-    
     # ---- PC scores file chooser ----
     output$pc_scores_file_ui <- renderUI({
       if (isTRUE(shinyfiles_ready())) {
@@ -831,7 +798,7 @@ shape_reconstruction_server <- function(id) {
       shinyFiles::shinyFileChoose(
         input,
         id = "pc_scores_file_btn",
-        roots = get_file_roots(),
+        roots = stk_file_roots(session),
         session = session,
         filetypes = c("xlsx", "ods", "csv", "XLSX", "ODS", "CSV")
       )
@@ -839,7 +806,7 @@ shape_reconstruction_server <- function(id) {
     
     observeEvent(input$pc_scores_file_btn, {
       req(shinyfiles_ready())
-      sel <- try(shinyFiles::parseFilePaths(get_file_roots(), input$pc_scores_file_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(session)(), input$pc_scores_file_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && nrow(sel) > 0) {
         pc_scores_file_path(as.character(sel$datapath[1]))
       }
@@ -1014,14 +981,14 @@ shape_reconstruction_server <- function(id) {
       shinyFiles::shinyDirChoose(
         input,
         id = "output_dir_btn",
-        roots = get_file_roots(),
+        roots = stk_file_roots(session),
         session = session
       )
     })
     
     observeEvent(input$output_dir_btn, {
       req(shinyfiles_ready())
-      sel <- try(shinyFiles::parseDirPath(get_file_roots(), input$output_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(session)(), input$output_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0 && nzchar(sel)) {
         output_dir_path(as.character(sel))
       }

@@ -183,14 +183,22 @@ Shared infrastructure to add:
             core-analysis/app calls. Review further reductions after pruning.
       - [x] Removed video-package auto-installation at plotting startup;
             UI and direct helper report missing packages before side effects.
-      - [ ] Review remaining runtime auto-installers in other modules
+      - [x] Review remaining runtime auto-installers in other modules
+      - [x] Opt-in install prompt when opening an app section with missing packages
             (including optional readODS paths); do not silently install.
+            Removed all 13 silent install.packages() attempts across 10 modules;
+            each now checks availability and reports the install command.
+      - [x] Session-wide start folder: one sidebar control sets the initial
+            folder for every shinyFiles chooser (R/start_folder.R); choosers
+            and parsers share `stk_file_roots(session)`.
       - [ ] Revisit alphahull optionality and its explicit fallback policy
 - [x] Repair malformed stability/N-dimensional gap Rd markup and raw percent
       signs in stability CI descriptions; document shape_plot's gradient
       argument; regenerate and validate help pages
-- [ ] Resolve the fresh code-analysis NOTE: missing explicit namespace imports
-      and genuine global-variable/function findings (coordinate with pruning)
+- [x] Resolve the fresh code-analysis NOTE: added explicit `importFrom()` for
+      stats/graphics/grDevices/utils in R/HaugShape-package.R (regenerated
+      NAMESPACE); `morphospace2PCA` dplyr column refs use `.data$` instead of
+      bare names. R CMD check now shows no NOTE (0 errors / 2 vignette warnings).
 
 ### Phase 3 - Dead code removal
 - [x] Keep `cluster_plot.R`, `elbow_plot.R` (decision only; wiring pending in
@@ -252,7 +260,13 @@ Shared infrastructure to add:
 | 2026-11-11 | 2+3 | Relicensed to GPL (>= 3) (LICENSE.md, DESCRIPTION, ATTRIBUTION.md). DESCRIPTION: Authors@R with Momocs ctb credits, new Description, no LazyData, testthat edition 3, fixed Suggests comma. Fixed morph_shapes Rd braces. Removed all non-ASCII chars from R/. Deleted dead code: install_packages.R, R/run_app.R, run_haug_app alias, shape_plot_momocs.R, Haug_panel.R (+ man pages). Regenerated roxygen docs/NAMESPACE. Test suite: 779 pass / 0 fail / 2 skip / 67 warn (pre-existing). |
 | 2026-11-11 | 4 | Restructured inst/app/app.R into the 4 target sections (Image Processing / Shape Analysis / Statistics / Visualization). Deleted stale root app.R duplicate; simplified run_shape_app() fallback. Smoke test passed (HTTP 200, all sections render). |
 | 2026-11-11 | 2, continued | Audited dependencies: moved av/webshot2/chromote to Suggests, removed unused nnet, removed plotting startup auto-installs for video dependencies. Added clear UI/helper guards, retry checks and mocked successful video-export coverage. Updated README requirements/video instructions and corrected its stale MIT license statement; updated NEWS. |
-| 2026-11-11 | 2, check follow-up | Fresh source-package check: 0 errors / 4 warnings / 2 notes; installed-package tests 846 pass / 0 fail / 67 warnings / 2 skips. Fixed doubled Rd macro backslashes in stability/N-dimensional gap docs, raw percent signs breaking stability argument parsing, and missing gradient documentation. Recheck: 0 errors / 2 warnings / 1 note; documentation, examples and dependency checks pass. Both warnings concern unbuilt vignettes; the note is code-analysis/namespace findings. Final expanded video tests: 71 pass / 0 fail / 1 environment warning. |
+
+ Fresh source-package check: 0 errors / 4 warnings / 2 notes; installed-package tests 846 pass / 0 fail / 67 warnings / 2 skips. Fixed doubled Rd macro backslashes in stability/N-dimensional gap docs, raw percent signs breaking stability argument parsing, and missing gradient documentation. Recheck: 0 errors / 2 warnings / 1 note; documentation, examples and dependency checks pass. Both warnings concern unbuilt vignettes; the note is code-analysis/namespace findings.  Final expanded video tests: 71 pass / 0 fail / 1 environment warning. |
+ | 2026-11-11 | 2, auto-installers | Removed all runtime `install.packages()` calls from app modules (shinyFiles, magick, imager, colourpicker, openxlsx, readODS). Modules now check availability and show the install command instead. Parsed all R files; test suite: 847 pass / 0 fail / 0 error / 2 skip. NEWS.md updated. |
+ | 2026-11-11 | 2, install prompt | Added `package_install_prompt_server()` (R/package_install_prompt.R): on first visit to a sidebar section with missing optional packages, shows a dialog. Installs only after confirmation, then offers a page reload. Wired into inst/app/app.R; tests in test-package-install-prompt.R (installer injected). Full suite: 0 failed / 0 error / 2 skipped. | |
+
+ | 2026-11-11 | 2, start folder | Added session-wide start folder (R/start_folder.R): sidebar control stores the chosen folder in session userData; every shinyFiles chooser and parser in the 11 data-import/analysis modules now uses `stk_file_roots(session)`, which puts "Start folder" first when it exists. Tests in test-start-folder.R. Full suite: 111 tests, 0 failed / 0 error / 2 skipped. Browser check pending. |
+| 2026-12-01 | 2, code-analysis NOTE | Resolved the R CMD check NOTE: explicit importFrom() for stats/graphics/grDevices/utils added in R/HaugShape-package.R and NAMESPACE regenerated (no man churn). Replaced bare dplyr column refs `x_t`/`y_t` in morphospace2PCA with `.data$` (false positive from NSE). Check: 0 errors / 0 warnings / 0 notes apart from the 2 vignette warnings (Pandoc unavailable). Test suite: 862 pass / 0 fail / 0 error / 2 skip. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 
@@ -271,9 +285,53 @@ Shared infrastructure to add:
 - The remaining NOTE lists missing explicit imports from stats/graphics/
   grDevices/utils and global references, including vendored code. Fix real
   namespace issues, rather than suppressing them with blanket globals.
+  *(Superseded 2026-12-01: resolved, see section 8.)*
 - The successful video-export test mocks browser rendering and encoding; a real
   browser/MP4 export still needs a manual feature walkthrough.
 - Next: trace vendored functions transitively (including S3 methods and public
   APIs) before any deletion; address namespace findings on the retained code.
   Remaining runtime auto-installers, app feature wiring, styling and broader
   feature coverage remain open in the phases above.
+
+## 8. Handoff (2026-12-01)
+
+**Branch state:** `clean-up`, all work since commit `827ca97` is **uncommitted**
+(modified tracked files plus untracked `R/package_install_prompt.R`,
+`R/start_folder.R`, their man pages and two test files). Decide whether to commit
+per phase before starting new work.
+
+**Done this session:**
+- Resolved the R CMD check code-analysis NOTE (Phase 2 item, now ticked):
+  - `R/HaugShape-package.R`: `@importFrom` for stats, graphics, grDevices and
+    utils added to the usethis namespace block; NAMESPACE regenerated with
+    `devtools::document()` (+63 importFrom lines, no man churn).
+  - `R/momocs_gr-morphospaces2.R` (`morphospace2PCA`): `x_t`/`y_t` changed to
+    `.data$x_t`/`.data$y_t`. These were a non-standard-evaluation false positive,
+    not a bug. Verified the arithmetic with a standalone dplyr snippet.
+
+**Current validation:**
+- `R CMD check --no-tests --no-manual --no-vignettes --no-build-vignettes`:
+  **0 errors, 0 notes, 2 warnings** (both vignette warnings, Pandoc unavailable).
+- Full testthat suite (`testthat::test_local`): **862 pass / 0 fail / 0 error /
+  2 skip**; 67 warnings are pre-existing ggplot deprecations.
+- No existing test calls `morphospace2PCA` directly; that line is covered only
+  by the code-analysis check and the standalone snippet.
+
+**Environment gotchas:**
+- In PowerShell, `R` resolves to the `Invoke-History` alias. Call
+  `C:\Program Files\R\R-4.5.1\bin\x64\R.exe` (or `Rscript.exe`) by full path.
+- Build the tarball outside the repo (`ShapeToolKit_0.1.0.tar.gz`, not
+  `HaugShape*`) and run `R CMD check` on it, as done in `%TEMP%`.
+
+**Next steps (in priority order):**
+1. Commit the uncommitted work per phase (or ask the user to confirm).
+2. Phase 2: revisit `alphahull` optionality. It is in Imports (DESCRIPTION) but
+   `R/gap_detection.R:201` and `:644` already guard it with
+   `requireNamespace()` and fall back to a convex hull. Decide whether it moves
+   to Suggests.
+3. Phase 3: prune vendored Momocs code. Trace transitive calls, S3 methods and
+   exported APIs first; the ~97% estimate must not be used as a deletion target.
+4. Phase 4 items, then Phase 5 styling and Phase 6 tests.
+5. Manual browser walkthrough of the start-folder control and install prompt
+   (both still pending), and a vignette build once Pandoc is available.
+

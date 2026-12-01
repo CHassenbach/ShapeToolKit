@@ -141,17 +141,7 @@ shape_panel_server <- function(id, data_reactive) {
     # --- colourpicker availability -------------------------------------------
     colourpicker_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("colourpicker", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(
-          install.packages("colourpicker",
-                           repos = "https://cran.r-project.org",
-                           quiet = TRUE),
-          silent = TRUE
-        )
-        ready <- requireNamespace("colourpicker", quietly = TRUE)
-      }
-      colourpicker_ready(isTRUE(ready))
+      colourpicker_ready(requireNamespace("colourpicker", quietly = TRUE))
     })
 
     # --- Status alert --------------------------------------------------------
