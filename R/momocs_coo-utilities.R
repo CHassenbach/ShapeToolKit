@@ -1,4 +1,4 @@
-﻿##### Come various coo utility a family of functions that do
+##### Come various coo utility a family of functions that do
 #
 # This file contains code adapted from the Momocs package
 # (https://github.com/MomX/Momocs)
@@ -53,108 +53,6 @@ coo_check.Coo <- function(coo){
     stop(paste(.which.is.error(res), collapse=", "), " do not pass coo_check")
   }
   return(coo)
-}
-
-# coo_range ----------------
-#' Calculate coordinates range
-#'
-#' `coo_range` simply returns the range,
-#' `coo_range_enlarge` enlarges it by a `k` proportion.
-#' `coo_diffrange` return the amplitude (ie diff after `coo_range`)
-#'
-#' @inheritParams  coo_check
-#' @param k `numeric` proportion by which to enlarge it
-#'
-#' @return a matrix of range such as `(min, max) x (x, y)`
-#' @family coo_ utilities
-#' @name coo_range
-#' @rdname coo_range
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' coo_range(xy)
-#' coo_range_enlarge(xy, 1 / 50)
-#' @noRd
-coo_range <- function(coo){
-  UseMethod("coo_range")
-}
-
-#' @rdname coo_range
-#' @export
-coo_range.default <- function(coo){
-  res <- apply(coo, 2, range)
-  dimnames(res) <- list(c("min", "max"), c("x", "y"))
-  res
-}
-
-#' @rdname coo_range
-#' @export
-coo_range.Coo <- function(coo){
-  lapply(coo$coo, coo_range) %>%
-    do.call("rbind", .) %>%
-    coo_range
-}
-
-
-#' @rdname coo_range
-#' @noRd
-coo_range_enlarge <- function(coo, k){
-  UseMethod("coo_range_enlarge")
-}
-
-#' @rdname coo_range
-#' @export
-coo_range_enlarge.default <- function(coo, k=0){
-  m <- coo_range(coo)
-  g <- apply(m, 2, diff)*k
-  m[1, ] <- m[1, ] - g
-  m[2, ] <- m[2, ] + g
-  m
-}
-
-#' @rdname coo_range
-#' @export
-coo_range_enlarge.Coo <- coo_range_enlarge.default
-
-#' @rdname coo_range
-#' @export
-coo_range_enlarge.list <- function(coo, k=0){
-  m <- lapply(coo, coo_range) %>%
-    do.call("rbind", .) %>%
-    coo_range
-  g <- apply(m, 2, diff)*k
-  m[1, ] <- m[1, ] - g
-  m[2, ] <- m[2, ] + g
-  m
-}
-
-#' @rdname coo_range
-#' @noRd
-coo_diffrange <- function(coo){
-  UseMethod("coo_diffrange")
-}
-
-#' @rdname coo_range
-#' @export
-coo_diffrange.default <- function(coo){
-  res <- apply(coo, 2, function(x) diff(range(x)))
-  names(res) <- c("x", "y")
-  res
-}
-
-#' @rdname coo_range
-#' @export
-coo_diffrange.Coo <- function(coo){
-  lapply(x$coo, coo_diffrange) %>%
-    do.call("rbind", .)
-}
-
-
-#' @rdname coo_range
-#' @export
-coo_diffrange.list <- function(coo){
-  lapply(coo, coo_diffrange) %>%
-    do.call("rbind", .)
 }
 
 # coo_nb ----------------
@@ -285,52 +183,6 @@ coo_scale.Coo <- function(coo, scale) {
   return(Coo)
 }
 
-#' @rdname coo_scale
-#' @name coo_scale
-#' @noRd
-coo_scalex <- function(coo, scale=1){
-  UseMethod("coo_scalex")
-}
-
-#' @rdname coo_scale
-#' @name coo_scale
-#' @export
-coo_scalex.default <- function(coo, scale=1){
-  smat <- matrix(c(scale, 0, 0, 1), nrow=2)
-  return(coo %*% smat)
-}
-
-#' @rdname coo_scale
-#' @name coo_scale
-#' @export
-coo_scalex.Coo <- function(coo, scale=1){
-  coo$coo <- lapply(coo$coo, coo_scalex, scale=scale)
-  coo
-}
-
-#' @rdname coo_scale
-#' @name coo_scale
-#' @noRd
-coo_scaley <- function(coo, scale=1){
-  UseMethod("coo_scaley")
-}
-
-#' @rdname coo_scale
-#' @name coo_scale
-#' @export
-coo_scaley.default <- function(coo, scale=1){
-  smat <- matrix(c(1, 0, 0, scale), nrow=2)
-  return(coo %*% smat)
-}
-
-#' @rdname coo_scale
-#' @name coo_scale
-#' @export
-coo_scaley.Coo <- function(coo, scale=1){
-  coo$coo <- lapply(coo$coo, coo_scaley, scale=scale)
-  coo
-}
-
 # coo_template --------------
 #' 'Templates' shapes
 #'
@@ -374,8 +226,6 @@ coo_template.default <- function(coo, size = 1) {
   observed <- apply(coo, 2, range)[2, ]
   shift <- expected - observed
   coo <- coo_trans(coo, shift[1], shift[2])
-  # if (keep.pos) {coo2 <- coo_trans(coo2, coo_centpos(coo)[1],
-  # coo_centpos(coo)[2])}
   return(coo)
 }
 
@@ -395,259 +245,15 @@ coo_template.Coo <- function(coo, size=1){
   return(Coo)
 }
 
-#' @rdname coo_template
-#' @name coo_template
-#' @noRd
-coo_template_relatively <- function(coo, size=1){
-  UseMethod("coo_template_relatively")
-}
-
-#' @rdname coo_template
-#' @name coo_template
-#' @export
-coo_template_relatively.list <- function(coo, size = 1) {
-  how_big <- coo_diffrange(coo) %>% apply(1, prod)
-  rel_big <- (how_big/(max(how_big))) * size
-  res <- lapply(seq_along(coo),
-                function(i) coo_template(coo[[i]], size = rel_big[i]))
-  names(res) <- names(coo)
-  res
-}
-
-#' @rdname coo_template
-#' @name coo_template
-#' @export
-coo_template_relatively.Coo <- function(coo, size = 1) {
-  coo$coo %<>% coo_template_relatively(size=size)
-  coo
-}
-
 # coo_rotate -----------------
-#' Rotates coordinates
-#'
-#' Rotates the coordinates by a 'theta' angle (in radians) in
-#' the trigonometric direction (anti-clockwise). If not provided,
-#' assumed to be the centroid size. It involves three steps: centering from current position,
-#' dividing coordinates by 'scale', translating to the original position.
-#'
-#' @aliases coo_rotate
-#' @param coo either a \code{matrix} of (x; y) coordinates, or any \code{Coo} object.
-#' @param theta \code{numeric}the angle (in radians) to rotate shapes.
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(coo_rotate(xy, pi / 2))
-#' @family rotation functions
-#' @noRd
-coo_rotate <- function(coo, theta = 0) {
-  UseMethod("coo_rotate")
-}
-
-#' @export
-coo_rotate.default <- function(coo, theta = 0) {
-  coo <- coo_check(coo)
-  rmat <- matrix(c(cos(-theta), sin(-theta), -sin(-theta), cos(-theta)), nrow = 2)
-  return(coo %*% rmat)
-}
-
-#' @export
-coo_rotate.Coo <- function(coo, theta = 0) {
-  Coo <- coo
-  Coo$coo <- lapply(Coo$coo, coo_rotate, theta)
-  return(Coo)
-}
 
 # coo_rotatecenter ----------
-#' Rotates shapes with a custom center
-#'
-#' rotates a shape of 'theta' angles (in radians) and with a (x; y) 'center'.
-#' @aliases coo_rotatecenter
-#' @inheritParams coo_check
-#' @param theta \code{numeric} the angle (in radians) to rotate shapes.
-#' @param center \code{numeric} the (x; y) position of the center
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @family rotation functions
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(coo_rotatecenter(xy, -pi / 2, c(0.5, 0.5)))
-#' @family rotation functions
-#' @noRd
-coo_rotatecenter <- function(coo, theta, center = c(0, 0)) {
-  UseMethod("coo_rotatecenter")
-}
-
-#' @export
-coo_rotatecenter.default <- function(coo, theta, center = c(0,0)) {
-  coo <- coo_trans(coo, -center[1], -center[2])
-  coo <- coo_rotate(coo, theta)
-  return(coo_trans(coo, center[1], center[2]))
-}
-
-#' @export
-coo_rotatecenter.Coo <- function(coo, theta, center = c(0, 0)) {
-  Coo <- coo
-  for (i in seq(along = Coo$coo)) {
-    Coo$coo[[i]] <- coo_rotatecenter(Coo$coo[[i]], theta,
-                                     center)
-  }
-  return(Coo)
-}
 
 # coo_untiltx --------
-#' Removes rotation so that the centroid and a given point are parallel to the x-axis
-#'
-#' Rotationnal biases appear after \code{coo_slidedirection} (and friends).
-#' Typically useful for outline analysis where phasing matters. See examples.
-#'
-#' @aliases coo_untilt
-#' @inheritParams coo_check
-#' @param id \code{numeric} the id of the point that will become the new first point. See details below
-#' for the method on Coo objects.
-#' @param ldk \code{numeric} the id of the ldk to use as id, only on \code{Out}
-#' @details For Coo objects, and in particular for Out and Opn two different ways of coo_sliding
-#' are available:
-#' \itemize{
-#' \item \strong{no ldk passed and an id is passed}: all id-th points
-#' within the shapes will become the first points.
-#' \item \strong{a single ldk is passed}: the ldk-th ldk will be used to slide every shape.
-#' If an id is (also) passed, id is ignored with a message.
-#' }
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @seealso \code{coo_slide} and friends.
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' x <- cbind(cos(t), sin(t))
-#' x <- coo_sample(coo_align(coo_center(x)), 12)
-#' x2 <- coo_untiltx(x)
-#' dim(x2)
-#' round(x2[1, 2], 6)
-#' @noRd
-coo_untiltx <- function(coo, id, ldk){
-  UseMethod("coo_untiltx")
-}
-
-#' @export
-coo_untiltx.default <- function(coo, id=1, ldk){
-  if (!missing(ldk))
-    message("only 'id' is supported on single shapes")
-  # find the right triplet of points to calculate the angle to untilt
-  # this one is the concerned point
-  edge_xy <- coo[id,, drop=FALSE]
-  # then, the centroid
-  cent_xy <- coo_centpos(coo) %>% matrix(nrow=1)
-  # finally the target (the x of the edge and the y of the centroid since untiltX)
-  targ_xy <- c(edge_xy[, 1], cent_xy[, 2])
-  # build the triplet and take the right (signed) angle
-  theta <- rbind(edge_xy, cent_xy, targ_xy) %>%
-    coo_angle_edges() %>% `[`(2)
-  # remove this difference and return the untilted shape
-  coo %>%
-    coo_rotatecenter(theta=theta, center=cent_xy) %>%
-    return()
-}
-
-#' @export
-coo_untiltx.Coo <- function(coo, id=1, ldk){
-  Coo <- coo
-  # when ldk is provided ---
-  # first we check a bit
-  if (!missing(ldk)) {
-    .check(is_ldk(Coo), "this object has no $ldk")
-    if (!missing(id))
-      warning("'id' provided will be ignored")
-    # here we loop and take the corresponding id
-    for (i in seq(along = Coo$coo)) {
-      Coo$coo[[i]] <- coo_untiltx(Coo$coo[[i]], id=Coo$ldk[[i]][ldk])
-    }
-    return(Coo)
-  } else {
-    # when id is provided ---
-    for (i in seq(along = Coo$coo)) {
-      Coo$coo[[i]] <- coo_untiltx(Coo$coo[[i]], id=id)
-    }
-  }
-  return(Coo)
-}
 
 # coo_align ----------
-#' Aligns coordinates
-#'
-#' Aligns the coordinates along their longer axis using var-cov matrix and eigen values.
-#'
-#' @inheritParams coo_check
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @examples
-#' if (exists("bot", inherits = TRUE)) {
-#'   # on a single shape
-#'   dim(bot[[1]])
-#'   dim(coo_align(bot[[1]]))
-#'
-#'   # on a Coo object
-#'   b <- bot[1:5] # for speed sake
-#'   coo_nb(coo_align(b))
-#' }
-#' @family aligning functions
-#' @family coo_ utilities
-#' @noRd
-coo_align <- function(coo) {
-  UseMethod("coo_align")
-}
-
-#' @export
-coo_align.default <- function(coo) {
-  coo <- coo_check(coo)
-  return(coo %*% svd(var(coo))$u)
-}
-
-#' @export
-coo_align.Coo <- function(coo) {
-  Coo <- coo
-  Coo$coo <- lapply(Coo$coo, coo_align)
-  return(Coo)
-}
 
 # coo_alignxax --------------
-#' Aligns shapes along the x-axis
-#'
-#' Align the longest axis of a shape along the x-axis.
-#' @aliases coo_alignxax
-#' @inheritParams coo_check
-#' @return a \code{matrix} of (x; y) coordinates, or any \code{Coo} object.
-#' @details If some shapes are upside-down
-#' (or mirror of each others), try redefining a new starting point (eg with coo_slidedirection) before
-#' the alignment step. This may solve your problem because coo_calliper orders the \code{$arr.ind} used by
-#' coo_aligncalliper.
-#' @examples
-#' if (exists("bot", inherits = TRUE)) {
-#'   b <- bot[[1]]
-#'   dim(b)
-#'   dim(coo_alignxax(b))
-#' }
-#' @family aligning functions
-#' @family coo_ utilities
-#' @noRd
-coo_alignxax <- function(coo) {
-  UseMethod("coo_alignxax")
-}
-
-#' @export
-coo_alignxax.default <- function(coo) {
-  coo <- coo_check(coo)
-  coo <- coo_align(coo)
-  return(coo_trans(coo, x = 0, y = -coo_centpos(coo)[2]))
-}
-
-#' @export
-coo_alignxax.Coo <- function(coo) {
-  Coo <- coo
-  Coo$coo <- lapply(Coo$coo, coo_alignxax)
-  return(Coo)
-}
 
 # coo_aligncalliper --------------
 
@@ -691,40 +297,6 @@ coo_aligncalliper.Coo <- function(coo) {
 }
 
 # coo_alignminradius --------------
-#' Aligns shapes using their shortest radius
-#'
-#' And returns them slided with the first coordinate on the east.
-#' May be used as an aligning strategy on shapes with a clear 'invaginate' part.
-#' @aliases coo_alignminradius
-#' @inheritParams coo_check
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @examples
-#' if (exists("bot", inherits = TRUE)) {
-#'   b <- bot[1:5] # for speed sake
-#'   coo_nb(coo_alignminradius(b))
-#' }
-#' @family aligning functions
-#' @family coo_ utilities
-#' @noRd
-coo_alignminradius <- function(coo){
-  UseMethod("coo_alignminradius")
-}
-
-#' @export
-coo_alignminradius.default <- function(coo){
-  id_minrad <- which.min(coo_centdist(coo))
-  coo <- coo_slide(coo, id_minrad)
-  m <- matrix(c(coo[1, ],  0, 0, 1, 0), nrow=3, byrow=TRUE)
-  th <- coo_angle_edges(m)[2]
-  coo_rotate(coo, -th)
-}
-
-#' @export
-coo_alignminradius.Coo <- function(coo){
-  Coo <- coo
-  Coo$coo <- lapply(Coo$coo, coo_alignminradius)
-  return(Coo)
-}
 
 # coo_translate ----------
 #' Translates coordinates
@@ -764,104 +336,6 @@ coo_trans.Coo <- function(coo, x = 0, y = 0) {
   Coo$coo <- lapply(Coo$coo, coo_trans, x, y)
   return(Coo)
 }
-
-# coo_slice------------------
-#' Slices shapes between successive coordinates
-#'
-#' Takes a shape with n coordinates. When you pass this function with at least
-#' two ids (<= n), the shape will be open on the corresponding coordinates and
-#' slices returned as a list
-#' @inheritParams coo_check
-#' @param ids \code{numeric} of length >= 2, where to slice the shape(s)
-#' @param ldk \code{numeric} the id of the ldk to use as ids, only on \code{Out} and \code{Opn}.
-#' If provided, \code{ids} will be ignored.
-#' @seealso Have a look to [coo_slidegap] if you have problems with gaps
-#' after slicing around landmarks and/or starting points.
-#' @return a list of shapes or a list of \code{Opn}
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' sh <- coo_slice(xy, c(12, 24, 36, 48))
-#' length(sh)
-#' dim(sh[[1]])
-#' sapply(sh, nrow)
-#'
-#' @family slicing functions
-#' @family coo_ utilities
-#' @noRd
-coo_slice <- function(coo, ids, ldk){
-  UseMethod("coo_slice")
-}
-
-#' @export
-coo_slice.default <- function(coo, ids, ldk){
-  n <- length(ids)
-  if (n<=1)
-    stop("'ids' must contain at least 2 ids")
-  res <- list()
-  ids <- sort(ids)
-  if (max(ids) > nrow(coo))
-    stop("max(ids) must be lower than the number of coordinates")
-
-  for (i in 1:(n-1)) {
-    res[[i]] <- coo[ids[i]:ids[i+1], ]
-  }
-  res[[n]] <- coo[ c(ids[n]:nrow(coo)) , ]
-  names(res) <- 1:length(ids)
-  res
-}
-
-#' @export
-coo_slice.Out <- function(coo, ids, ldk){
-  # ldk case
-  if (!missing(ldk)){
-    n_ldk <- unique(sapply(coo$ldk, length))
-    .check(length(n_ldk == 1),
-           " * $ldk number must be homegeneous")
-    .check(length(ldk)<=n_ldk,
-           " * ldk must be <= the number of $ldk")
-
-    RES <- vector("list", length(ldk))
-    for (i in seq_along(coo)){
-      res <- coo_slice(coo$coo[[i]], coo$ldk[[i]][ldk])
-      for (j in seq_along(ldk)){
-        RES[[j]][[i]] <- res[[j]]
-      }
-    }
-  } else { # coo case
-    # some checks
-    .check(all(coo_nb(coo) > max(ids)),
-           " * max(ids) must be lower than any number of coordinates")
-
-    RES <- vector("list", length(ids))
-
-    for (i in seq_along(coo)){
-      res <- coo_slice(coo$coo[[i]], ids)
-      for (j in seq_along(ids)){
-        RES[[j]][[i]] <- res[[j]]
-      }
-    }
-  }
-  return(lapply(RES, Opn, fac=coo$fac))
-}
-
-#' @export
-coo_slice.Opn <- coo_slice.Out
-
-#' @export
-coo_slice.Ldk <- function(coo, ids, ldk){
-  .check(all(coo_nb(coo) > max(ids)),
-         " * max(ids) must be lower than any number of coordinates")
-  RES <- vector("list", length(ids))
-  for (i in seq_along(coo)){
-    res <- coo_slice(coo$coo[[i]], ids)
-    for (j in seq_along(ids)){
-      RES[[j]][[i]] <- res[[j]]
-    }
-  }
-  return(lapply(RES, Ldk, fac=coo$fac))
-}
-
 
 # coo_slide --------
 #' Slides coordinates
@@ -944,122 +418,6 @@ coo_slide.Coo <- function(coo, id, ldk) {
     return(Coo)
   }
 }
-
-# coo_intersect_segment -----------
-
-#' Nearest intersection between a shape and a segment
-#'
-#' Take a shape, and an intersecting segment, which point is the nearest
-#' of where the segment intersects with the shape? Most of the time,
-#' centering before makes more sense.
-#' @inheritParams coo_check
-#' @param seg a 2x2 \code{matrix} defining the starting and ending points;
-#' or a list or a numeric of length 4.
-#' @param center \code{logical} whether to center the shape (TRUE by default)
-#' @return \code{numeric} the id of the nearest point, a `list` for `Coo`. See examples.
-#' @family coo_ intersect
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' coo <- cbind(cos(t), sin(t))
-#' seg <- c(0, 0, 2, 2) # passed as a numeric of length 4
-#' coo_intersect_segment(coo, seg)
-#' coo_intersect_segment(coo, matrix(c(0, 0, 1000, 1000), ncol = 2, byrow = TRUE))
-#' @noRd
-coo_intersect_segment <- function(coo, seg, center=TRUE){
-  UseMethod("coo_intersect_segment")
-}
-
-#' @export
-coo_intersect_segment.default <- function(coo, seg, center=TRUE){
-  # in most cases, centering first is useful
-  if (center)
-    coo <- coo_center(coo)
-  # if seg is provided as a list, first unlist
-  if (is.list(seg) && length(seg)==4){
-    seg <- as.numeric(seg)
-  }
-  # if seg is now a numeric, then turn it into a shape
-  if (!is.matrix(seg) && length(seg)==4){
-    seg <- matrix(seg, ncol=2, byrow = TRUE)
-  }
-  # turns outlines into a SpatialPolygons
-  # and seg into a SpatialLines
-  # sp_out <- coo %>%
-  #   sp::Polygon() %>% list %>%
-  #   sp::Polygons(ID="useless_yet_required") %>% list %>%
-  #   sp::SpatialPolygons()
-  # sp_seg  <- seg %>%
-  #   sp::Line() %>% list %>%
-  #   sp::Lines(ID="useless_yet_required") %>% list %>%
-  #   sp::SpatialLines()
-  # rgeos function that returns another sp object
-  # inter <- rgeos::gIntersection(sp_out, sp_seg)
-  # extract coordinates of intersection points
-  # inter_xy <- inter@lines[[1]]@Lines[[1]]@coords
-
-  sf_out <- coo %>% coo_close %>% list %>% sf::st_polygon()
-  sf_seg <- seg %>% sf::st_linestring()
-
-  inter <- sf::st_intersection(sf_out, sf_seg)
-  inter_xy <- sf::st_coordinates(inter)[, 1:2]
-
-  # find the if of the closest point on the coo
-  # and return its id
-  edm_nearest(inter_xy[2,, drop=FALSE], coo, full=TRUE)$pos
-}
-
-#' @export
-coo_intersect_segment.Coo <- function(coo, seg, center=TRUE){
-  lapply(coo$coo, coo_intersect_segment, seg=seg, center=center)
-}
-
-#' Nearest intersection between a shape and a segment specified with an angle
-#'
-#' Take a shape, and segment starting on the centroid and having a particular angle, which point is the nearest
-#' where the segment intersects with the shape?
-#' @inheritParams coo_check
-#' @param angle \code{numeric} an angle in radians (0 by default).
-#' @param direction \code{character} one of \code{"down", "left", "up", "right"} ("right" by default)
-#' @note shapes are always centered before this operation. If you need a simple
-#' direction such as \code{(down, left, up, right)ward}, then use \link{coo_intersect_direction} which
-#' does not need to find an intersection but relies on coordinates and is about 1000.
-#' @return \code{numeric} the id of the nearest point or a `list` for `Coo` See examples.
-#' @family coo_ intersect
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' coo <- cbind(cos(t), sin(t))
-#' coo_intersect_angle(coo, pi / 7)
-#' ids <- sapply(seq(0, pi, pi / 12), function(x) coo_intersect_angle(coo, x))
-#' length(ids)
-#' coo_intersect_direction(coo, "down")
-#'
-
-#' @noRd
-coo_intersect_angle <- function(coo, angle=0){
-  UseMethod("coo_intersect_angle")
-}
-
-#' @export
-coo_intersect_angle.default <- function(coo, angle=0){
-  # only defined on centered coo
-  coo <- coo_center(coo)
-  origin <- matrix(0, nrow=1, ncol=2)
-  # calculate a landing point "outside" the shape (modulus)
-  # in the right direction (argument)
-  # using complex numbers / polar coordinates
-  # below the "outside" (modulus) part
-  coo_centdist(coo) %>% max() %>% { . * 2 } %>%
-    complex(modulus = ., argument = angle) %>% cpx2coo() %>%
-    # add the origin
-    rbind(origin, .) %>%
-    coo_intersect_segment(coo, ., center=TRUE)
-}
-
-#' @export
-coo_intersect_angle.Coo <-
-  function(coo, angle=0){
-    lapply(coo$coo, coo_intersect_angle, angle=angle)
-  }
 
 #' @rdname coo_intersect_angle
 #' @noRd
@@ -1196,90 +554,8 @@ coo_slidedirection.Coo <-
   }
 
 # coo_slidegap ---------
-#' Slides coordinates using the widest gap
-#'
-#' When slicing a shape using two landmarks, or functions such as \link{coo_up},
-#' an open curve is obtained and the rank of points make wrong/artefactual results.
-#' If the widest gap is > 5 * median of other gaps, then the couple of coordinates
-#' forming this widest gap is used as starting and ending points. This switch helps
-#' to deal with open curves. Examples are self-speaking.
-#' Use \code{force=TRUE} to bypass this check
-#'
-#' @inheritParams coo_check
-#' @param force \code{logical} whether to use the widest gap, with no check, as the real gap
-#' @return a \code{matrix} of (x; y) coordinates or a \code{Coo} object.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' xy_down <- coo_down(coo_center(xy), slidegap = FALSE)
-#' dim(xy_down)
-#' dim(coo_slidegap(xy_down))
-#' @family sliding functions
-#' @family coo_ utilities
-#' @noRd
-coo_slidegap <- function(coo, force){
-  UseMethod("coo_slidegap")
-}
-
-#' @export
-coo_slidegap.default <- function(coo, force=FALSE){
-  gaps <- coo_perimpts(coo)
-  widest_gap <- which.max(gaps)
-  if (force) {
-    return(coo_slide(coo, widest_gap+1))
-  }
-  if (gaps[widest_gap] > 5*median(gaps)) {
-    return(coo_slide(coo, widest_gap+1))
-  }
-  return(coo)
-}
-
-#' @export
-coo_slidegap.Coo <- function(coo, force=FALSE){
-  coo$coo <- lapply(coo$coo, coo_slidegap, force=force)
-  coo
-}
 
 # coo_extract -------------
-#' Extract coordinates from a shape
-#'
-#' Extract ids coordinates from a single shape or a Coo object.
-#'
-#' It probably only make sense for Coo objects with the same number of coordinates
-#' and them being homologous, typically on Ldk.
-#'
-#' @param coo either a \code{matrix} of (x; y) coordinates or a \code{Coo} object.
-#' @param ids \code{integer}, the ids of points to sample.
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @family sampling functions
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' coo_extract(xy, c(3, 9, 12))
-#' @noRd
-coo_extract <- function(coo, ids){
-  UseMethod("coo_extract")
-}
-
-#' @export
-coo_extract.default <- function(coo, ids){
-  .check(!missing(ids),
-         "ids must be provided")
-  .check(is.numeric(ids),
-         "ids must be numeric")
-  coo[ids, ]
-}
-
-#' @export
-coo_extract.Coo <- function(coo, ids){
-  .check(all(coo_nb(coo) > length(ids)),
-         "at least one shape has less coordinates than ids length")
-  .check(all(coo_nb(coo) > max(ids)),
-         "at least one shape has less coordinates than max(ids)")
-  coo$coo <- lapply(coo$coo, coo_extract, ids)
-  coo
-}
 
 # coo_sample -------------
 #' Sample coordinates (among points)
@@ -1335,153 +611,10 @@ coo_sample.Out <- function(coo, n) {
 coo_sample.Opn <- coo_sample.Out
 
 # coo_sample -------------
-#' Sample a proportion of coordinates (among points)
-#'
-#' A simple wrapper around \link{coo_sample}
-#'
-#' As for \link{coo_sample} if an \code{$ldk} component is defined,
-#' it is changed accordingly by multiplying the ids by n over the number of coordinates.
-#'
-#' @param coo either a \code{matrix} of (x; y) coordinates or an \link{Out} or an \code{Opn} object.
-#' @param prop \code{numeric}, the proportion of points to sample
-#' @return a \code{matrix} of (x; y) coordinates, or an \link{Out} or an \code{Opn} object.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' coo_nb(xy)
-#' coo_nb(coo_sample_prop(xy, 0.5))
-#' @family sampling functions
-#' @family coo_ utilities
-#' @noRd
-coo_sample_prop <- function(coo, prop=1) {
-  UseMethod("coo_sample_prop")
-}
-
-#' @export
-coo_sample_prop.default <- function(coo, prop=1) {
-  coo <- coo_check(coo)
-  coo_sample(coo, round(nrow(coo)*prop))
-}
-
-#' @export
-coo_sample_prop.Out <- function(coo, prop=1) {
-  Out <- coo
-  # if an $ldk is present, we have to change it.
-  if (is_ldk(Out)) {
-    N <- coo_nb(Out)
-    n <- round(N*prop)
-    for (i in 1:length(Out)){
-      ratio.i <- n[i] / N[i]
-      Out$ldk[[i]] <- ceiling(Out$ldk[[i]] * (n[i] / N[i]))
-    }
-    message("$ldk has been changed accordingly")
-  }
-  # now sample $coo
-  Out$coo <- lapply(Out$coo, coo_sample_prop, prop)
-  return(Out)
-}
-
-#' @export
-coo_sample_prop.Opn <- coo_sample_prop.Out
-
 
 # coo_samplerr --------------
-#' Samples coordinates (regular radius)
-#'
-#' Samples n coordinates with a regular angle.
-#'
-#' By design, this function samples among existing points, so using
-#' \link{coo_interpolate} prior to it may be useful to have
-#' more homogeneous angles. See examples.
-#'
-#' @inheritParams coo_check
-#' @param n \code{integer}, the number of points to sample.
-#' @return a \code{matrix} of (x; y) coordinates or a Coo object.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' rr <- coo_samplerr(xy, 12)
-#' dim(rr)
-#' coo_centpos(rr)
-#' dim(coo_samplerr(coo_interpolate(xy, 360), 64))
-#' @family sampling functions
-#' @family coo_ utilities
-#' @noRd
-coo_samplerr <- function(coo, n) {
-  UseMethod("coo_samplerr")
-}
-
-#' @export
-coo_samplerr.default <- function(coo, n) {
-  coo <- coo_check(coo)
-  if (nrow(coo) < n) stop("less coordinates than n, try coo_interpolate")
-  Rx <- coo[, 1]
-  Ry <- coo[, 2]
-  le <- length(Rx)
-  M <- matrix(c(Rx, Ry), le, 2)
-  M1 <- matrix(c(Rx - mean(Rx), Ry - mean(Ry)), le, 2)
-  V1 <- complex(real = M1[, 1], imaginary = M1[, 2])
-  M2 <- matrix(c(Arg(V1), Mod(V1)), le, 2)
-  V2 <- NA
-  for (i in 0:(n - 1)) {
-    V2[i + 1] <- which.max((cos(M2[, 1] - 2 * i * pi/n)))
-  }
-  V2 <- sort(V2)
-  return(M1[V2, ])
-}
-
-#' @export
-coo_samplerr.Coo <- function(coo, n) {
-  Coo <- coo
-  Coo$coo <- lapply(Coo$coo, coo_samplerr, n)
-  return(Coo)
-}
 
 # coo_interpolate -----------
-#' Interpolates coordinates
-#'
-#' Interpolates n coordinates 'among existing points'between' existing points,
-#' along the perimeter of the coordinates provided and keeping the first point
-#'
-#' @inheritParams coo_check
-#' @param n  \code{integer}, the number fo points to interpolate.
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' interp <- coo_interpolate(coo_sample(xy, 12), 120)
-#' dim(interp)
-#' @family sampling functions
-#' @family coo_ utilities
-#' @noRd
-coo_interpolate <- function(coo, n) {
-  UseMethod("coo_interpolate")
-}
-
-#' @export
-coo_interpolate.default <- function(coo, n) {
-  coo <- coo_check(coo)
-  if (!coo_is_closed(coo)) {
-    coo <- coo_close(coo)
-  }
-  orig <- coo_perimcum(coo)
-  targ <- seq(0, coo_perim(coo), length = n + 1)[-(n + 1)]
-  coo2 <- matrix(c(coo[1, ], rep(NA, n * 2 - 2)), byrow = TRUE,
-                 nrow = n, ncol = 2)
-  for (i in 2:n) {
-    k <- max(which(orig <= targ[i]))
-    r <- (targ[i] - orig[k])/(orig[k + 1] - orig[k])
-    coo2[i, ] <- edi(coo[k, ], coo[k + 1, ], r)
-  }
-  return(coo2)
-}
-
-#' @export
-coo_interpolate.Coo <- function(coo, n) {
-  Coo <- coo
-  Coo$coo <- lapply(Coo$coo, coo_interpolate, n)
-  return(Coo)
-}
 
 # coo_smooth ---------------
 #' Smoothes coordinates
@@ -1526,47 +659,6 @@ coo_smooth.Coo <- function(coo, n) {
 }
 
 # coo_smoothcurve -----------
-#' Smoothes coordinates on curves
-#'
-#' Smoothes coordinates using a simple moving average but let the first and last points unchanged.
-#' May be useful to remove digitization noise on curves.
-#'
-#' @inheritParams coo_check
-#' @param n \code{integer} to specify the number of smoothing iterations
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' o <- cbind(cos(t), sin(t))
-#' dim(coo_smooth(o, 24))
-#' dim(coo_smoothcurve(o, 24))
-#' @family smoothing functions
-#' @family coo_ utilities
-#' @noRd
-coo_smoothcurve <- function(coo, n) {
-  UseMethod("coo_smoothcurve")
-}
-
-#' @export
-coo_smoothcurve.default <- function(coo, n = 0) {
-  coo <- coo_check(coo)
-  p <- nrow(coo)
-  a <- 0
-  while (a < n) {
-    a <- a + 1
-    for (i in 2:(p - 1)) {
-      coo[i, ] <- (coo[i - 1, ] * 0.25 + coo[i, ] * 0.5 +
-                     coo[i + 1, ] * 0.25)
-    }
-  }
-  return(coo)
-}
-
-#' @export
-coo_smoothcurve.Opn <- function(coo, n) {
-  Opn <- coo
-  Opn$coo <- lapply(Opn$coo, coo_smoothcurve, n)
-  return(Opn)
-}
 
 # coo_is_closed ----------
 #' Test if shapes are closed
@@ -1602,108 +694,10 @@ coo_is_closed.Coo <- function(coo) {
   return(sapply(Coo$coo, coo_is_closed))
 }
 
-#' @rdname coo_is_closed
-#' @noRd
-is_open <- function(coo) !coo_is_closed(coo)
-
 # is_equallyspacedradii ----------
-#' Tests if coordinates likely have equally spaced radii
-#'
-#' Returns TRUE/FALSE whether the sd of angles between all successive
-#' radii is below/above \code{thesh}
-#'
-#' @inheritParams coo_check
-#' @param thres numeric a threshold (arbitrarily \code{pi/90}, eg 2 degrees, by default)
-#' @return a single or a vector of \code{logical}. If \code{NA} are returned,
-#' some coordinates are likely identical, at least for x or y.
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 240)
-#' coo <- cbind(cos(t), sin(t))
-#' is_equallyspacedradii(coo)
-#' coo %>% coo_samplerr(36) %>% is_equallyspacedradii
-#' # higher tolerance but wrong
-#' coo %>% coo_samplerr(36) %>% is_equallyspacedradii(thres=5 * 2 * pi / 360)
-#' # coo_interpolate is a better option
-#' coo %>% coo_interpolate(1200) %>% coo_samplerr(36) %>% is_equallyspacedradii
-#' # Coo method
-#' coo_obj <- Out(list(coo, coo * 0.8))
-#' coo_obj %>% coo_interpolate(360) %>% coo_samplerr(36) %>% is_equallyspacedradii
-#' @noRd
-is_equallyspacedradii <- function(coo, thres) {
-  UseMethod("is_equallyspacedradii")
-}
-
-#' @export
-is_equallyspacedradii.default <- function(coo, thres=pi/90){
-  coo1 <- coo_slide(coo, id = 2)
-  cent <- coo_centpos(coo)
-  res <- vector("numeric", nrow(coo))
-  for (i in 1:nrow(coo)){
-    res[i] <- rbind(coo[i, ], cent, coo1[i, ]) %>%
-      .coo_angle_edge1("acos") %>% `[`(2)
-  }
-  sd(res) < thres
-}
-
-#' @export
-is_equallyspacedradii.Coo <- function(coo, thres=pi/90){
-  Coo <- coo
-  suppressWarnings(sapply(Coo$coo, is_equallyspacedradii, thres=thres))
-}
-
-# # is.likelyopen tries to estimate is a matrix of
-# coordinates is likely to be a # closed polygon
-# is.likelyclosedpolygon <- function(coo) { x <-
-# coo_perimpts(coo) d <- max(x) / median(x[-which.max(x)])
-# ifelse(d > 3, TRUE, FALSE)}
 
 # coo_clockwise
 # see http://en.wikipedia.org/wiki/Shoelace_formula
-
-#' Tests if shapes are (likely) developping clockwise or anticlockwise
-#'
-#' @inheritParams coo_check
-#' @return a single or a vector of \code{logical}.
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 64)
-#' xy <- cbind(cos(rev(t)), sin(rev(t)))
-#' coo_likely_clockwise(xy)
-#' coo_likely_clockwise(coo_rev(xy))
-#' @rdname coo_likely_clockwise
-#' @noRd
-coo_likely_clockwise <- function(coo)
-  UseMethod("coo_likely_clockwise")
-
-#' @rdname coo_likely_clockwise
-#' @export
-coo_likely_clockwise.default <- function(coo){
-  # it uses, complex numbers, polar coordinates and
-  # the rolling difference in argument.
- coo %>%
-    # cartesian to polar
-    coo2cpx() %>%
-    # retrieve argument
-    Arg() %>%
-    # and the diff along successive points
-    diff() %>% {
-      # test if on average it is negative
-      mean(. > 0) < 0.5
-    }
-}
-
-#' @rdname coo_likely_clockwise
-#' @export
-coo_likely_clockwise.Coo <- function(coo){
-  sapply(coo$coo, coo_likely_clockwise)
-}
-
-#' @rdname coo_likely_clockwise
-#' @noRd
-coo_likely_anticlockwise <- function(coo){
-  !coo_likely_clockwise(coo)
-}
 
 # coo_close -----------------
 #' Closes/uncloses shapes
@@ -1786,429 +780,27 @@ coo_unclose.Coo <- function(coo) {
 
 
 # coo_force2close -----------
-#' Forces shapes to close
-#'
-#' An exotic function that distribute the distance between the first and the last points
-#' of unclosed shapes, so that they become closed. May be useful (?) e.g. for t/rfourier methods
-#' where reconstructed shapes may not be closed.
-#' @inheritParams coo_check
-#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' b <- cbind(cos(t), sin(t))[1:40, ]
-#' closed <- coo_force2close(b)
-#' dim(closed)
-#' @family coo_ utilities
-#' @noRd
-coo_force2close <- function(coo){
-  UseMethod("coo_force2close")
-}
-
-#' @export
-coo_force2close.default <- function(coo) {
-  coo <- coo_check(coo)
-  xy <- coo_centpos(coo)
-  if (coo_is_closed(coo)) {
-    return(coo)
-  }
-  n <- nrow(coo)
-  d <- coo[1, ] - coo[n, ]
-  dm <- cbind(seq(0, d[1], length = n), seq(0, d[2], length = n))
-  coo2 <- coo + dm
-  xy2 <- coo_centpos(coo2)
-  coo2 <- coo_trans(coo2, xy[1] - xy2[1], xy[2] - xy2[2])
-  return(coo2)
-}
-
-#' @export
-coo_force2close.Coo <- function(coo){
-  coo$coo <- lapply(coo$coo, coo_force2close)
-}
-
-# coo_shearx -----------------
-#' Shears shapes
-#'
-#' \code{coo_shearx} applies a shear mapping on a matrix of (x; y) coordinates (or a list), parallel
-#' to the x-axis (i.e. x' = x + ky; y' = y + kx). \code{coo_sheary} does it parallel to the y-axis.
-#' @rdname coo_shear
-#' @inheritParams coo_check
-#' @param k \code{numeric} shear factor
-#' @return a \code{matrix} of (x; y) coordinates.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' coo <- cbind(cos(t), sin(t))
-#' dim(coo_shearx(coo, 0.5))
-#' dim(coo_sheary(coo, 0.5))
-#'
-#' @family transforming functions
-#' @family coo_ utilities
-#' @noRd
-coo_shearx <- function(coo, k){
-  UseMethod("coo_shearx")
-}
-
-#' @export
-coo_shearx.default <- function(coo, k=1){
-  smat <- matrix(c(1, 0, k, 1), nrow=2)
-  return(coo %*% smat)}
-
-#' @export
-coo_shearx.Coo <-function(coo, k=1){
-  coo$coo <- lapply(coo$coo, coo_shearx, k=k)
-  coo
-}
 
 # coo_sheary ----------------
-#' @rdname coo_shear
-#' @noRd
-coo_sheary <- function(coo, k){
-  UseMethod("coo_sheary")
-}
-
-#' @export
-coo_sheary.default <- function(coo, k=1){
-  smat <- matrix(c(1, k, 0, 1), nrow=2)
-  return(coo %*% smat)}
-
-#' @export
-coo_sheary.Coo <- function(coo, k=1){
-  coo$coo <- lapply(coo$coo, coo_sheary, k=k)
-  coo
-}
 
 # coo_flipx -----------------
-#' Flips shapes
-#'
-#' \code{coo_flipx} flips shapes about the x-axis; \code{coo_flipy} about the y-axis.
-#' @rdname coo_flip
-#' @inheritParams coo_check
-#' @return a \code{matrix} of (x; y) coordinates
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(coo_flipx(xy))
-#' dim(coo_flipy(xy))
-#' @family transforming functions
-#' @family coo_ utilities
-#' @noRd
-coo_flipx <- function(coo){
-  UseMethod("coo_flipx")
-}
-
-#' @export
-coo_flipx.default <- function(coo){
-  m <- matrix(c(1, 0, 0, -1), nrow = 2)
-  return(coo %*% m)
-}
-
-#' @export
-coo_flipx.Coo <- function(coo){
-  if (length(coo$ldk) != 0)
-    message("note that $ldk has not been changed")
-  coo$coo <- lapply(coo$coo, coo_flipx)
-  coo
-}
 
 # coo_flipy -----------------
-#' @rdname coo_flip
-#' @noRd
-coo_flipy <- function(coo){
-  UseMethod("coo_flipy")
-}
-
-#' @export
-coo_flipy.default <- function(coo){
-  m <- matrix(c(-1, 0, 0, 1), nrow = 2)
-  return(coo %*% m)
-}
-
-#' @export
-coo_flipy.Coo <- function(coo){
-  if (length(coo$ldk) != 0)
-    message("note that $ldk has not been changed")
-  coo$coo <- lapply(coo$coo, coo_flipy)
-  coo
-}
 
 # coo_dxy -------------------
-#' Calculate abscissa and ordinate on a shape
-#'
-#' A simple wrapper to calculate dxi - dx1 and dyi - dx1.
-#' @param coo a matrix (or a list) of (x; y) coordinates or any `Coo`
-#' @return a `data.frame` with two components \code{dx} and \code{dy} for single shapes
-#' or a `list` of such `data.frame`s for `Coo`
-#' @family exemplifying functions
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' coo_dxy(coo_sample(xy, 12))
-#' @noRd
-coo_dxy <- function(coo) {
-  UseMethod("coo_dxy")
-}
-
-#' @export
-coo_dxy.default <- function(coo) {
-  coo <- coo_check(coo)
-  dx <- coo[, 1] - coo[1, 1]
-  dy <- coo[, 2] - coo[1, 2]
-  return(dplyr::tibble(dx = dx, dy = dy))
-}
-
-#' @export
-coo_dxy.Coo <- function(coo) {
-  lapply(coo$coo, coo_dxy)
-}
 
 # 2. Handling / baselines on coo and Coo
 # Some functions and methods to ease alignments, grabbing part of shapes, etc.
 
 # coo_up --------------------
-#' Retains coordinates with positive y-coordinates
-#'
-#' Useful when shapes are aligned along the x-axis (e.g. because of a
-#' bilateral symmetry) and when one wants to retain just the upper side.
-#' @inheritParams coo_check
-#' @param slidegap \code{logical} whether to apply \link{coo_slidegap} after coo_down
-#' @return a \code{matrix} of (x; y) coordinates or a \code{Coo} object (\link{Out} are returned as \code{Opn})
-#' @note When shapes are "sliced" along the x-axis, it usually results on open curves and thus to huge/artefactual
-#' gaps between points neighboring this axis. This is usually solved with \link{coo_slidegap}. See examples there.
-#'
-#' Also, when apply a coo_left/right/up/down on an \link{Out} object, you then obtain an \code{Opn} object, which is done
-#' automatically.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' b <- coo_alignxax(xy)
-#' dim(coo_up(b))
-#' @family opening functions
-#' @family coo_ utilities
-#' @noRd
-coo_up <- function(coo, slidegap=FALSE){
-  UseMethod("coo_up")
-}
-
-#' @export
-coo_up.default <- function(coo, slidegap=FALSE) {
-  up <- coo[coo[, 2] >= 0, ]
-  if (slidegap) { up <- coo_slidegap(up)}
-  return(up)
-}
-
-#' @export
-coo_up.Out <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_up)
-  if (slidegap) coo <- coo_slidegap(coo)
-  Opn(coo)
-}
-
-#' @export
-coo_up.Coo <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_up)
-  if (slidegap) coo <- coo_slidegap(coo)
-  coo
-}
 
 # coo_down --------
-#' coo_down
-#' Retains coordinates with negative y-coordinates
-#'
-#' Useful when shapes are aligned along the x-axis (e.g. because of a
-#' bilateral symmetry) and when one wants to retain just the lower side.
-#' @inheritParams coo_check
-#' @param slidegap \code{logical} whether to apply \link{coo_slidegap} after coo_down
-#' @return a \code{matrix} of (x; y) coordinates or a \code{Coo} object (\link{Out} are returned as \code{Opn})
-#' @note When shapes are "sliced" along the x-axis, it usually results on open curves and thus to huge/artefactual
-#' gaps between points neighboring this axis. This is usually solved with \link{coo_slidegap}. See examples there.
-#'
-#' Also, when apply a coo_left/right/up/down on an \link{Out} object, you then obtain an \code{Opn} object, which is done
-#' automatically.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' b <- coo_alignxax(xy)
-#' dim(coo_down(b))
-#' @family opening functions
-#' @family coo_ utilities
-#' @noRd
-coo_down <- function(coo, slidegap=FALSE){
-  UseMethod("coo_down")
-}
-
-#' @export
-coo_down.default <- function(coo, slidegap=FALSE) {
-  down <- coo[coo[, 2] <= 0, ]
-  if (slidegap) down <- coo_slidegap(down)
-  return(down)
-}
-
-#' @export
-coo_down.Out <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_down, slidegap=slidegap)
-  Opn(coo)
-}
-
-#' @export
-coo_down.Coo <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_down, slidegap=slidegap)
-  coo
-}
 
 # coo_right -----------------
-#' Retains coordinates with positive x-coordinates
-#'
-#' Useful when shapes are aligned along the y-axis (e.g. because of a
-#' bilateral symmetry) and when one wants to retain just the upper side.
-#' @inheritParams coo_check
-#' @param slidegap \code{logical} whether to apply \link{coo_slidegap} after coo_right
-#' @return a \code{matrix} of (x; y) coordinates or a \code{Coo} object (\link{Out} are returned as \code{Opn})
-#' @note When shapes are "sliced" along the y-axis, it usually results on open curves and thus to huge/artefactual
-#' gaps between points neighboring this axis. This is usually solved with \link{coo_slidegap}. See examples there.
-#'
-#' Also, when apply a coo_left/right/up/down on an \link{Out} object, you then obtain an \code{Opn} object, which is done
-#' automatically.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(coo_right(coo_center(xy)))
-#' @family opening functions
-#' @family coo_ utilities
-#' @noRd
-coo_right <- function(coo, slidegap=FALSE){
-  UseMethod("coo_right")
-}
-
-#' @export
-coo_right.default <- function(coo, slidegap=FALSE) {
-  right <- coo[coo[, 1] >= 0, ]
-  if (slidegap) { right <- coo_slidegap(right)}
-  return(right)
-}
-
-#' @export
-coo_right.Out <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_right)
-  if (slidegap) coo <- coo_slidegap(coo)
-  Opn(coo)
-}
-
-#' @export
-coo_right.Coo <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_right)
-  if (slidegap) coo <- coo_slidegap(coo)
-  coo
-}
 
 # coo_left ------------------
-#' Retains coordinates with negative x-coordinates
-#'
-#' Useful when shapes are aligned along the y-axis (e.g. because of a
-#' bilateral symmetry) and when one wants to retain just the lower side.
-#' @inheritParams coo_check
-#' @param slidegap \code{logical} whether to apply \link{coo_slidegap} after coo_left
-#' @return a \code{matrix} of (x; y) coordinates or a \code{Coo} object (\link{Out} are returned as \code{Opn})
-#' @note When shapes are "sliced" along the y-axis, it usually results on open curves and thus to huge/artefactual
-#' gaps between points neighboring this axis. This is usually solved with \link{coo_slidegap}. See examples there.
-#'
-#' Also, when apply a coo_left/right/up/down on an \link{Out} object, you then obtain an \code{Opn} object, which is done
-#' automatically.
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(coo_left(coo_center(xy)))
-#' @family opening functions
-#' @family coo_ utilities
-#' @noRd
-coo_left <- function(coo, slidegap=FALSE){
-  UseMethod("coo_left")
-}
-
-#' @export
-coo_left.default <- function(coo, slidegap=FALSE) {
-  left <- coo[coo[, 1] <= 0, ]
-  if (slidegap) left <- coo_slidegap(left)
-  return(left)
-}
-
-#' @export
-coo_left.Out <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_left, slidegap=slidegap)
-  Opn(coo)
-}
-
-#' @export
-coo_left.Coo <- function(coo, slidegap=FALSE){
-  coo$coo <- lapply(coo$coo, coo_left, slidegap=slidegap)
-  coo
-}
 
 # coo_rev
-#' Reverses coordinates
-#'
-#' Returns the reverse suite of coordinates, i.e. change shape's orientation
-#' @inheritParams coo_check
-#' @return a \code{matrix} of (x; y) coordinates or a Coo object
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 12)
-#' xy <- cbind(cos(t), sin(t))
-#' coo_rev(coo_sample(xy, 4))
-#' @noRd
-coo_rev <- function(coo) {
-  UseMethod("coo_rev")
-}
-
-#' @export
-coo_rev.default <- function(coo) {
-  coo <- coo_check(coo)
-  return(coo[nrow(coo):1, ])
-}
-
-#' @export
-coo_rev.Coo <- function(coo) {
-  coo$coo <- lapply(coo$coo, coo_rev)
-  # ldk ids (if any) also have to be changed
-  if (length(coo$ldk)!=0){
-    for (i in 1:length(coo)){
-      coo$ldk[[i]] <- (nrow(coo$coo[[i]])+1) - coo$ldk[[i]]
-    }
-    message("$ldk has been changed accordingly")
-  }
-  return(coo)
-}
-
-#' Jitters shapes
-#'
-#' A simple wrapper around \link{jitter}.
-#'
-#' @inheritParams coo_check
-#' @param ... additional parameter for \link{jitter}
-#' @return a \code{matrix} of (x; y) coordinates or a Coo object
-#' @seealso \link{get_pairs}
-#' @family coo_ utilities
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 120)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(coo_jitter(xy, amount = 0.1))
-#'
-#' # for a Coo example, see \link{get_pairs}
-#' @noRd
-coo_jitter <- function(coo, ...){
-  UseMethod("coo_jitter")
-}
-
-#' @export
-coo_jitter.default <- function(coo, ...){
-  coo_check(coo)
-  jitter(coo, ...)
-}
-
-#' @export
-coo_jitter.Coo <- function(coo, ...){
-  coo$coo <- lapply(coo$coo, coo_jitter, ...)
-  coo
-}
 
 # coo_bookstein -------------
 #' Register Bookstein's coordinates
@@ -2261,7 +853,6 @@ coo_bookstein.Out <- function(coo, ldk1=1, ldk2=2) {
   for (i in seq(along = Out$coo)) {
     Out$coo[[i]] <- coo_bookstein(Out$coo[[i]], Out$ldk[[i]][ldk1], Out$ldk[[i]][ldk2])
   }
-  #Out$coo <- coo_i
   return(Out)
 }
 
@@ -2287,80 +878,6 @@ coo_bookstein.Ldk <- function(coo, ldk1, ldk2) {
 }
 
 # coo_baseline --------------
-#' Register new baselines
-#'
-#' A non-exact baseline registration on \code{t1} and \code{t2} coordinates,
-#' for the \code{ldk1}-th and \code{ldk2}-th points.
-#' By default it returns Bookstein's coordinates.
-#' @inheritParams coo_check
-#' @param ldk1 \code{numeric} the id of the first point of the new baseline
-#' @param ldk2 \code{numeric} the id of the second point of the new baseline
-#' @param t1 \code{numeric} the (x; y) coordinates of the 1st point of the new baseline
-#' @param t2 \code{numeric} the (x; y) coordinates of the 2nd point of the new baseline
-#' @return a \code{matrix} of (x; y) coordinates or a \code{Coo} object.
-#' @examples
-#' if (exists("hearts", inherits = TRUE)) {
-#'   h <- hearts[1:5] # for speed sake
-#'   coo_nb(h)
-#'   coo_nb(coo_baseline(h, 2, 4, c(-1, 0), c(1, 1)))
-#' }
-#' @family baselining functions
-#' @family coo_ utilities
-#' @noRd
-coo_baseline <- function(coo, ldk1, ldk2, t1, t2) {
-  UseMethod("coo_baseline")
-}
-
-#' @export
-coo_baseline.default <- function(coo,
-                                 ldk1 = 1, ldk2 = nrow(coo),
-                                 t1 = c(-0.5, 0), t2 = c(0.5, 0)) {
-  if (is.list(coo)) {
-    coo <- l2m(coo)
-  }
-  t1x <- t1[1]
-  t1y <- t1[2]
-  t2x <- t2[1]
-  t2y <- t2[2]
-  r1x <- coo[ldk1, 1]
-  r1y <- coo[ldk1, 2]
-  r2x <- coo[ldk2, 1]
-  r2y <- coo[ldk2, 2]
-  # translation based on the first landmark
-  ref <- coo_trans(coo, t1x - coo[ldk1, 1], t1y - coo[ldk1,
-                                                      2])
-  # we calculate dx and dy for the two vectors
-  rx <- ref[ldk2, 1] - t1x
-  ry <- ref[ldk2, 2] - t1y
-  tx <- t2x - t1x
-  ty <- t2y - t1y
-  # returns difference angle and norm ratios between two
-  # vectors given as 4 numeric.
-  vi <- .vecs_param(rx, ry, tx, ty)
-  # we rotate accordingly with a center defined as the first
-  # landmark (trans, rot, untrans)
-  ref <- coo_trans(ref, -t1x, -t1y)
-  ref <- ref/vi$r.norms
-  ref <- coo_rotate(ref, -vi$d.angle)
-  ref <- coo_trans(ref, t1x, t1y)
-  return(ref)
-}
-
-#' @export
-coo_baseline.Coo <- function(coo, ldk1 = 1, ldk2 = 2,
-                             t1 = c(-0.5, 0), t2 = c(0.5, 0)) {
-  Coo <- coo
-  if (length(Coo$ldk)>0) {
-    for (i in seq(along = Coo$coo)) {
-      Coo$coo[[i]] <- coo_baseline(Coo$coo[[i]], Coo$ldk[[i]][ldk1],
-                                   Coo$ldk[[i]][ldk2], t1, t2)
-    }
-  } else {
-    Coo$coo <- lapply(Coo$coo, coo_baseline, t1=t1, t2=t2)
-  }
-
-  return(Coo)
-}
 
 # 3. coo shape descriptors
 # coo_centpos --------------
@@ -2432,132 +949,8 @@ coo_centsize.Coo <- function(coo){
 }
 
 # coo_centdist --------------
-#' Returns the distance between everypoints and the centroid
-#'
-#' For every point of the shape, returns the (centroid-points) distance.
-#' @aliases coo_centdist
-#' @param coo a \code{matrix} of (x; y) coordinates.
-#' @return a \code{matrix} of (x; y) coordinates.
-#' @examples
-#' if (exists("bot", inherits = TRUE)) {
-#'   b <- coo_sample(bot[[1]], 64)
-#'   d <- coo_centdist(b)
-#'   barplot(d, xlab = "Points along the outline", ylab = "Distance to the centroid (pixels)")
-#' }
-#' @family centroid functions
-#' @family coo_ utilities
-#' @noRd
-coo_centdist <- function(coo){
-  UseMethod("coo_centdist")
-}
-#' @export
-coo_centdist.default <- function(coo) {
-  coo <- coo_check(coo)
-  return(apply(coo, 1, function(x) ed(coo_centpos(coo), x)))
-}
-
-#' @export
-coo_centdist.Coo <- function(coo){
-  lapply(coo$coo, coo_centdist)
-}
 
 # coo_perimpts --------------
-#' Calculates perimeter and variations
-#'
-#' `coo_perim` calculates the perimeter;
-#' `coo_perimpts` calculates the euclidean distance between every points of a shape;
-#'`coo_perimcum` does the same and calculates and cumulative sum.
-#' @param coo \code{matrix} of (x; y) coordinates or any `Coo`
-#' @return \code{numeric} the distance between every point or
-#' a `list` of those.
-#' @examples
-#' if (exists("bot", inherits = TRUE)) {
-#'   # for speed sake
-#'   b1 <- coo_sample(bot[[1]], 12)
-#'   b5 <- bot[1:5] %>% coo_sample(12)
-#'
-#'   # coo_perim
-#'   coo_perim(b1)
-#'   coo_perim(b5)
-#'
-#'   # coo_perimpts
-#'   coo_perimpts(b1)
-#'   b5 %>% coo_perimpts()
-#'
-#'   # coo_perimcum
-#'   b1 %>% coo_perimcum()
-#'   b5 %>% coo_perimcum()
-#' }
-#' @family perimeter functions
-#' @family coo_ utilities
-#' @rdname coo_perim
-#' @name coo_perim
-#' @noRd
-coo_perimpts <- function(coo) {
-  UseMethod("coo_perimpts")
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @export
-coo_perimpts.default <- function(coo) {
-  coo <- coo_check(coo)
-  n <- nrow(coo)
-  d <- sqrt(apply((coo - coo_slide(coo, n))^2, 1, sum))[-1]
-  return(d)
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @export
-coo_perimpts.Coo <- function(coo) {
-  lapply(coo$coo, coo_perimpts)
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @noRd
-coo_perimcum <- function(coo) {
-  UseMethod("coo_perimcum")
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @export
-coo_perimcum.default <- function(coo) {
-  coo <- coo_check(coo)
-  d <- cumsum(sqrt(apply((coo - rbind(coo[1, ], coo[-(dim(coo)[1]),
-                                                    ]))^2, 1, sum)))
-  return(d)
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @export
-coo_perimcum.Coo <- function(coo) {
-  lapply(coo$coo, coo_perimcum)
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @noRd
-coo_perim <- function(coo) {
-  UseMethod("coo_perim")
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @export
-coo_perim.default <- function(coo) {
-  return(sum(coo_perimpts(coo)))
-}
-
-#' @rdname coo_perim
-#' @name coo_perim
-#' @export
-coo_perim.Coo <- function(coo) {
-  sapply(coo$coo, coo_perim)
-}
 
 
 # coo_calliper --------------
@@ -2626,97 +1019,7 @@ coo_calliper.Coo <- function(coo, arr.ind = FALSE) {
 }
 
 # coo_trim ------------------
-#' Trims both ends coordinates from shape
-#'
-#' Removes \code{trim} coordinates at both ends of a shape, ie
-#' from top and bottom of the shape matrix.
-#' @inheritParams coo_check
-#' @param trim \code{numeric}, the number of coordinates to trim
-#' @family coo_ utilities
-#' @family coo_trimming functions
-#' @return a trimmed shape
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 40)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(xy)
-#' dim(coo_trim(xy, 2))
-#' @noRd
-coo_trim <- function(coo, trim=1){
-  UseMethod("coo_trim")
-}
 
-#' @export
-coo_trim.default <- function(coo, trim=1){
-  coo %<>% coo_check()
-  return(coo[(trim+1):(nrow(coo)-trim),])
-}
-
-#' @export
-coo_trim.Coo <- function(coo, trim=1){
-  coo$coo %<>% lapply(coo_trim, trim)
-}
-
-#' Trims top coordinates from shape
-#'
-#' Removes \code{trim} coordinates from the top of a shape.
-#' @inheritParams coo_check
-#' @param trim \code{numeric}, the number of coordinates to trim
-#' @return a trimmed shape
-#' @family coo_ utilities
-#' @family coo_trimming functions
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 40)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(xy)
-#' dim(coo_trimtop(xy, 4))
-#' @noRd
-coo_trimtop <- function(coo, trim=1){
-  UseMethod("coo_trimtop")
-}
-
-#' @export
-coo_trimtop.default <- function(coo, trim=1){
-  coo %<>% coo_check()
-  return(coo[(trim+1):nrow(coo),])
-}
-
-#' @export
-coo_trimtop.Coo <- function(coo, trim=1){
-  coo$coo %<>% lapply(coo_trimtop, trim)
-  # we also trim landmarks
-  coo$ldk %<>% lapply(function(x) x[x > trim] - trim)
-  coo
-}
-
-
-#' Trims bottom coordinates from shape
-#'
-#' Removes \code{trim} coordinates from the bottom of a shape.
-#' @inheritParams coo_check
-#' @param trim \code{numeric}, the number of coordinates to trim
-#' @return a trimmed shape
-#' @family coo_ utilities
-#' @family coo_trimming functions
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 40)
-#' xy <- cbind(cos(t), sin(t))
-#' dim(xy)
-#' dim(coo_trimbottom(xy, 4))
-#' @noRd
-coo_trimbottom <- function(coo, trim=1){
-  UseMethod("coo_trimbottom")
-}
-
-#' @export
-coo_trimbottom.default <- function(coo, trim=1){
-  coo %<>% coo_check()
-  return(coo[1:(nrow(coo)-trim),])
-}
-
-#' @export
-coo_trimbottom.Coo <- function(coo, trim=1){
-  coo$coo %<>% lapply(coo_trimbottom, trim)
-}
 
 # distance utils ------------
 
@@ -2824,3 +1127,327 @@ edm_nearest <- function(m1, m2, full = FALSE) {
 }
 
 # end of coo_utilities
+
+#' Interpolates coordinates
+#'
+#' Interpolates n coordinates 'among existing points'between' existing points,
+#' along the perimeter of the coordinates provided and keeping the first point
+#'
+#' @inheritParams coo_check
+#' @param n  \code{integer}, the number fo points to interpolate.
+#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
+#' @examples
+#' t <- seq(0, 2 * pi, length.out = 120)
+#' xy <- cbind(cos(t), sin(t))
+#' interp <- coo_interpolate(coo_sample(xy, 12), 120)
+#' dim(interp)
+#' @family sampling functions
+#' @family coo_ utilities
+#' @noRd
+coo_interpolate <- function(coo, n) {
+  UseMethod("coo_interpolate")
+}
+
+#' @export
+coo_interpolate.default <- function(coo, n) {
+  coo <- coo_check(coo)
+  if (!coo_is_closed(coo)) {
+    coo <- coo_close(coo)
+  }
+  orig <- coo_perimcum(coo)
+  targ <- seq(0, coo_perim(coo), length = n + 1)[-(n + 1)]
+  coo2 <- matrix(c(coo[1, ], rep(NA, n * 2 - 2)), byrow = TRUE,
+                 nrow = n, ncol = 2)
+  for (i in 2:n) {
+    k <- max(which(orig <= targ[i]))
+    r <- (targ[i] - orig[k])/(orig[k + 1] - orig[k])
+    coo2[i, ] <- edi(coo[k, ], coo[k + 1, ], r)
+  }
+  return(coo2)
+}
+
+#' @export
+coo_interpolate.Coo <- function(coo, n) {
+  Coo <- coo
+  Coo$coo <- lapply(Coo$coo, coo_interpolate, n)
+  return(Coo)
+}
+
+#' Shears shapes
+#'
+#' \code{coo_shearx} applies a shear mapping on a matrix of (x; y) coordinates (or a list), parallel
+#' to the x-axis (i.e. x' = x + ky; y' = y + kx). \code{coo_sheary} does it parallel to the y-axis.
+#' @rdname coo_shear
+#' @inheritParams coo_check
+#' @param k \code{numeric} shear factor
+#' @return a \code{matrix} of (x; y) coordinates.
+#' @examples
+#' t <- seq(0, 2 * pi, length.out = 120)
+#' coo <- cbind(cos(t), sin(t))
+#' dim(coo_shearx(coo, 0.5))
+#' dim(coo_sheary(coo, 0.5))
+#'
+#' @family transforming functions
+#' @family coo_ utilities
+#' @noRd
+coo_shearx <- function(coo, k){
+  UseMethod("coo_shearx")
+}
+
+#' @export
+coo_shearx.default <- function(coo, k=1){
+  smat <- matrix(c(1, 0, k, 1), nrow=2)
+  return(coo %*% smat)}
+
+#' @export
+coo_shearx.Coo <-function(coo, k=1){
+  coo$coo <- lapply(coo$coo, coo_shearx, k=k)
+  coo
+}
+
+#' Register new baselines
+#'
+#' A non-exact baseline registration on \code{t1} and \code{t2} coordinates,
+#' for the \code{ldk1}-th and \code{ldk2}-th points.
+#' By default it returns Bookstein's coordinates.
+#' @inheritParams coo_check
+#' @param ldk1 \code{numeric} the id of the first point of the new baseline
+#' @param ldk2 \code{numeric} the id of the second point of the new baseline
+#' @param t1 \code{numeric} the (x; y) coordinates of the 1st point of the new baseline
+#' @param t2 \code{numeric} the (x; y) coordinates of the 2nd point of the new baseline
+#' @return a \code{matrix} of (x; y) coordinates or a \code{Coo} object.
+#' @examples
+#' if (exists("hearts", inherits = TRUE)) {
+#'   h <- hearts[1:5] # for speed sake
+#'   coo_nb(h)
+#'   coo_nb(coo_baseline(h, 2, 4, c(-1, 0), c(1, 1)))
+#' }
+#' @family baselining functions
+#' @family coo_ utilities
+#' @noRd
+coo_baseline <- function(coo, ldk1, ldk2, t1, t2) {
+  UseMethod("coo_baseline")
+}
+
+#' @export
+coo_baseline.default <- function(coo,
+                                 ldk1 = 1, ldk2 = nrow(coo),
+                                 t1 = c(-0.5, 0), t2 = c(0.5, 0)) {
+  if (is.list(coo)) {
+    coo <- l2m(coo)
+  }
+  t1x <- t1[1]
+  t1y <- t1[2]
+  t2x <- t2[1]
+  t2y <- t2[2]
+  r1x <- coo[ldk1, 1]
+  r1y <- coo[ldk1, 2]
+  r2x <- coo[ldk2, 1]
+  r2y <- coo[ldk2, 2]
+  # translation based on the first landmark
+  ref <- coo_trans(coo, t1x - coo[ldk1, 1], t1y - coo[ldk1,
+                                                      2])
+  # we calculate dx and dy for the two vectors
+  rx <- ref[ldk2, 1] - t1x
+  ry <- ref[ldk2, 2] - t1y
+  tx <- t2x - t1x
+  ty <- t2y - t1y
+  # returns difference angle and norm ratios between two
+  # vectors given as 4 numeric.
+  vi <- .vecs_param(rx, ry, tx, ty)
+  # we rotate accordingly with a center defined as the first
+  # landmark (trans, rot, untrans)
+  ref <- coo_trans(ref, -t1x, -t1y)
+  ref <- ref/vi$r.norms
+  ref <- coo_rotate(ref, -vi$d.angle)
+  ref <- coo_trans(ref, t1x, t1y)
+  return(ref)
+}
+
+#' @export
+coo_baseline.Coo <- function(coo, ldk1 = 1, ldk2 = 2,
+                             t1 = c(-0.5, 0), t2 = c(0.5, 0)) {
+  Coo <- coo
+  if (length(Coo$ldk)>0) {
+    for (i in seq(along = Coo$coo)) {
+      Coo$coo[[i]] <- coo_baseline(Coo$coo[[i]], Coo$ldk[[i]][ldk1],
+                                   Coo$ldk[[i]][ldk2], t1, t2)
+    }
+  } else {
+    Coo$coo <- lapply(Coo$coo, coo_baseline, t1=t1, t2=t2)
+  }
+
+  return(Coo)
+}
+
+
+#' Rotates coordinates
+#'
+#' Rotates the coordinates by a 'theta' angle (in radians) in
+#' the trigonometric direction (anti-clockwise). If not provided,
+#' assumed to be the centroid size. It involves three steps: centering from current position,
+#' dividing coordinates by 'scale', translating to the original position.
+#'
+#' @aliases coo_rotate
+#' @param coo either a \code{matrix} of (x; y) coordinates, or any \code{Coo} object.
+#' @param theta \code{numeric}the angle (in radians) to rotate shapes.
+#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
+#' @family coo_ utilities
+#' @examples
+#' t <- seq(0, 2 * pi, length.out = 120)
+#' xy <- cbind(cos(t), sin(t))
+#' dim(coo_rotate(xy, pi / 2))
+#' @family rotation functions
+#' @noRd
+coo_rotate <- function(coo, theta = 0) {
+  UseMethod("coo_rotate")
+}
+
+#' @export
+coo_rotate.default <- function(coo, theta = 0) {
+  coo <- coo_check(coo)
+  rmat <- matrix(c(cos(-theta), sin(-theta), -sin(-theta), cos(-theta)), nrow = 2)
+  return(coo %*% rmat)
+}
+
+#' @export
+coo_rotate.Coo <- function(coo, theta = 0) {
+  Coo <- coo
+  Coo$coo <- lapply(Coo$coo, coo_rotate, theta)
+  return(Coo)
+}
+
+#' Aligns coordinates
+#'
+#' Aligns the coordinates along their longer axis using var-cov matrix and eigen values.
+#'
+#' @inheritParams coo_check
+#' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
+#' @examples
+#' if (exists("bot", inherits = TRUE)) {
+#'   # on a single shape
+#'   dim(bot[[1]])
+#'   dim(coo_align(bot[[1]]))
+#'
+#'   # on a Coo object
+#'   b <- bot[1:5] # for speed sake
+#'   coo_nb(coo_align(b))
+#' }
+#' @family aligning functions
+#' @family coo_ utilities
+#' @noRd
+coo_align <- function(coo) {
+  UseMethod("coo_align")
+}
+
+#' @export
+coo_align.default <- function(coo) {
+  coo <- coo_check(coo)
+  return(coo %*% svd(var(coo))$u)
+}
+
+#' @export
+coo_align.Coo <- function(coo) {
+  Coo <- coo
+  Coo$coo <- lapply(Coo$coo, coo_align)
+  return(Coo)
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @noRd
+coo_perimcum <- function(coo) {
+  UseMethod("coo_perimcum")
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @export
+coo_perimcum.default <- function(coo) {
+  coo <- coo_check(coo)
+  d <- cumsum(sqrt(apply((coo - rbind(coo[1, ], coo[-(dim(coo)[1]),
+                                                    ]))^2, 1, sum)))
+  return(d)
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @export
+coo_perimcum.Coo <- function(coo) {
+  lapply(coo$coo, coo_perimcum)
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @noRd
+coo_perim <- function(coo) {
+  UseMethod("coo_perim")
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @export
+coo_perim.default <- function(coo) {
+  return(sum(coo_perimpts(coo)))
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @export
+coo_perim.Coo <- function(coo) {
+  sapply(coo$coo, coo_perim)
+}
+
+
+#' Calculates perimeter and variations
+#'
+#' `coo_perim` calculates the perimeter;
+#' `coo_perimpts` calculates the euclidean distance between every points of a shape;
+#'`coo_perimcum` does the same and calculates and cumulative sum.
+#' @param coo \code{matrix} of (x; y) coordinates or any `Coo`
+#' @return \code{numeric} the distance between every point or
+#' a `list` of those.
+#' @examples
+#' if (exists("bot", inherits = TRUE)) {
+#'   # for speed sake
+#'   b1 <- coo_sample(bot[[1]], 12)
+#'   b5 <- bot[1:5] %>% coo_sample(12)
+#'
+#'   # coo_perim
+#'   coo_perim(b1)
+#'   coo_perim(b5)
+#'
+#'   # coo_perimpts
+#'   coo_perimpts(b1)
+#'   b5 %>% coo_perimpts()
+#'
+#'   # coo_perimcum
+#'   b1 %>% coo_perimcum()
+#'   b5 %>% coo_perimcum()
+#' }
+#' @family perimeter functions
+#' @family coo_ utilities
+#' @rdname coo_perim
+#' @name coo_perim
+#' @noRd
+coo_perimpts <- function(coo) {
+  UseMethod("coo_perimpts")
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @export
+coo_perimpts.default <- function(coo) {
+  coo <- coo_check(coo)
+  n <- nrow(coo)
+  d <- sqrt(apply((coo - coo_slide(coo, n))^2, 1, sum))[-1]
+  return(d)
+}
+
+#' @rdname coo_perim
+#' @name coo_perim
+#' @export
+coo_perimpts.Coo <- function(coo) {
+  lapply(coo$coo, coo_perimpts)
+}
+

@@ -184,13 +184,6 @@ m2ll <- function(m, index=NULL){
 }
 
 # home made melt for Coe
-.melt_mat <- function(x){
-  if (is.null(colnames(x)))
-    colnames(x) <- 1:ncol(x)
-  data.frame(key=rep(colnames(x), each=nrow(x)),
-                value=as.numeric(x))
-
-}
 
 # as_df methods ------------------
 
@@ -235,17 +228,10 @@ as_df <- function(x, ...){
 #' @rdname as_df
 #' @export
 as_df.Coo <- function(x, ...){
-  # res <- lapply(seq_along(x$coo),
-  #               function(i) data.frame(id=names(x$coo)[i],
-  #                                      x=x$coo[[i]][, 1],
-  #                                      y=x$coo[[i]][, 2]))
-  #
   # # if there is a fac
   # if (is_fac(x)){
   #   # create a list of data.frames, each row repeated (number of coefficients) times
-  #   fac <- lapply(seq_along(res), function(i) x$fac[rep(i, nrow(res[[i]])),, drop=FALSE])
   #   # and cbind them
-  #   res <- lapply(seq_along(res), function(i) dplyr::bind_cols(res[[i]], fac[[i]]))
   # }
   # #rbind them all and return
   # do.call("rbind", res) %>%

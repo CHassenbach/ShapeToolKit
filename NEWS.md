@@ -9,6 +9,14 @@
   `shape_plot()`, `cluster_plot()`, `run_shape_app()` and the other
   exports listed in `NAMESPACE`.
 
+* Breaking: about 190 unused functions were removed from the vendored Momocs
+  code. They were not reachable from the app or the exported API. This includes
+  many internal `coo_*` helpers: trim, scale, flip, slice, resample and jitter
+  transformations, and shape descriptors such as circularity, solidity,
+  convexity and elongation. The `coo_*` functions still used by the package
+  (for example `coo_rotate`, `coo_align`, `coo_interpolate` and
+  `coo_baseline`) are retained internally.
+
 * `alphahull` is now a suggested package rather than an import. The default
   2D gap-detection domain (`hull_type`) is now the convex hull, so the default
   analysis works without `alphahull`. Choose `hull_type = "alpha"` (or the

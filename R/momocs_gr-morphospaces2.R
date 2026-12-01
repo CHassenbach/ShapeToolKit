@@ -156,7 +156,6 @@ morphospace2PCA <- function(PCA, xax, yax, pos,
                     coo_close() %>%
                     coo_sample(pts.shp))
     # thus pts.shp must be +1
-#     pts.shp <- pts.shp + 1
     SHP <- c(SHP, shp)
   }
 # return(SHP)

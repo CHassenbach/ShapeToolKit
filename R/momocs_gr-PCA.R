@@ -1,4 +1,4 @@
-﻿# PCA plotters ------
+# PCA plotters ------
 #
 # This file contains code adapted from the Momocs package
 # (https://github.com/MomX/Momocs)
@@ -265,20 +265,13 @@ plot.PCA <- function(x, fac, xax=1, yax=2,
     # # fac provided ------------------------
     # # fac provided, as formula ============
     # if (class(fac) == "formula") {
-    #   column_name <- attr(terms(fac), "term.labels")
     #   # we check for wrong formula
     #   if (any(is.na(match(column_name, colnames(PCA$fac)))))
     #     stop("formula provided must match with $fac column names")
     #   # otherwise we retrive the column(s)
-    #   fac <- PCA$fac[, column_name]
     #   # multicolumn/fac case
-    #   if (is.data.frame(fac))
-    #     fac <- factor(apply(fac, 1, paste, collapse="_"))
     # }
     # # fac provided, as column name or id
-    # if (length(fac)==1){
-    #   fac <- PCA$fac[, fac]
-    # }
 
     fac <- fac_dispatcher(x, fac)
 
@@ -657,55 +650,7 @@ scree_plot <- function(x, nax){
 
 
 #### borrowed from ggplot2 by Hadley
-calculate_ellipse <- function(data, vars, type, level, segments){
-  dfn <- 2
-  dfd <- nrow(data) - 1
-  if (!type %in% c("t", "norm", "euclid")){
-    message("unrecognized ellipse type")
-    ellipse <- rbind(as.numeric(c(NA, NA)))
-  } else if (dfd < 3){
-    ellipse <- rbind(as.numeric(c(NA, NA)))
-  } else {
-    if (type == "t"){
-      v <- MASS::cov.trob(data[,vars])
-    } else if (type == "norm"){
-      v <- cov.wt(data[,vars])
-    } else if (type == "euclid"){
-      v <- cov.wt(data[,vars])
-      v$cov <- diag(rep(min(diag(v$cov)), 2))
-    }
-    shape <- v$cov
-    center <- v$center
-    chol_decomp <- chol(shape)
-    if (type == "euclid"){
-      radius <- level/max(chol_decomp)
-    } else {
-      radius <- sqrt(dfn * qf(level, dfn, dfd))
-    }
-    angles <- (0:segments) * 2 * pi/segments
-    unit.circle <- cbind(cos(angles), sin(angles))
-    ellipse <- t(center + radius * t(unit.circle %*% chol_decomp))
-  }
-  ellipse <- as.data.frame(ellipse)
-  colnames(ellipse) <- vars
-  return(ellipse)
-}
 
-
-calculate_ellipseax <- function(ell){
-  if (any(is.na(ell))) {
-    na <- rep(NA, 2)
-    seg <- data.frame(x=na, y=na, xend=na, yend=na)
-    return(seg)
-  }
-  ell.al <- coo_align(ell)
-  ell.ids <- c(which.min(ell.al[, 1]), which.max(ell.al[, 1]),
-               which.min(ell.al[, 2]), which.max(ell.al[, 2]))
-  seg <- ell[ell.ids, ]
-  seg <- dplyr::bind_cols(slice(seg, c(1, 3)), slice(seg, c(2, 4)))
-  colnames(seg) <- c("x", "y", "xend", "yend")
-  seg
-}
 
 
 ##### end PCA plotters

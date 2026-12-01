@@ -1,4 +1,4 @@
-﻿# PCA on Coe objects
+# PCA on Coe objects
 #
 # This file contains code adapted from the Momocs package
 # (https://github.com/MomX/Momocs)
@@ -161,7 +161,6 @@ PCA.OpnCoe <- function(x, scale. = FALSE, center = TRUE, fac) {
 #' @export
 PCA.LdkCoe <- function(x, scale. = FALSE, center = TRUE, fac) {
   LdkCoe <- x
-  # LdkCoe$coe <- a2m(l2a(Coe$coo))
   PCA <- prcomp(LdkCoe$coe, scale. = scale., center = center)
   eig <- (PCA$sdev^2)
   PCA$eig <- eig/sum(eig)
@@ -170,7 +169,6 @@ PCA.LdkCoe <- function(x, scale. = FALSE, center = TRUE, fac) {
   PCA$method <- "procrustes"
   PCA$cuts   <- LdkCoe$cuts
   PCA$links <- LdkCoe$links
-  # PCA$mod <- OpnCoe$mod #the only diff so far PCA$baseline1
   # <- OpnCoe$baseline1 PCA$baseline2 <- OpnCoe$baseline2
   class(PCA) <- c("PCA", class(PCA))
   return(PCA)
@@ -180,7 +178,6 @@ PCA.LdkCoe <- function(x, scale. = FALSE, center = TRUE, fac) {
 #' @export
 PCA.TraCoe <- function(x, scale. = TRUE, center = TRUE, fac) {
   TraCoe <- x
-  # LdkCoe$coe <- a2m(l2a(Coe$coo))
   PCA <- prcomp(TraCoe$coe, scale. = scale., center = center)
   eig <- (PCA$sdev^2)
   PCA$eig <- eig/sum(eig)
@@ -201,7 +198,6 @@ PCA.default <- function(x, scale. = TRUE, center = TRUE, fac=data.frame()) {
   if (!is.null(fac)) fac <- tibble::as_tibble()(fac)
   PCA$fac <- fac
   PCA$method <- NULL
-  # PCA$baseline2 <- OpnCoe$baseline2
   class(PCA) <- c("PCA", class(PCA))
   return(PCA)
 }

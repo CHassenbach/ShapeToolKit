@@ -9,9 +9,7 @@
 # fac -------
 .print_fac <- function(x, n=6){
   # # remove dim
-  # pre <- format(x, n=n) %>% `[`(-1)
   # # remove 'more rows'
-  # pre <- pre[-length(pre)]
   # # add dollars in front of column names
   # #pre[1] <- gsub("( )([[:alnum:]]{1})", " $\\2", pre[1])
   # # trim col numbers and add 2 spaces
@@ -21,58 +19,6 @@
   #   # nicely cat
   #   cat(sep="\n")
   print(x, n=n)
-}
-
-# # Used in Coo/Coe printers
-# .print.fac <- function(fac){
-#   nf <- ncol(fac)
-#   # here we print the number of classifiers
-#   if (nf == 0) {
-#     cat(" - $fac: No classifier defined in $fac\n")
-#   } else {
-#     if (nf<2) {
-#       cat(" - $fac:", nf, "classifier:\n")
-#     } else {
-#       cat(" - $fac:", nf, "classifiers:\n")}
-#     # here we print every classifier
-#     for (i in 1:nf) {
-#       if (is.numeric(fac[, i])){
-#         xi <- fac[, i]
-#         nas <- sum(is.na(xi))
-#         xi  <- xi[!is.na(xi)]
-#         xi.sum <- list(min=min(xi), med=median(xi), max=max(xi), mean=mean(xi), sd=sd(xi))
-#         xi.sum <- lapply(xi.sum, signif, 3)
-#         xi.sum$nas <- nas
-#         cat("     '", colnames(fac)[i], "' (numeric): ",
-#             #"min:", xi.sum$min,
-#             #", med:", xi.sum$med,
-#             #", max: ", xi.sum$max,
-#             #"mean:", xi.sum$mean,
-#             #", sd: ", xi.sum$sd,
-#             "mean: ", xi.sum$mean, ", sd: ", xi.sum$sd,
-#             ifelse(xi.sum$nas==0, ".\n", paste0(" (", xi.sum$nas, " NA).\n")), sep="")
-#       } else {
-#         # case where the column is a factor
-#         lev.i <- levels(fac[, i])
-#         # cosmectics below
-#         if (sum(nchar(lev.i))>60){
-#           maxprint <- which(cumsum(nchar(lev.i))>30)[1]
-#           cat("     '", colnames(fac)[i], "' (factor ", nlevels(fac[, i]), "): ", paste(lev.i[1:maxprint], collapse=", "),
-#               " ... + ", length(lev.i) - maxprint, " more.\n", sep="")
-#         } else {
-#           cat("     '", colnames(fac)[i], "' (factor ", nlevels(fac[, i]), "): ", paste(lev.i, collapse=", "), ".\n", sep="")
-#         }
-#       }
-#     }
-#   }
-# }
-
-.other_components <- function(x, not=c("coo", "fac")){
-  ot <- ls(x)[!(ls(x) %in% not)]
-  ot <- paste0("$", ot)
-  if (length(ot)>1)
-    ot <- paste(ot, sep=", ")
-  paste0("  - also: ", ot) %>% cat
 }
 
 ##### Various utilities
@@ -140,13 +86,6 @@
   return(res)
 }
 
-.which.out <- function(x, conf=1e-4){
-  out <- which(dnorm(x, mean(x), sd(x))< conf)
-  if(length(out)==0) {
-    return(NA)
-  } else {
-    return(out)}}
-
 # Some vector utilities.
 #
 # Returns ratio of norms and signed angle between two vectors provided as four
@@ -167,20 +106,6 @@
 # vecs_param(1, 0, 0, 2)
 #
 # @export
-.vecs_param <- function(r1, i1, r2, i2) {
-  x <- c(r1, i1, r2, i2)
-  if (!is.numeric(x)) {
-    stop("4 numeric must be passed")
-  }
-  if (length(x) != 4) {
-    stop("4 numeric must be passed")
-  }
-  r.norms <- sqrt((r2^2 + i2^2))/sqrt((r1^2 + i1^2))
-  d1 <- sqrt(sum(r1^2 + i1^2))
-  d2 <- sqrt(sum(r2^2 + i2^2))
-  return(list(r.norms = d1/d2, d.angle = atan2(i2, r2) - atan2(i1,
-                                                               r1)))
-}
 
 
 .normalize <- function(x, min.x, max.x) {
@@ -215,3 +140,19 @@
 # options("verbose"=F)
 # .is_verbose()
 # options("verbose"=T)
+
+.vecs_param <- function(r1, i1, r2, i2) {
+  x <- c(r1, i1, r2, i2)
+  if (!is.numeric(x)) {
+    stop("4 numeric must be passed")
+  }
+  if (length(x) != 4) {
+    stop("4 numeric must be passed")
+  }
+  r.norms <- sqrt((r2^2 + i2^2))/sqrt((r1^2 + i1^2))
+  d1 <- sqrt(sum(r1^2 + i1^2))
+  d2 <- sqrt(sum(r2^2 + i2^2))
+  return(list(r.norms = d1/d2, d.angle = atan2(i2, r2) - atan2(i1,
+                                                               r1)))
+}
+
