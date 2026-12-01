@@ -18,26 +18,28 @@ ui <- dashboardPage(
   dashboardSidebar(
     sidebarMenu(
       id = "tabs",
-      menuItem("1. Image Processing", icon = icon("images"), startExpanded = TRUE,
+      menuItem("1. Data", icon = icon("file-import"), startExpanded = TRUE,
+        menuSubItem("Data Import", tabName = "data_import")
+      ),
+      menuItem("2. Image Processing", icon = icon("images"),
         menuSubItem("Convert & Resize", tabName = "image_processing"),
         menuSubItem("Split / Cut Images", tabName = "split_cut"),
         menuSubItem("Complete Halved Shapes", tabName = "complete_shapes"),
         menuSubItem("Morph Shapes", tabName = "morph_shapes")
       ),
-      menuItem("2. Shape Analysis", icon = icon("project-diagram"),
+      menuItem("3. Shape Analysis", icon = icon("project-diagram"),
         menuSubItem("Run Analysis", tabName = "shape_analysis"),
         menuSubItem("Reconstruct Shapes", tabName = "shape_reconstruction"),
         menuSubItem("PC Contributions", tabName = "pc_contribution_plots")
       ),
-      menuItem("3. Statistics", icon = icon("chart-column"),
+      menuItem("4. Statistics", icon = icon("chart-column"),
         menuSubItem("Data Explorer", tabName = "data_explorer"),
         menuSubItem("Gap Analysis", tabName = "gap_detection"),
         menuSubItem("Morphospace Stability", tabName = "morphospace_stability"),
         menuSubItem("PCA Saturation", tabName = "pca_saturation"),
         menuSubItem("Clustering", tabName = "clustering")
       ),
-      menuItem("4. Visualization", icon = icon("chart-line"),
-        menuSubItem("Data Import", tabName = "data_import"),
+      menuItem("5. Visualization", icon = icon("chart-line"),
         menuSubItem("Plotting", tabName = "plotting"),
         menuSubItem("Distributions", tabName = "distribution"),
         menuSubItem("Shape Panel", tabName = "shape_panel"),

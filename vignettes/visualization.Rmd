@@ -11,14 +11,15 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-The **4. Visualization** section plots the results of the earlier sections. It has
-five tabs: *Data Import*, *Plotting*, *Distributions*, *Shape Panel*, and
-*Overview*.
+The **5. Visualization** section plots the results of the earlier sections. It has
+four tabs: *Plotting*, *Distributions*, *Shape Panel*, and *Overview*. The data
+they use is loaded in the **1. Data** section with the *Data Import* tab, which
+is described below.
 
-## Data Import
+## Data Import (section 1)
 
 Loads a table of scores and metadata (for example, the workbook written by
-*Run Analysis*) so the other visualization tabs can use it. It can also map
+*Run Analysis*) so the Statistics and Visualization tabs can use it. It can also map
 shape images to the rows of the table with *Map shapes to data* (see
 `map_shapes_to_data()`). The Shape Panel tab needs this mapping.
 

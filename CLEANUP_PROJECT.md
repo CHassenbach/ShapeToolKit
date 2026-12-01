@@ -121,23 +121,24 @@ plotting_module); 29+ Imports, several questionable (`av`, `webshot2`,
 
 ```
 dashboardSidebar
-|- 1. Image Processing
+|- 1. Data
+|  `- Data Import             (data_import)
+|- 2. Image Processing
 |  |- Convert & Resize        (image_processing_module: png->jpg/other,
 |  |                           white border, crop, resize)
 |  |- Split / Cut Images      (split_image, cut_image_right_half)
 |  |- Complete Halved Shapes  (complete_shapes_module)
 |  `- Morph Shapes            (morph_shapes_module)
-|- 2. Shape Analysis
+|- 3. Shape Analysis
 |  |- Run Analysis            (shape_analysis_module)
 |  |- Reconstruct Shapes      (shape_reconstruction_module)
 |  `- PC Contributions        (pc_contribution_plots_module)
-|- 3. Statistics
+|- 4. Statistics
 |  |- Data Explorer           (data_explorer_module - stats parts)
 |  |- Morphospace Stability   (morphospace_stability_module)
 |  |- Gap Analysis            (gap_detection_module)
 |  `- PCA Saturation          (pca_saturation_module)
-`- 4. Visualization
-   |- Data Import             (data_import)
+`- 5. Visualization
    |- Plotting                (plotting_module)
    |- Shape Panel             (shape_panel_module)
    |- Overview                (overview_module, rebuilt on plotting infra)
@@ -340,6 +341,7 @@ Shared infrastructure to add:
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `morphospace_stability_server` in tests/testthat/test-morphospace-stability-module.R: a run on five synthetic outlines (2 repeats, fractions 0.6 and 1) completes and reports "Analysis complete"; running with no folder, a step schedule with two JPGs, and non-numeric fractions each show the matching error. Full suite: no failures or errors. Not committed. Open in this module: the plots, summary table, axis-shift and PC-contribution outputs, the recommendation table, and the CSV/RDS downloads. |
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `gap_detection_server` in tests/testthat/test-gap-detection-module.R: a CSV of 40 specimens with PC1-PC3 loads with its counts reported; a file with one PC column and a `.txt` file are rejected; PC scores passed in from Shape Analysis are used; a small run (2 Monte Carlo and 2 bootstrap iterations, grid 50) saves a `gap_results_*.rds`; grid resolution 20 is refused. Full suite: no failures or errors. Not committed. Open in this module: the N-dimensional analysis, the manual PC-pair mode, group filtering, and the result plots and downloads. |
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `shape_analysis_server` in tests/testthat/test-shape-analysis-module.R: a run on five synthetic outlines (seed 42, 2 PCs) writes `module_analysis.xlsx` and publishes the model folder to the store (`module_analysis_pca_rotation.csv` present); running with no input folder warns and publishes nothing. Full suite: no failures or errors. Not committed. Open in this module: check shapes, the manual seed-point flow, and the downloads. |
+| 2026-12-08 | 6, app layout | Moved Data Import out of Visualization into a new sidebar section "1. Data" above the analysis sections (inst/app/app.R). Sections 2 to 5 renumbered. Updated the section list in vignettes/getting-started.Rmd, the section numbers in the section vignettes, and NEWS.md. The module IDs and the `data_reactive` wiring are unchanged. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 

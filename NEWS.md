@@ -2,8 +2,12 @@
 
 ## ShapeToolKit 0.1.0
 
+* The app has a new "1. Data" section with the Data Import tab. It sits above
+  the analysis sections because the Statistics and Visualization tabs use the
+  imported data. The other sections are renumbered 2 to 5.
+
 * The documentation has been rewritten. The vignettes cover getting started and
-  each app section (Image Processing, Shape Analysis, Statistics and
+  each app section (Data, Image Processing, Shape Analysis, Statistics and
   Visualization). The README is shorter and links to them. The ad-hoc root
   guides were removed, and their useful content was merged into the vignettes.
 

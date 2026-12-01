@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-The **2. Shape Analysis** section turns a folder of outline images into Elliptic
+The **3. Shape Analysis** section turns a folder of outline images into Elliptic
 Fourier (EFA) coefficients and a principal component analysis (PCA). It has three
 tabs: *Run Analysis*, *Reconstruct Shapes*, and *PC Contributions*.
 
