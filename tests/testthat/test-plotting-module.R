@@ -16,6 +16,22 @@ capture_notifications <- function(code) {
   notes
 }
 
+test_that("plotting render draws a grouped 2D plot from the imported data", {
+  data <- make_plot_data()
+  shiny::testServer(plotting_server, args = list(data_reactive = shiny::reactive(data)), {
+    session$setInputs(render = 1, x_col = "x", y_col = "y", mode_3d = FALSE,
+                      title = "", x_label = "", y_label = "", x_adjust = "0,0", y_adjust = "0,0",
+                      group_col = "grp", group_vals = c("A", "B"), plot_style = "classic",
+                      point_size = 3, title_size = 12, label_size = 10, tick_size = 9,
+                      legend_size = 9, show_legend = TRUE, axis_linewidth = 0.5,
+                      tick_length = 0.2, tick_margin = 0.2, aspect = 1, hulls_show = FALSE,
+                      centroids_show = FALSE, ellipses_show = FALSE)
+    rendered <- output$plot
+    expect_type(rendered, "list")
+    expect_false(is.null(rendered$src))
+  })
+})
+
 test_that("plotting render warns and draws nothing when no data is imported", {
   notes <- capture_notifications(
     shiny::testServer(plotting_server, args = list(data_reactive = shiny::reactive(NULL)), {
