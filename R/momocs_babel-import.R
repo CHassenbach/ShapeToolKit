@@ -637,7 +637,7 @@ pix2chc <- function(coo) {
   if (is.matrix(coo) & ncol(coo) != 2) {
     stop("a 2-col matrix must be provided")
   }
-  coo_d <- apply(coo, 2, diff)
+  coo_d <- diff(as.matrix(coo))
   if (!all(coo_d %in% -1:1)) {
     stop("matrix must contain only entire pixels indices")
   }
