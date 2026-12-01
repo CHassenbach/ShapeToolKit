@@ -231,9 +231,12 @@ Shared infrastructure to add:
 - [x] Split data explorer: stats features stay in Statistics; distribution
       plots move to Visualization (R/distribution_module.R, shared helpers in
       R/explorer_helpers.R)
-- [ ] Rebuild Overview on plotting-module infrastructure
-- [ ] Build UI for `split_image`/`cut_image_right_half` in Image Processing
-      (currently programmatic API only)
+- [x] Rebuild Overview on plotting-module infrastructure (approach A: shared
+      style helpers in R/plot_style_helpers.R; per-group colour pickers feed
+      `Haug_overview(colors)`; `Haug_overview()` stays the render engine)
+- [x] Build UI for `split_image`/`cut_image_right_half` in Image Processing
+      (R/split_cut_module.R `split_cut_ui`/`split_cut_server`, tab `split_cut`;
+      tests in test-split-cut-module.R)
 - [ ] Central shared data store across tabs
 - [x] Wire clustering tab in Statistics using `cluster_plot()`/`elbow_plot()`
       (R/clustering_module.R; Statistics > Clustering; tests in
@@ -285,7 +288,8 @@ Shared infrastructure to add:
   | 2026-12-01 | 2, alphahull + AGENTS.md | alphahull moved from Imports to Suggests; 2D gap-detection default `hull_type` changed to `"convex"` (R/gap_detection.R, R/gap_detection_module.R UI default); roxygen and Rd regenerated; NEWS.md entry; new test in tests/testthat/test-gap-detection.R. Created AGENTS.md (replaces root copilot-instructions.md, which was deleted; AGENTS.md is buildignored). Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. |
 | 2026-12-03 | 4 | Clustering tab added to Statistics (R/clustering_module.R: `clustering_ui`/`clustering_server` wrapping `cluster_plot()` and `elbow_plot()`, PNG/CSV downloads, server returns `result` reactive). Wired in inst/app/app.R. `size` -> `linewidth` for lines in `elbow_plot`. Tests in test-clustering-module.R (k-means, distance threshold, identical X/Y guard). App UI smoke check: menu, tab and outputs present. Test suite: 873 pass / 0 fail / 0 error / 2 skip. Not committed. Known: elbow analysis button has no test; shared `shape_plot` still uses `aes_string`. |
 | 2026-12-04 | 4 | Split data explorer: distribution plots moved out of Statistics > Data Explorer into Visualization > Distributions (R/distribution_module.R `distribution_ui`/`distribution_server`, tab `distribution`, wired in inst/app/app.R). Shared panel/appearance/palette/theme/download helpers moved to R/explorer_helpers.R. Data explorer keeps scatter, correlation, group tests and disparity. Tests in test-distribution-module.R (grouped boxplot, multi-column violin, histogram). Full suite run: no failures or errors. Not committed. Downloads for distributions still use the `data_explorer_dp_` filename prefix. |
-
+| 2026-12-01 | 4 | Overview rebuilt on shared style helpers (approach A). New R/plot_style_helpers.R: `stk_point_shape_choices()` (full pch 0-25, now also used by the plotting module instead of its inline copy) and `stk_group_colours()` (picked colours with hue-palette fallback). Overview UI gets per-group colour pickers (colourpicker, guarded) passed to `Haug_overview(colors)`; ungrouped runs get one colour. Tests in test-overview-module.R (colour mapping via mocked `Haug_overview`). Full suite: 884 pass / 0 fail / 0 error / 2 skip. Not committed. Overview PDF/table/export controls unchanged. |
+| 2026-12-05 | 4 | Split / Cut Images tab added to Image Processing (R/split_cut_module.R `split_cut_ui`/`split_cut_server`, tab `split_cut`, wired in inst/app/app.R and `stk_section_packages()`). Mode switch for `split_image` (direction, position, mirror parts, suffixes) and `cut_image_right_half` (side, offset). Tests in test-split-cut-module.R (split naming/widths, custom suffix, cut right half). NAMESPACE regenerated (2 exports). NEWS.md updated. Full suite: 892 pass / 0 fail / 0 error / 2 skip. Not committed. Known: the module server is not covered by testServer. App smoke test: HTTP 200 and the menu item renders. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 
@@ -314,10 +318,11 @@ Shared infrastructure to add:
 
 ## 8. Handoff (2026-12-01)
 
-**Branch state:** `clean-up`, all work since commit `827ca97` is **uncommitted**
-(modified tracked files plus untracked `R/package_install_prompt.R`,
-`R/start_folder.R`, `R/clustering_module.R`, their man pages and test files).
-Decide whether to commit per phase before starting new work.
+**Branch state (refreshed 2026-12-01):** `clean-up` at `b86f1b2` contains the
+install prompt, start folder, clustering and distribution work (committed).
+The Overview rebuild (plot_style_helpers.R, overview_module.R,
+plotting_module.R shape list, test-overview-module.R) is uncommitted.
+Commit per phase when the user asks.
 
 **Done this session:**
 - Resolved the R CMD check code-analysis NOTE (Phase 2 item, now ticked):
@@ -342,16 +347,12 @@ Decide whether to commit per phase before starting new work.
 - Build the tarball outside the repo (`ShapeToolKit_0.1.0.tar.gz`, not
   `HaugShape*`) and run `R CMD check` on it, as done in `%TEMP%`.
 
-**Next steps (in priority order):**
-1. Commit the uncommitted work per phase (or ask the user to confirm).
-2. Phase 2: revisit `alphahull` optionality. It is in Imports (DESCRIPTION) but
-   `R/gap_detection.R:201` and `:644` already guard it with
-   `requireNamespace()` and fall back to a convex hull. Decide whether it moves
-   to Suggests.
-3. Phase 3: prune vendored Momocs code. Trace transitive calls, S3 methods and
-   exported APIs first; the ~97% estimate must not be used as a deletion target.
-4. Phase 4 remaining items (data explorer split, Overview rebuild, image
-   split/cut UI, central data store), then Phase 5 styling and Phase 6 tests.
-5. Manual browser walkthrough of the start-folder control and install prompt
-   (both still pending), and a vignette build once Pandoc is available.
+**Next steps (refreshed 2026-12-01, in priority order):**
+1. Commit the Overview rebuild once the user confirms, and the other uncommitted changes if any.
+2. Phase 4 remaining: UI for `split_image` / `cut_image_right_half` (Image Processing),
+   central shared data store across tabs.
+3. Phase 3 is closed. The vendored-prune and NAMESPACE reduction are done.
+4. Phase 5 styling (`R/app_theme.R`) and Phase 6 tests (warning triage, `testServer` per module).
+5. Manual browser walkthrough of the start-folder control, install prompt and Overview
+   colour pickers, plus a vignette build once Pandoc is available.
 

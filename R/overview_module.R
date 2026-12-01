@@ -21,7 +21,8 @@ overview_ui <- function(id) {
           helpText("Select an even number of columns; pairs are (1,2), (3,4), ..."),
           uiOutput(ns("cols_ui")),
           selectInput(ns("group_col"), "Group column (optional)", choices = c("(none)" = "")),
-          uiOutput(ns("group_vals_ui"))
+          uiOutput(ns("group_vals_ui")),
+          uiOutput(ns("colour_pickers_ui"))
         ),
         box(
           title = "Options",
@@ -32,13 +33,7 @@ overview_ui <- function(id) {
           collapsed = TRUE,
           selectInput(ns("plot_style"), "Plot style", choices = c("Haug", "inverted_Haug", "publication"), selected = "Haug"),
           numericInput(ns("point_size"), "Point size", value = 2, min = 0.1, step = 0.1),
-          selectInput(ns("point_shape"), "Point shape", choices = c(
-            "Circle filled (21)" = 21,
-            "Circle solid (16)" = 16,
-            "Square filled (22)" = 22,
-            "Diamond filled (23)" = 23,
-            "Triangle up (24)" = 24
-          ), selected = 21),
+          selectInput(ns("point_shape"), "Point shape", choices = stk_point_shape_choices(), selected = 21),
           numericInput(ns("title_size"), "Title size", value = 24, min = 6, step = 1),
           numericInput(ns("label_size"), "Axis label size", value = 20, min = 6, step = 1),
           numericInput(ns("tick_size"), "Tick label size", value = 15, min = 6, step = 1)
@@ -150,6 +145,30 @@ overview_server <- function(id, data_reactive) {
       selectInput(ns("group_vals"), "Group values (optional)", choices = vals, selected = vals, multiple = TRUE)
     })
 
+    # One colour per selected group (or a single colour when ungrouped)
+    colour_input_id <- function(group) paste0("colour_", gsub("[^A-Za-z0-9_]", "_", as.character(group)))
+    overview_groups <- function(df) {
+      gcol <- input$group_col
+      if (is.null(gcol) || !nzchar(gcol) || !gcol %in% names(df)) return(NULL)
+      gv <- input$group_vals
+      if (!is.null(gv) && length(gv) > 0) gv else unique(df[[gcol]])
+    }
+    output$colour_pickers_ui <- renderUI({
+      if (!requireNamespace("colourpicker", quietly = TRUE)) {
+        return(helpText("Colour pickers unavailable (install 'colourpicker'); default colours are used."))
+      }
+      df <- data_reactive(); req(df)
+      groups <- overview_groups(df)
+      if (is.null(groups)) {
+        return(colourpicker::colourInput(ns("colour_single"), "Point colour", value = "#1f77b4"))
+      }
+      defaults <- stk_group_colours(groups)
+      pickers <- lapply(as.character(groups), function(g) {
+        colourpicker::colourInput(ns(colour_input_id(g)), paste0("Colour: ", g), value = defaults[[g]])
+      })
+      do.call(tagList, pickers)
+    })
+
     results <- reactiveVal(NULL)
     messages <- reactiveVal("")
 
@@ -171,13 +190,16 @@ overview_server <- function(id, data_reactive) {
         if (!is.null(gv) && length(gv) > 0) gvals <- gv
       }
 
-      # Colors per group (auto if grouped)
-      colors <- NULL
-      if (!is.null(gcol) && nzchar(gcol)) {
-        grps <- if (!is.null(gvals) && length(gvals)) gvals else unique(df[[gcol]])
-        colors <- tryCatch({ if (requireNamespace("scales", quietly = TRUE)) scales::hue_pal()(length(grps)) else rep("#1f77b4", length(grps)) }, error = function(...) rep("#1f77b4", length(grps)))
-        # Name the colors by group for reliable mapping
-        if (length(colors) == length(grps)) names(colors) <- as.character(grps)
+      # Colours: one per group from the pickers (palette fallback), or one for all
+      groups <- overview_groups(df)
+      colors <- if (is.null(groups)) {
+        input$colour_single
+      } else {
+        picked <- vapply(as.character(groups), function(g) {
+          val <- input[[colour_input_id(g)]]
+          if (is.null(val)) NA_character_ else val
+        }, character(1))
+        stk_group_colours(groups, picked)
       }
 
       # Build style + options lists

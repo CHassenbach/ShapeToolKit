@@ -1302,34 +1302,7 @@ plotting_server <- function(id, data_reactive) {
       gcol <- input$group_col
       if (is.null(gcol) || gcol == "" || !gcol %in% names(df)) return(NULL)
       groups <- if (!is.null(input$group_vals) && length(input$group_vals)) input$group_vals else unique(df[[gcol]])
-      choices <- c(
-        "0: Square open" = 0,
-        "1: Circle open" = 1,
-        "2: Triangle up open" = 2,
-        "3: Plus" = 3,
-        "4: Cross" = 4,
-        "5: Diamond open" = 5,
-        "6: Triangle down open" = 6,
-        "7: Square cross" = 7,
-        "8: Star" = 8,
-        "9: Diamond plus" = 9,
-        "10: Circle plus" = 10,
-        "11: Triangles up/down" = 11,
-        "12: Square plus" = 12,
-        "13: Circle cross" = 13,
-        "14: Triangle square" = 14,
-        "15: Square filled" = 15,
-        "16: Circle solid" = 16,
-        "17: Triangle up solid" = 17,
-        "18: Diamond solid" = 18,
-        "19: Circle solid (small)" = 19,
-        "20: Circle dot" = 20,
-        "21: Circle filled" = 21,
-        "22: Square filled" = 22,
-        "23: Diamond filled" = 23,
-        "24: Triangle up filled" = 24,
-        "25: Triangle down filled" = 25
-      )
+      choices <- stk_point_shape_choices()
       safe_id <- function(x) gsub("[^A-Za-z0-9_]", "_", as.character(x))
       picker_list <- lapply(groups, function(g) {
         selectInput(ns(paste0("point_shape_", safe_id(g))), paste0("Point shape: ", g), choices = choices, selected = 21)

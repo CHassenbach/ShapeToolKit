@@ -2,6 +2,11 @@
 
 ## ShapeToolKit 0.1.0
 
+* Image Processing has a new "Split / Cut Images" tab. It exposes
+  `split_image()` (vertical or horizontal split, with optional mirroring of
+  the parts) and `cut_image_right_half()` (keep the left or right side, with an
+  optional offset). Blank suffixes use the automatic `_left`/`_right` names.
+
 * Breaking: the Momocs-derived helper functions `coo_*`, `calibrate_*`,
   `PCA2shp_*` and `is_*` are no longer exported and their help pages were
   removed. They remain available internally (for example

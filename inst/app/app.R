@@ -20,6 +20,7 @@ ui <- dashboardPage(
       id = "tabs",
       menuItem("1. Image Processing", icon = icon("images"), startExpanded = TRUE,
         menuSubItem("Convert & Resize", tabName = "image_processing"),
+        menuSubItem("Split / Cut Images", tabName = "split_cut"),
         menuSubItem("Complete Halved Shapes", tabName = "complete_shapes"),
         menuSubItem("Morph Shapes", tabName = "morph_shapes")
       ),
@@ -49,6 +50,7 @@ ui <- dashboardPage(
   dashboardBody(
     tabItems(
   tabItem(tabName = "image_processing", ShapeToolKit::image_processing_ui("img")),
+  tabItem(tabName = "split_cut",        ShapeToolKit::split_cut_ui("sc")),
   tabItem(tabName = "complete_shapes",  ShapeToolKit::complete_shapes_ui("cs")),
   tabItem(tabName = "morph_shapes",     ShapeToolKit::morph_shapes_ui("ms")),
   tabItem(tabName = "shape_analysis",   ShapeToolKit::shape_analysis_ui("sa")),
@@ -71,6 +73,7 @@ ui <- dashboardPage(
 server <- function(input, output, session) {
   # Initialize modules
   ShapeToolKit::image_processing_server("img")
+  ShapeToolKit::split_cut_server("sc")
   ShapeToolKit::complete_shapes_server("cs")
   ShapeToolKit::morph_shapes_server("ms")
   ShapeToolKit::shape_analysis_server("sa")

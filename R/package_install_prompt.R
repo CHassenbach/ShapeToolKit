@@ -76,6 +76,7 @@ package_install_prompt_server <- function(input, session,
 stk_section_packages <- function() {
   list(
     image_processing = c("shinyFiles", "magick"),
+    split_cut = c("shinyFiles", "magick"),
     complete_shapes = c("shinyFiles", "magick"),
     morph_shapes = c("shinyFiles", "magick", "imager"),
     shape_analysis = c("shinyFiles", "openxlsx"),
