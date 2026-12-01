@@ -37,73 +37,73 @@
 #' is_Ldk(ldk_obj)
 #' is_ldk(coo_obj)
 #' @name is
-#' @export
+#' @noRd
 is_Coo <- function(x){
   ifelse(any(class(x) == "Coo"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_PCA <- function(x){
   ifelse(any(class(x) == "PCA"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_LDA <- function(x){
   ifelse(any(class(x) == "LDA"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_Out <- function(x){
   ifelse(any(class(x) == "Out"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_Opn <- function(x){
   ifelse(any(class(x) == "Opn"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_Ldk <- function(x){
   ifelse(any(class(x) == "Ldk"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_Coe <- function(x){
   ifelse(any(class(x) == "Coe"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_OutCoe <- function(x){
   ifelse(any(class(x) == "OutCoe"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_OpnCoe <- function(x){
   ifelse(any(class(x) == "OpnCoe"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_LdkCoe <- function(x){
   ifelse(any(class(x) == "LdkCoe"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_TraCoe <- function(x){
   ifelse(any(class(x) == "TraCoe"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_shp <- function(x){
   if (is.matrix(x))
     if (ncol(x)==2 & all(!is.na(x)))
@@ -112,19 +112,19 @@ is_shp <- function(x){
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_fac <- function(x) length(x$fac) > 0
 
 #' @rdname is
-#' @export
+#' @noRd
 is_ldk   <- function(x) length(x$ldk) > 0
 
 #' @rdname is
-#' @export
+#' @noRd
 is_slidings   <- function(x) length(x$slidings) > 0
 
 #' @rdname is
-#' @export
+#' @noRd
 is_links <- function(x) is.matrix(x$links)
 
 # outliers ---------

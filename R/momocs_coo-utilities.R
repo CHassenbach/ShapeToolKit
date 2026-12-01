@@ -19,7 +19,7 @@
 #' #coo_check(iris)
 #' #coo_check(matrix(1:10, ncol=2))
 #' #coo_check(list(x=1:5, y=6:10))
-#' @export
+#' @noRd
 coo_check <- function(coo){
   UseMethod("coo_check")
 }
@@ -74,7 +74,7 @@ coo_check.Coo <- function(coo){
 #' xy <- cbind(cos(t), sin(t))
 #' coo_range(xy)
 #' coo_range_enlarge(xy, 1 / 50)
-#' @export
+#' @noRd
 coo_range <- function(coo){
   UseMethod("coo_range")
 }
@@ -97,7 +97,7 @@ coo_range.Coo <- function(coo){
 
 
 #' @rdname coo_range
-#' @export
+#' @noRd
 coo_range_enlarge <- function(coo, k){
   UseMethod("coo_range_enlarge")
 }
@@ -129,7 +129,7 @@ coo_range_enlarge.list <- function(coo, k=0){
 }
 
 #' @rdname coo_range
-#' @export
+#' @noRd
 coo_diffrange <- function(coo){
   UseMethod("coo_diffrange")
 }
@@ -169,7 +169,7 @@ coo_diffrange.list <- function(coo){
 #' xy <- cbind(cos(t), sin(t))
 #' coo_nb(xy)
 #' coo_nb(xy[1:20, ])
-#' @export
+#' @noRd
 coo_nb <- function(coo){
   UseMethod("coo_nb")
 }
@@ -205,7 +205,7 @@ coo_nb.Coo <- function(coo){
 #'   coo_nb(coo_center(b))
 #' }
 #' @aliases coo_centre
-#' @export
+#' @noRd
 coo_center <- function(coo) {
   UseMethod("coo_center")
 }
@@ -226,7 +226,7 @@ coo_center.Coo <- function(coo) {
 }
 
 #' @rdname coo_center
-#' @export
+#' @noRd
 coo_centre <- coo_center
 
 # coo_scale -----------------
@@ -253,7 +253,7 @@ coo_centre <- coo_center
 #' @family scaling functions
 #' @rdname coo_scale
 #' @name coo_scale
-#' @export
+#' @noRd
 coo_scale <- function(coo, scale) {
   UseMethod("coo_scale")
 }
@@ -287,7 +287,7 @@ coo_scale.Coo <- function(coo, scale) {
 
 #' @rdname coo_scale
 #' @name coo_scale
-#' @export
+#' @noRd
 coo_scalex <- function(coo, scale=1){
   UseMethod("coo_scalex")
 }
@@ -310,7 +310,7 @@ coo_scalex.Coo <- function(coo, scale=1){
 
 #' @rdname coo_scale
 #' @name coo_scale
-#' @export
+#' @noRd
 coo_scaley <- function(coo, scale=1){
   UseMethod("coo_scaley")
 }
@@ -359,7 +359,7 @@ coo_scaley.Coo <- function(coo, scale=1){
 #' @family scaling functions
 #' @rdname coo_template
 #' @name coo_template
-#' @export
+#' @noRd
 coo_template <- function(coo, size){
   UseMethod("coo_template")
 }
@@ -397,7 +397,7 @@ coo_template.Coo <- function(coo, size=1){
 
 #' @rdname coo_template
 #' @name coo_template
-#' @export
+#' @noRd
 coo_template_relatively <- function(coo, size=1){
   UseMethod("coo_template_relatively")
 }
@@ -440,7 +440,7 @@ coo_template_relatively.Coo <- function(coo, size = 1) {
 #' xy <- cbind(cos(t), sin(t))
 #' dim(coo_rotate(xy, pi / 2))
 #' @family rotation functions
-#' @export
+#' @noRd
 coo_rotate <- function(coo, theta = 0) {
   UseMethod("coo_rotate")
 }
@@ -475,7 +475,7 @@ coo_rotate.Coo <- function(coo, theta = 0) {
 #' xy <- cbind(cos(t), sin(t))
 #' dim(coo_rotatecenter(xy, -pi / 2, c(0.5, 0.5)))
 #' @family rotation functions
-#' @export
+#' @noRd
 coo_rotatecenter <- function(coo, theta, center = c(0, 0)) {
   UseMethod("coo_rotatecenter")
 }
@@ -500,7 +500,7 @@ coo_rotatecenter.Coo <- function(coo, theta, center = c(0, 0)) {
 # coo_untiltx --------
 #' Removes rotation so that the centroid and a given point are parallel to the x-axis
 #'
-#' Rotationnal biases appear after [coo_slidedirection] (and friends).
+#' Rotationnal biases appear after \code{coo_slidedirection} (and friends).
 #' Typically useful for outline analysis where phasing matters. See examples.
 #'
 #' @aliases coo_untilt
@@ -517,7 +517,7 @@ coo_rotatecenter.Coo <- function(coo, theta, center = c(0, 0)) {
 #' If an id is (also) passed, id is ignored with a message.
 #' }
 #' @return a \code{matrix} of (x; y) coordinates, or a \code{Coo} object.
-#' @seealso \link{coo_slide} and friends.
+#' @seealso \code{coo_slide} and friends.
 #' @family coo_ utilities
 #' @examples
 #' t <- seq(0, 2 * pi, length.out = 120)
@@ -526,7 +526,7 @@ coo_rotatecenter.Coo <- function(coo, theta, center = c(0, 0)) {
 #' x2 <- coo_untiltx(x)
 #' dim(x2)
 #' round(x2[1, 2], 6)
-#' @export
+#' @noRd
 coo_untiltx <- function(coo, id, ldk){
   UseMethod("coo_untiltx")
 }
@@ -593,7 +593,7 @@ coo_untiltx.Coo <- function(coo, id=1, ldk){
 #' }
 #' @family aligning functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_align <- function(coo) {
   UseMethod("coo_align")
 }
@@ -630,7 +630,7 @@ coo_align.Coo <- function(coo) {
 #' }
 #' @family aligning functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_alignxax <- function(coo) {
   UseMethod("coo_alignxax")
 }
@@ -670,7 +670,7 @@ coo_alignxax.Coo <- function(coo) {
 #' }
 #' @family aligning functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_aligncalliper <- function(coo) {
   UseMethod("coo_aligncalliper")
 }
@@ -705,7 +705,7 @@ coo_aligncalliper.Coo <- function(coo) {
 #' }
 #' @family aligning functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_alignminradius <- function(coo){
   UseMethod("coo_alignminradius")
 }
@@ -747,7 +747,7 @@ coo_alignminradius.Coo <- function(coo){
 #'   coo_nb(b)
 #'   coo_nb(coo_trans(b, 50, 100))
 #' }
-#' @export
+#' @noRd
 coo_trans <- function(coo, x = 0, y = 0) {
   UseMethod("coo_trans")
 }
@@ -788,7 +788,7 @@ coo_trans.Coo <- function(coo, x = 0, y = 0) {
 #'
 #' @family slicing functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_slice <- function(coo, ids, ldk){
   UseMethod("coo_slice")
 }
@@ -895,7 +895,7 @@ coo_slice.Ldk <- function(coo, ids, ldk){
 #' dim(slid50)
 #' @family sliding functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_slide <- function(coo, id, ldk) {
   UseMethod("coo_slide")
 }
@@ -964,7 +964,7 @@ coo_slide.Coo <- function(coo, id, ldk) {
 #' seg <- c(0, 0, 2, 2) # passed as a numeric of length 4
 #' coo_intersect_segment(coo, seg)
 #' coo_intersect_segment(coo, matrix(c(0, 0, 1000, 1000), ncol = 2, byrow = TRUE))
-#' @export
+#' @noRd
 coo_intersect_segment <- function(coo, seg, center=TRUE){
   UseMethod("coo_intersect_segment")
 }
@@ -1034,7 +1034,7 @@ coo_intersect_segment.Coo <- function(coo, seg, center=TRUE){
 #' coo_intersect_direction(coo, "down")
 #'
 
-#' @export
+#' @noRd
 coo_intersect_angle <- function(coo, angle=0){
   UseMethod("coo_intersect_angle")
 }
@@ -1062,7 +1062,7 @@ coo_intersect_angle.Coo <-
   }
 
 #' @rdname coo_intersect_angle
-#' @export
+#' @noRd
 coo_intersect_direction <-
   function(coo,
            direction=c("down", "left", "up", "right")[4]){
@@ -1113,7 +1113,7 @@ coo_intersect_direction.Coo <-
 #' Slides coordinates in a particular direction
 #'
 #' Shapes are centered and then, according to direction, the point northwards, southwards,
-#' eastwards or westwards the centroid, becomes the first point with \link{coo_slide}.
+#' eastwards or westwards the centroid, becomes the first point with \code{coo_slide}.
 #' 'right' is possibly the most sensible option (and is by default),
 #' since 0 radians points eastwards, relatively to the origin.
 #' This should be followed by a [coo_untiltx] is most cases to remove any rotationnal dephasing/bias.
@@ -1134,7 +1134,7 @@ coo_intersect_direction.Coo <-
 #'
 #' @family sliding functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_slidedirection <-
   function(coo, direction=c("down", "left", "up", "right")[4], center, id) {
     UseMethod("coo_slidedirection")
@@ -1216,7 +1216,7 @@ coo_slidedirection.Coo <-
 #' dim(coo_slidegap(xy_down))
 #' @family sliding functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_slidegap <- function(coo, force){
   UseMethod("coo_slidegap")
 }
@@ -1257,7 +1257,7 @@ coo_slidegap.Coo <- function(coo, force=FALSE){
 #' t <- seq(0, 2 * pi, length.out = 120)
 #' xy <- cbind(cos(t), sin(t))
 #' coo_extract(xy, c(3, 9, 12))
-#' @export
+#' @noRd
 coo_extract <- function(coo, ids){
   UseMethod("coo_extract")
 }
@@ -1300,7 +1300,7 @@ coo_extract.Coo <- function(coo, ids){
 #' dim(sampled)
 #' @family sampling functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_sample <- function(coo, n) {
   UseMethod("coo_sample")
 }
@@ -1352,7 +1352,7 @@ coo_sample.Opn <- coo_sample.Out
 #' coo_nb(coo_sample_prop(xy, 0.5))
 #' @family sampling functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_sample_prop <- function(coo, prop=1) {
   UseMethod("coo_sample_prop")
 }
@@ -1406,7 +1406,7 @@ coo_sample_prop.Opn <- coo_sample_prop.Out
 #' dim(coo_samplerr(coo_interpolate(xy, 360), 64))
 #' @family sampling functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_samplerr <- function(coo, n) {
   UseMethod("coo_samplerr")
 }
@@ -1453,7 +1453,7 @@ coo_samplerr.Coo <- function(coo, n) {
 #' dim(interp)
 #' @family sampling functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_interpolate <- function(coo, n) {
   UseMethod("coo_interpolate")
 }
@@ -1499,7 +1499,7 @@ coo_interpolate.Coo <- function(coo, n) {
 #' dim(coo_smooth(xy, 30))
 #' @family smoothing functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_smooth <- function(coo, n) {
   UseMethod("coo_smooth")
 }
@@ -1541,7 +1541,7 @@ coo_smooth.Coo <- function(coo, n) {
 #' dim(coo_smoothcurve(o, 24))
 #' @family smoothing functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_smoothcurve <- function(coo, n) {
   UseMethod("coo_smoothcurve")
 }
@@ -1585,7 +1585,7 @@ coo_smoothcurve.Opn <- function(coo, n) {
 #' xy <- cbind(cos(t), sin(t))
 #' coo_is_closed(xy)
 #' coo_is_closed(coo_close(xy[1:20, ]))
-#' @export
+#' @noRd
 coo_is_closed <- function(coo) {
   UseMethod("coo_is_closed")
 }
@@ -1603,7 +1603,7 @@ coo_is_closed.Coo <- function(coo) {
 }
 
 #' @rdname coo_is_closed
-#' @export
+#' @noRd
 is_open <- function(coo) !coo_is_closed(coo)
 
 # is_equallyspacedradii ----------
@@ -1629,7 +1629,7 @@ is_open <- function(coo) !coo_is_closed(coo)
 #' # Coo method
 #' coo_obj <- Out(list(coo, coo * 0.8))
 #' coo_obj %>% coo_interpolate(360) %>% coo_samplerr(36) %>% is_equallyspacedradii
-#' @export
+#' @noRd
 is_equallyspacedradii <- function(coo, thres) {
   UseMethod("is_equallyspacedradii")
 }
@@ -1672,7 +1672,7 @@ is_equallyspacedradii.Coo <- function(coo, thres=pi/90){
 #' coo_likely_clockwise(xy)
 #' coo_likely_clockwise(coo_rev(xy))
 #' @rdname coo_likely_clockwise
-#' @export
+#' @noRd
 coo_likely_clockwise <- function(coo)
   UseMethod("coo_likely_clockwise")
 
@@ -1700,7 +1700,7 @@ coo_likely_clockwise.Coo <- function(coo){
 }
 
 #' @rdname coo_likely_clockwise
-#' @export
+#' @noRd
 coo_likely_anticlockwise <- function(coo){
   !coo_likely_clockwise(coo)
 }
@@ -1724,7 +1724,7 @@ coo_likely_anticlockwise <- function(coo){
 #' x3
 #' coo_is_closed(x3)
 #' @rdname coo_close
-#' @export
+#' @noRd
 coo_close <- function(coo) {
   UseMethod("coo_close")
 }
@@ -1761,7 +1761,7 @@ coo_close.Coo <- function(coo) {
 #' x3
 #' coo_is_closed(x3)
 #' @rdname coo_close
-#' @export
+#' @noRd
 coo_unclose <- function(coo) {
   UseMethod("coo_unclose")
 }
@@ -1799,7 +1799,7 @@ coo_unclose.Coo <- function(coo) {
 #' closed <- coo_force2close(b)
 #' dim(closed)
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_force2close <- function(coo){
   UseMethod("coo_force2close")
 }
@@ -1842,7 +1842,7 @@ coo_force2close.Coo <- function(coo){
 #'
 #' @family transforming functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_shearx <- function(coo, k){
   UseMethod("coo_shearx")
 }
@@ -1860,7 +1860,7 @@ coo_shearx.Coo <-function(coo, k=1){
 
 # coo_sheary ----------------
 #' @rdname coo_shear
-#' @export
+#' @noRd
 coo_sheary <- function(coo, k){
   UseMethod("coo_sheary")
 }
@@ -1890,7 +1890,7 @@ coo_sheary.Coo <- function(coo, k=1){
 #' dim(coo_flipy(xy))
 #' @family transforming functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_flipx <- function(coo){
   UseMethod("coo_flipx")
 }
@@ -1911,7 +1911,7 @@ coo_flipx.Coo <- function(coo){
 
 # coo_flipy -----------------
 #' @rdname coo_flip
-#' @export
+#' @noRd
 coo_flipy <- function(coo){
   UseMethod("coo_flipy")
 }
@@ -1943,7 +1943,7 @@ coo_flipy.Coo <- function(coo){
 #' t <- seq(0, 2 * pi, length.out = 120)
 #' xy <- cbind(cos(t), sin(t))
 #' coo_dxy(coo_sample(xy, 12))
-#' @export
+#' @noRd
 coo_dxy <- function(coo) {
   UseMethod("coo_dxy")
 }
@@ -1984,7 +1984,7 @@ coo_dxy.Coo <- function(coo) {
 #' dim(coo_up(b))
 #' @family opening functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_up <- function(coo, slidegap=FALSE){
   UseMethod("coo_up")
 }
@@ -2031,7 +2031,7 @@ coo_up.Coo <- function(coo, slidegap=FALSE){
 #' dim(coo_down(b))
 #' @family opening functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_down <- function(coo, slidegap=FALSE){
   UseMethod("coo_down")
 }
@@ -2074,7 +2074,7 @@ coo_down.Coo <- function(coo, slidegap=FALSE){
 #' dim(coo_right(coo_center(xy)))
 #' @family opening functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_right <- function(coo, slidegap=FALSE){
   UseMethod("coo_right")
 }
@@ -2119,7 +2119,7 @@ coo_right.Coo <- function(coo, slidegap=FALSE){
 #' dim(coo_left(coo_center(xy)))
 #' @family opening functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_left <- function(coo, slidegap=FALSE){
   UseMethod("coo_left")
 }
@@ -2154,7 +2154,7 @@ coo_left.Coo <- function(coo, slidegap=FALSE){
 #' t <- seq(0, 2 * pi, length.out = 12)
 #' xy <- cbind(cos(t), sin(t))
 #' coo_rev(coo_sample(xy, 4))
-#' @export
+#' @noRd
 coo_rev <- function(coo) {
   UseMethod("coo_rev")
 }
@@ -2193,7 +2193,7 @@ coo_rev.Coo <- function(coo) {
 #' dim(coo_jitter(xy, amount = 0.1))
 #'
 #' # for a Coo example, see \link{get_pairs}
-#' @export
+#' @noRd
 coo_jitter <- function(coo, ...){
   UseMethod("coo_jitter")
 }
@@ -2220,7 +2220,7 @@ coo_jitter.Coo <- function(coo, ...){
 #' no landmark is defined, it will do it on the first and the last point of the shape.
 #'
 #' For \code{Out} and \code{Opn} defines the first landmark as the first point of the
-#' new shapes with \link{coo_slide}.
+#' new shapes with \code{coo_slide}.
 #' @inheritParams coo_check
 #' @param ldk1 \code{numeric} the id of the first point of the new baseline (the first, by default)
 #' @param ldk2 \code{numeric} the id of the second point of the new baseline (the last, by default)
@@ -2237,7 +2237,7 @@ coo_jitter.Coo <- function(coo, ...){
 #' }
 #' @family baselining functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_bookstein <- function(coo, ldk1, ldk2) {
   UseMethod("coo_bookstein")
 }
@@ -2306,7 +2306,7 @@ coo_bookstein.Ldk <- function(coo, ldk1, ldk2) {
 #' }
 #' @family baselining functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_baseline <- function(coo, ldk1, ldk2, t1, t2) {
   UseMethod("coo_baseline")
 }
@@ -2379,7 +2379,7 @@ coo_baseline.Coo <- function(coo, ldk1 = 1, ldk2 = 2,
 #' }
 #' @family centroid functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_centpos <- function(coo) {
   UseMethod("coo_centpos")
 }
@@ -2414,7 +2414,7 @@ coo_centpos.Coo <- function(coo) {
 #' }
 #' @family centroid functions
 #' @family coo_utilities
-#' @export
+#' @noRd
 coo_centsize <- function(coo){
   UseMethod("coo_centsize")
 }
@@ -2446,7 +2446,7 @@ coo_centsize.Coo <- function(coo){
 #' }
 #' @family centroid functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_centdist <- function(coo){
   UseMethod("coo_centdist")
 }
@@ -2492,7 +2492,7 @@ coo_centdist.Coo <- function(coo){
 #' @family coo_ utilities
 #' @rdname coo_perim
 #' @name coo_perim
-#' @export
+#' @noRd
 coo_perimpts <- function(coo) {
   UseMethod("coo_perimpts")
 }
@@ -2516,7 +2516,7 @@ coo_perimpts.Coo <- function(coo) {
 
 #' @rdname coo_perim
 #' @name coo_perim
-#' @export
+#' @noRd
 coo_perimcum <- function(coo) {
   UseMethod("coo_perimcum")
 }
@@ -2540,7 +2540,7 @@ coo_perimcum.Coo <- function(coo) {
 
 #' @rdname coo_perim
 #' @name coo_perim
-#' @export
+#' @noRd
 coo_perim <- function(coo) {
   UseMethod("coo_perim")
 }
@@ -2591,7 +2591,7 @@ coo_perim.Coo <- function(coo) {
 #'
 #' @family calliper functions
 #' @family coo_ utilities
-#' @export
+#' @noRd
 coo_calliper <- function(coo, arr.ind=FALSE){
   UseMethod("coo_calliper")
 }
@@ -2640,7 +2640,7 @@ coo_calliper.Coo <- function(coo, arr.ind = FALSE) {
 #' xy <- cbind(cos(t), sin(t))
 #' dim(xy)
 #' dim(coo_trim(xy, 2))
-#' @export
+#' @noRd
 coo_trim <- function(coo, trim=1){
   UseMethod("coo_trim")
 }
@@ -2669,7 +2669,7 @@ coo_trim.Coo <- function(coo, trim=1){
 #' xy <- cbind(cos(t), sin(t))
 #' dim(xy)
 #' dim(coo_trimtop(xy, 4))
-#' @export
+#' @noRd
 coo_trimtop <- function(coo, trim=1){
   UseMethod("coo_trimtop")
 }
@@ -2702,7 +2702,7 @@ coo_trimtop.Coo <- function(coo, trim=1){
 #' xy <- cbind(cos(t), sin(t))
 #' dim(xy)
 #' dim(coo_trimbottom(xy, 4))
-#' @export
+#' @noRd
 coo_trimbottom <- function(coo, trim=1){
   UseMethod("coo_trimbottom")
 }

@@ -211,7 +211,9 @@ Shared infrastructure to add:
 - [x] Delete deprecated `run_app.R` (R/) and `run_haug_app` alias
 - [ ] Prune vendored Momocs code to the used subset (test-driven: full test
       suite + app smoke test after each pruning step)
-- [ ] Reduce NAMESPACE exports to intended public API
+- [x] Reduce NAMESPACE exports to intended public API: Momocs-derived
+      `coo_*`, `calibrate_*`, `PCA2shp_*` and `is_*` families unexported
+      (roxygen `@noRd`; S3 methods still registered). 254 -> 120 exports.
 - [ ] Remove commented-out code blocks and stale TODOs
 
 ### Phase 4 - App restructure (4 sections)
@@ -270,7 +272,8 @@ Shared infrastructure to add:
 
  | 2026-11-11 | 2, start folder | Added session-wide start folder (R/start_folder.R): sidebar control stores the chosen folder in session userData; every shinyFiles chooser and parser in the 11 data-import/analysis modules now uses `stk_file_roots(session)`, which puts "Start folder" first when it exists. Tests in test-start-folder.R. Full suite: 111 tests, 0 failed / 0 error / 2 skipped. Browser check pending. |
 | 2026-12-01 | 2, code-analysis NOTE | Resolved the R CMD check NOTE: explicit importFrom() for stats/graphics/grDevices/utils added in R/HaugShape-package.R and NAMESPACE regenerated (no man churn). Replaced bare dplyr column refs `x_t`/`y_t` in morphospace2PCA with `.data$` (false positive from NSE). Check: 0 errors / 0 warnings / 0 notes apart from the 2 vignette warnings (Pandoc unavailable). Test suite: 862 pass / 0 fail / 0 error / 2 skip. |
-| 2026-12-01 | 2, alphahull + AGENTS.md | alphahull moved from Imports to Suggests; 2D gap-detection default `hull_type` changed to `"convex"` (R/gap_detection.R, R/gap_detection_module.R UI default); roxygen and Rd regenerated; NEWS.md entry; new test in tests/testthat/test-gap-detection.R. Created AGENTS.md (replaces root copilot-instructions.md, which was deleted; AGENTS.md is buildignored). Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. |
+| 2026-12-02 | 3, NAMESPACE reduction | Unexported the Momocs-derived `coo_*`, `calibrate_*`, `PCA2shp_*` and `is_*` families (roxygen `@noRd`; S3 methods kept exported). Their Rd pages were removed and the cross-links in `efourier`, `get_chull_area` and coo utilities were converted to `\code{}`. NAMESPACE 254 -> 120 exports. Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. Vendored pruning and commented-out code/TODO cleanup remain open. |
+  | 2026-12-01 | 2, alphahull + AGENTS.md | alphahull moved from Imports to Suggests; 2D gap-detection default `hull_type` changed to `"convex"` (R/gap_detection.R, R/gap_detection_module.R UI default); roxygen and Rd regenerated; NEWS.md entry; new test in tests/testthat/test-gap-detection.R. Created AGENTS.md (replaces root copilot-instructions.md, which was deleted; AGENTS.md is buildignored). Check: 0 errors / 0 notes / 2 vignette warnings. Test suite: 864 pass / 0 fail / 0 error / 2 skip. |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 

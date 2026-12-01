@@ -54,7 +54,7 @@
 #' }
 #'
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_efourier <-
   function(x,
            id,
@@ -121,7 +121,7 @@ calibrate_reconstructions_efourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_rfourier <-
   function(x,
            id,
@@ -189,7 +189,7 @@ calibrate_reconstructions_rfourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_tfourier <-
   function(x,
            id,
@@ -257,7 +257,7 @@ calibrate_reconstructions_tfourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_sfourier <-
   function(x,
            id,
@@ -325,7 +325,7 @@ calibrate_reconstructions_sfourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_npoly <-
   function(x,
            id,
@@ -402,7 +402,7 @@ calibrate_reconstructions_npoly <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_opoly <-
   function(x,
            id,
@@ -480,7 +480,7 @@ calibrate_reconstructions_opoly <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_dfourier <-
   function(x,
            id,
@@ -605,13 +605,13 @@ calibrate_reconstructions_dfourier <-
 #' }
 #'
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations <- function() {
   message("Deprecated, see ?calibrate_deviations")
 }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_efourier <-
   function(x,
            id = 1, range,
@@ -744,7 +744,7 @@ calibrate_deviations_efourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_tfourier <-
   function(x,
            id = 1, range,
@@ -877,7 +877,7 @@ calibrate_deviations_tfourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_rfourier <-
   function(x,
            id = 1, range,
@@ -1010,7 +1010,7 @@ calibrate_deviations_rfourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_sfourier <-
   function(x,
            id = 1, range,
@@ -1142,7 +1142,7 @@ calibrate_deviations_sfourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_npoly <-
   function(x,
            id = 1,
@@ -1271,7 +1271,7 @@ calibrate_deviations_npoly <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_opoly <-
   function(x,
            id = 1,
@@ -1400,7 +1400,7 @@ calibrate_deviations_opoly <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_dfourier <-
   function(x,
            id = 1,
@@ -1593,13 +1593,13 @@ calibrate_deviations_dfourier <-
 #'   olea[1:5] %>% calibrate_harmonicpower_dfourier(nb.h = 12)
 #' }
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower <- function(){
   message("Deprecated, see ?calibrate_harmonicpower")
 }
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_efourier <-
   function(x, id = seq_along(x$coo),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1665,7 +1665,7 @@ calibrate_harmonicpower_efourier <-
   }
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_rfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1729,7 +1729,7 @@ calibrate_harmonicpower_rfourier <-
   }
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_tfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1792,7 +1792,7 @@ calibrate_harmonicpower_tfourier <-
   }
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_sfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1856,7 +1856,7 @@ calibrate_harmonicpower_sfourier <-
 
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_dfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1945,13 +1945,13 @@ calibrate_harmonicpower_dfourier <-
 #' }
 #'
 #' @rdname calibrate_r2
-#' @export
+#' @noRd
 calibrate_r2 <- function(){
   message("Deprecated, see ?calibrate_r2")
 }
 
 #' @rdname calibrate_r2
-#' @export
+#' @noRd
 calibrate_r2_opoly <- function(Opn, id = 1:length(Opn),
                                degree.range=1:8, thresh = c(0.90, 0.95, 0.99, 0.999),
                                plot=TRUE, ...) {
@@ -1997,7 +1997,7 @@ calibrate_r2_opoly <- function(Opn, id = 1:length(Opn),
 }
 
 #' @rdname calibrate_r2
-#' @export
+#' @noRd
 calibrate_r2_npoly <- function(Opn, id = 1:length(Opn),
                                degree.range=1:8, thresh = c(0.90, 0.95, 0.99, 0.999),
                                plot=TRUE, ...) {

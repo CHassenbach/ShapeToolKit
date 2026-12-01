@@ -20,7 +20,7 @@
 #' if (exists("bot", inherits = TRUE)) {
 #'   coo_lw(bot[[1]])
 #' }
-#' @export
+#' @noRd
 coo_lw <- function(coo){
   UseMethod("coo_lw")
 }
@@ -52,7 +52,7 @@ coo_lw.Coo <- function(coo){
 #'   coo_length(bot)
 #'   mutate(bot, size = coo_length(bot))
 #' }
-#' @export
+#' @noRd
 coo_length <- function(coo){
   UseMethod("coo_length")
 }
@@ -76,7 +76,7 @@ coo_length.Coo <- function(coo){
 #' if (exists("bot", inherits = TRUE)) {
 #'   coo_width(bot[[1]])
 #' }
-#' @export
+#' @noRd
 coo_width <- function(coo) {
   UseMethod("coo_width")
 }
@@ -102,7 +102,7 @@ coo_width.Coo <- function(coo){
 #' }
 #' @family coo_ utilities
 #' @family coo_ descriptors
-#' @export
+#' @noRd
 coo_boundingbox <- function(coo){
   UseMethod("coo_boundingbox")
 }
@@ -140,7 +140,7 @@ coo_boundingbox.Coo <- function(coo){
 #'   # for the distribution of the area of the bottles dataset
 #'   hist(sapply(bot$coo, coo_area), breaks = 10)
 #' }
-#' @export
+#' @noRd
 coo_area <- function(coo){
   UseMethod("coo_area")
 }
@@ -182,7 +182,7 @@ coo_area.Coo <- function(coo){
 #'   coo_angle_edges(b)
 #' }
 #' @rdname coo_angle_edges
-#' @export
+#' @noRd
 coo_angle_edges <- function(coo, method = c("atan2", "acos")[1]){
   UseMethod("coo_angle_edges")
 }
@@ -244,7 +244,7 @@ coo_angle_edges.Coo <- function(coo, method = c("atan2", "acos")[1]) {
 #'   bot %>% coo_angle_tangent
 #' }
 #' @rdname coo_angle_tangent
-#' @export
+#' @noRd
 coo_angle_tangent <- function(coo) {
   UseMethod("coo_angle_tangent")
 }
@@ -269,7 +269,7 @@ coo_angle_tangent.Coo <- function(coo) {
 }
 
 #' @rdname coo_angle_tangent
-#' @export
+#' @noRd
 coo_tangle <- function(coo){
   .Deprecated("coo_angle_tangent")
 }
@@ -296,7 +296,7 @@ coo_tangle <- function(coo){
 #'     coo_sample(32) %>% # for speed sake only
 #'     coo_rectilinearity
 #' }
-#' @export
+#' @noRd
 coo_rectilinearity <- function(coo) {
   UseMethod("coo_rectilinearity")
 }
@@ -384,7 +384,7 @@ coo_rectilinearity.Coo <- function(coo) {
 #' coo_circularitynorm(xy)
 #' @rdname coo_circularity
 #' @name coo_circularity
-#' @export
+#' @noRd
 coo_circularity <- function(coo){
   UseMethod("coo_circularity")
 }
@@ -405,7 +405,7 @@ coo_circularity.Coo <- function(coo) {
 
 #' @rdname coo_circularity
 #' @name coo_circularity
-#' @export
+#' @noRd
 coo_circularityharalick <- function(coo) {
   UseMethod("coo_circularityharalick")
 }
@@ -427,7 +427,7 @@ coo_circularityharalick.Coo <- function(coo) {
 
 #' @rdname coo_circularity
 #' @name coo_circularity
-#' @export
+#' @noRd
 coo_circularitynorm <- function(coo){
   UseMethod("coo_circularitynorm")
 }
@@ -469,7 +469,7 @@ coo_circularitynorm.Coo <- function(coo) {
 #' coo_eccentricityboundingbox(xy)
 #' @rdname coo_eccentricity
 #' @name coo_eccentricity
-#' @export
+#' @noRd
 coo_eccentricityeigen <- function(coo) {
   UseMethod("coo_eccentricityeigen")
 }
@@ -492,7 +492,7 @@ coo_eccentricityeigen.Coo <- function(coo) {
 
 #' @rdname coo_eccentricity
 #' @name coo_eccentricity
-#' @export
+#' @noRd
 coo_eccentricityboundingbox <- function(coo) {
   UseMethod("coo_eccentricityboundingbox")
 }
@@ -524,7 +524,7 @@ coo_eccentricityboundingbox.Coo <- function(coo) {
 #' t <- seq(0, 2 * pi, length.out = 120)
 #' xy <- cbind(2 * cos(t), sin(t))
 #' coo_elongation(xy)
-#' @export
+#' @noRd
 coo_elongation <- function(coo) {
   UseMethod("coo_elongation")
 }
@@ -554,7 +554,7 @@ coo_elongation.Coo <- function(coo) {
 #' t <- seq(0, 2 * pi, length.out = 120)
 #' xy <- cbind(2 * cos(t), sin(t))
 #' coo_rectangularity(xy)
-#' @export
+#' @noRd
 coo_rectangularity <- function(coo) {
   UseMethod("coo_rectangularity")
 }
@@ -597,7 +597,7 @@ coo_rectangularity.Coo <- function(coo) {
 #' length(onion$coo)
 #' @rdname coo_chull
 #' @name coo_chull
-#' @export
+#' @noRd
 coo_chull <- function(coo){
   UseMethod("coo_chull")
 }
@@ -621,7 +621,7 @@ coo_chull.Coo <- function(coo) {
 # coo_chull_onion -----------
 #' @rdname coo_chull
 #' @name coo_chull
-#' @export
+#' @noRd
 coo_chull_onion <- function(coo, close=TRUE){
   UseMethod("coo_chull_onion")
 }
@@ -667,7 +667,7 @@ coo_chull_onion.Coo <- function(coo, close=TRUE){
 #' t <- seq(0, 2 * pi, length.out = 120)
 #' xy <- cbind(cos(t), sin(t)) + matrix(rnorm(240, sd = 0.03), ncol = 2)
 #' coo_convexity(xy)
-#' @export
+#' @noRd
 coo_convexity <- function(coo) {
   UseMethod("coo_convexity")
 }
@@ -695,7 +695,7 @@ coo_convexity.Coo <- function(coo){
 #' t <- seq(0, 2 * pi, length.out = 120)
 #' xy <- cbind(2 * cos(t), sin(t))
 #' coo_solidity(xy)
-#' @export
+#' @noRd
 coo_solidity <- function(coo){
   UseMethod("coo_solidity")
 }
@@ -725,7 +725,7 @@ coo_solidity.Coo <- function(coo) {
 #' t <- seq(0, 2 * pi, length.out = 120)
 #' xy <- cbind(cos(t), sin(t))
 #' coo_tac(xy)
-#' @export
+#' @noRd
 coo_tac <- function(coo){
   UseMethod("coo_tac")
 }
@@ -763,7 +763,7 @@ coo_tac.Coo <- function(coo) {
 #' names(df)
 #' coo_scalars(xy, rectilinearity = TRUE)
 #'
-#' @export
+#' @noRd
 coo_scalars <- function(coo, rectilinearity=FALSE){
   UseMethod("coo_scalars")
 }

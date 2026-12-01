@@ -82,7 +82,7 @@ conf_ell <- function(x, y, conf = 0.95, nb.pts = 60) {
 
 # Calculates shapes from PC plane: efourier
 #' @rdname PCA2shp_tfourier
-#' @export
+#' @noRd
 PCA2shp_efourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
   if (ncol(pos) != ncol(rot))
     stop("'rot' and 'pos' must have the same ncol")
@@ -108,7 +108,7 @@ PCA2shp_efourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
 
 # Calculates shapes from PC plane: rfourier
 #' @rdname PCA2shp_tfourier
-#' @export
+#' @noRd
 PCA2shp_rfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
   if (ncol(pos) != ncol(rot))
     stop("'rot' and 'pos' must have the same ncol")
@@ -144,7 +144,7 @@ PCA2shp_rfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
 #' @param ortho Logical. Use orthogonal polynomials? Only used by \code{PCA2shp_polynomials}. Default TRUE.
 #' @param baseline1 First baseline point for polynomial methods.
 #' @param baseline2 Second baseline point for polynomial methods.
-#' @export
+#' @noRd
 PCA2shp_tfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
   if (ncol(pos) != ncol(rot))
     stop("'rot' and 'pos' must have the same ncol")
@@ -170,7 +170,7 @@ PCA2shp_tfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
 
 # Calculates shapes from PC plane: sfourier
 #' @rdname PCA2shp_tfourier
-#' @export
+#' @noRd
 PCA2shp_sfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
   if (ncol(pos) != ncol(rot))
     stop("'rot' and 'pos' must have the same ncol")
@@ -196,7 +196,7 @@ PCA2shp_sfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
 
 # Calculates shapes from PC plane: dfourier
 #' @rdname PCA2shp_tfourier
-#' @export
+#' @noRd
 PCA2shp_dfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
   if (ncol(pos) != ncol(rot))
     stop("'rot' and 'pos' must have the same ncol")
@@ -222,7 +222,7 @@ PCA2shp_dfourier <- function(pos, rot, mshape, amp.shp = 1, pts.shp = 60) {
 
 # Calculates shapes from PC plane: polynomials
 #' @rdname PCA2shp_tfourier
-#' @export
+#' @noRd
 PCA2shp_polynomials <- function(pos, rot, mshape, amp.shp = 1,
                                 pts.shp = 120, ortho = TRUE,
                                 baseline1, baseline2) {
@@ -260,7 +260,7 @@ PCA2shp_polynomials <- function(pos, rot, mshape, amp.shp = 1,
 
 # Calculates shapes from PC plane: (aligned) landmarks
 #' @rdname PCA2shp_tfourier
-#' @export
+#' @noRd
 PCA2shp_procrustes <- function(pos, rot, mshape, amp.shp = 1) {
   if (ncol(pos) != ncol(rot))
     stop("'rot' and 'pos' must have the same ncol")

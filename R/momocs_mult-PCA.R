@@ -375,7 +375,7 @@ rePCA.PCA <- function(PCA, Coe){
 #' If fac is not provided global area/volume is returned; otherwise a named
 #' list for every level of fac
 #'
-#' @details get_chull_area is calculated using \link{coo_chull} followed by \link{coo_area};
+#' @details get_chull_area is calculated using \code{coo_chull} followed by \code{coo_area};
 #'  get_chull_volume is calculated using geometry::convexhulln
 #'
 #' @examples

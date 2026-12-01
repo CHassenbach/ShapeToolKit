@@ -2,6 +2,13 @@
 
 ## ShapeToolKit 0.1.0
 
+* Breaking: the Momocs-derived helper functions `coo_*`, `calibrate_*`,
+  `PCA2shp_*` and `is_*` are no longer exported and their help pages were
+  removed. They remain available internally (for example
+  `ShapeToolKit:::coo_area()`). The public API is `shape_analysis()`,
+  `shape_plot()`, `cluster_plot()`, `run_shape_app()` and the other
+  exports listed in `NAMESPACE`.
+
 * `alphahull` is now a suggested package rather than an import. The default
   2D gap-detection domain (`hull_type`) is now the convex hull, so the default
   analysis works without `alphahull`. Choose `hull_type = "alpha"` (or the

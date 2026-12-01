@@ -87,8 +87,8 @@ You have several options to align your shapes, using control points (or landmark
 by far the most time consuming (and less reproducible) but possibly the best one too
 when alignment is too tricky to automate.
 You can also try Procrustes alignment (see \code{fgProcrustes}) through their calliper
-length (see \code{\link{coo_aligncalliper}}), etc. You should also make the first
-point homologous either with \code{\link{coo_slide}} or \code{\link{coo_slidedirection}}
+length (see \code{coo_aligncalliper}), etc. You should also make the first
+point homologous either with \code{coo_slide} or \code{coo_slidedirection}
 to minimize any subsequent problems.
 
 I will dedicate (some day) a vignette or a paper to this problem.
