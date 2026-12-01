@@ -15,10 +15,8 @@ clustering_ui <- function(id) {
     shiny::fluidRow(
       shiny::column(
         width = 4,
-        shinydashboard::box(
+        stk_box(
           title = "Step 1: Select Variables",
-          status = "primary",
-          solidHeader = TRUE,
           width = NULL,
           shiny::helpText("Load data in 'Data Import' first. Only numeric columns are offered."),
           shiny::selectInput(ns("x_col"), "X variable:", choices = NULL),
@@ -26,10 +24,8 @@ clustering_ui <- function(id) {
           shiny::checkboxInput(ns("scale"), "Standardise variables before clustering", value = TRUE)
         ),
 
-        shinydashboard::box(
+        stk_box(
           title = "Step 2: Clustering Method",
-          status = "primary",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           shiny::selectInput(
@@ -56,50 +52,46 @@ clustering_ui <- function(id) {
           shiny::textInput(ns("title"), "Plot title:", value = "")
         ),
 
-        shinydashboard::box(
+        stk_box(
           title = "Step 3: Run Clustering",
           status = "success",
-          solidHeader = TRUE,
           width = NULL,
-          shiny::actionButton(
+          stk_action_button(
             ns("run_clustering"),
             "Run Clustering",
             icon = shiny::icon("object-group"),
-            class = "btn-success btn-lg btn-block"
+            role = "primary",
+            block = TRUE
           ),
           shiny::br(),
-          shiny::downloadButton(ns("download_plot"), "Download Plot (PNG)", class = "btn-block"),
+          stk_download_button(ns("download_plot"), "Download Plot (PNG)", block = TRUE),
           shiny::br(),
-          shiny::downloadButton(ns("download_assignments"), "Download Assignments (CSV)", class = "btn-block")
+          stk_download_button(ns("download_assignments"), "Download Assignments (CSV)", block = TRUE)
         ),
 
-        shinydashboard::box(
+        stk_box(
           title = "Elbow Analysis (optional)",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           collapsed = TRUE,
           shiny::numericInput(ns("max_k"), "Maximum k to test:", value = 10, min = 3, max = 30, step = 1),
-          shiny::actionButton(ns("run_elbow"), "Compute Elbow Plot", icon = shiny::icon("chart-line"),
-                              class = "btn-info btn-block")
+          stk_action_button(ns("run_elbow"), "Compute Elbow Plot", icon = shiny::icon("chart-line"),
+                                        role = "primary", block = TRUE)
         )
       ),
 
       shiny::column(
         width = 8,
-        shinydashboard::box(
+        stk_box(
           title = "Cluster Plot",
-          status = "primary",
-          solidHeader = TRUE,
           width = NULL,
           shiny::plotOutput(ns("cluster_plot"), height = "550px"),
           shiny::verbatimTextOutput(ns("cluster_summary"))
         ),
-        shinydashboard::box(
+        stk_box(
           title = "Elbow / Silhouette Plot",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           collapsed = TRUE,
@@ -146,12 +138,12 @@ clustering_server <- function(id, data_reactive) {
       df <- data_reactive()
       shiny::req(df, input$x_col, input$y_col)
       if (identical(input$x_col, input$y_col)) {
-        shiny::showNotification("Choose two different variables.", type = "warning")
+        stk_notify("Choose two different variables.", type = "warning")
         return(NULL)
       }
       df <- df[stats::complete.cases(df[c(input$x_col, input$y_col)]), , drop = FALSE]
       if (nrow(df) < 3) {
-        shiny::showNotification("At least 3 complete rows are needed.", type = "error")
+        stk_notify("At least 3 complete rows are needed.", type = "error")
         return(NULL)
       }
       df
@@ -190,7 +182,7 @@ clustering_server <- function(id, data_reactive) {
           cluster_result(list(result = res, data = df[keep]))
         }, error = function(e) {
           cluster_result(NULL)
-          shiny::showNotification(paste("Clustering failed:", e$message), type = "error", duration = 10)
+          stk_notify(paste("Clustering failed:", e$message), type = "error")
         })
       })
     })
@@ -216,7 +208,7 @@ clustering_server <- function(id, data_reactive) {
           elbow_result(res)
         }, error = function(e) {
           elbow_result(NULL)
-          shiny::showNotification(paste("Elbow analysis failed:", e$message), type = "error", duration = 10)
+          stk_notify(paste("Elbow analysis failed:", e$message), type = "error")
         })
       })
     })

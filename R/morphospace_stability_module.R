@@ -11,19 +11,15 @@ morphospace_stability_ui <- function(id) {
     shiny::fluidRow(
       shiny::column(
         width = 4,
-        shinydashboard::box(
+        stk_box(
           title = "Step 1: Input Folder",
-          status = "primary",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           shiny::uiOutput(ns("shape_dir_ui")),
           shiny::helpText("Folder must contain JPG/JPEG shape images.")
         ),
-        shinydashboard::box(
+        stk_box(
           title = "Step 2: Parameters",
-          status = "primary",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           shiny::radioButtons(
@@ -64,22 +60,20 @@ morphospace_stability_ui <- function(id) {
           shiny::numericInput(ns("seed"), "Random seed", value = 42, min = 1, step = 1),
           shiny::checkboxInput(ns("parallel"), "Use parallel processing", value = FALSE)
         ),
-        shinydashboard::box(
+        stk_box(
           title = "Step 3: Run",
           status = "success",
-          solidHeader = TRUE,
           width = NULL,
-          shiny::actionButton(ns("run_analysis"), "Run Stability Analysis", class = "btn-success btn-lg btn-block", icon = shiny::icon("play")),
+          stk_action_button(ns("run_analysis"), "Run Stability Analysis", role = "primary", icon = shiny::icon("play"), block = TRUE),
           shiny::br(),
           shiny::uiOutput(ns("analysis_status"))
         )
       ),
       shiny::column(
         width = 8,
-        shinydashboard::box(
+        stk_box(
           title = "Stability Convergence",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           shiny::fluidRow(
             shiny::column(
@@ -109,14 +103,13 @@ morphospace_stability_ui <- function(id) {
           shiny::plotOutput(ns("stability_plot"), height = "450px"),
           shiny::hr(),
           shiny::fluidRow(
-            shiny::column(width = 6, shiny::downloadButton(ns("download_summary_csv"), "Download Summary CSV", class = "btn-primary btn-block")),
-            shiny::column(width = 6, shiny::downloadButton(ns("download_results_rds"), "Download Analysis Bundle (RDS)", class = "btn-primary btn-block"))
+            shiny::column(width = 6, stk_download_button(ns("download_summary_csv"), "Download Summary CSV", block = TRUE)),
+            shiny::column(width = 6, stk_download_button(ns("download_results_rds"), "Download Analysis Bundle (RDS)", block = TRUE))
           )
         ),
-        shinydashboard::box(
+        stk_box(
           title = "PC Axis Shift",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           shiny::fluidRow(
@@ -140,10 +133,9 @@ morphospace_stability_ui <- function(id) {
           ),
           shiny::plotOutput(ns("axis_shift_plot"), height = "320px")
         ),
-        shinydashboard::box(
+        stk_box(
           title = "Replicate SD Outline Overlays",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           collapsed = TRUE,
@@ -173,18 +165,16 @@ morphospace_stability_ui <- function(id) {
           ),
           shiny::plotOutput(ns("pc_contrib_plot"), height = "700px")
         ),
-        shinydashboard::box(
+        stk_box(
           title = "Summary Table",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           DT::dataTableOutput(ns("summary_table"))
         ),
-        shinydashboard::box(
+        stk_box(
           title = "Convergence Recommendation",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           shiny::textInput(
@@ -196,10 +186,9 @@ morphospace_stability_ui <- function(id) {
           shiny::numericInput(ns("angle_threshold_deg"), "Angle max mean shift (deg)", value = 5, min = 0, max = 90, step = 0.5),
           DT::dataTableOutput(ns("recommendation_table"))
         ),
-        shinydashboard::box(
+        stk_box(
           title = "Metric Help and Interpretation",
           status = "warning",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           collapsed = TRUE,
@@ -383,7 +372,7 @@ morphospace_stability_server <- function(id) {
       input_dir <- if (requireNamespace("shinyFiles", quietly = TRUE)) shape_dir() else input$shape_dir_fallback
 
       if (is.null(input_dir) || !nzchar(input_dir) || !dir.exists(input_dir)) {
-        shiny::showNotification("Please choose a valid input folder.", type = "error", duration = 6)
+        stk_notify("Please choose a valid input folder.", type = "error")
         return()
       }
 
@@ -397,25 +386,24 @@ morphospace_stability_server <- function(id) {
             step_n = input$sample_step_n
           )
         }, error = function(e) {
-          shiny::showNotification(paste("Invalid step schedule:", conditionMessage(e)), type = "error", duration = 7)
+          stk_notify(paste("Invalid step schedule:", conditionMessage(e)), type = "error")
           NULL
         })
 
         if (is.null(step_schedule)) return()
         fr <- step_schedule$fractions
 
-        shiny::showNotification(
+        stk_notify(
           paste0(
             "Using step-based schedule with N=", step_schedule$n_total,
             ": ", paste(step_schedule$sample_sizes, collapse = ", "), " specimens"
           ),
-          type = "message",
-          duration = 5
+          type = "message"
         )
       } else {
         fr <- suppressWarnings(parse_fraction_input(input$sample_fractions))
         if (length(fr) == 0 || any(!is.finite(fr))) {
-          shiny::showNotification("Sample fractions must be a comma-separated numeric list.", type = "error", duration = 6)
+          stk_notify("Sample fractions must be a comma-separated numeric list.", type = "error")
           return()
         }
       }
@@ -454,7 +442,7 @@ morphospace_stability_server <- function(id) {
             verbose = FALSE
           )
         }, error = function(e) {
-          shiny::showNotification(paste("Analysis failed:", conditionMessage(e)), type = "error", duration = 8)
+          stk_notify(paste("Analysis failed:", conditionMessage(e)), type = "error")
           NULL
         })
         shiny::incProgress(0.85, detail = "Finalizing")
@@ -464,13 +452,12 @@ morphospace_stability_server <- function(id) {
       if (!is.null(stability_results())) {
         hull_available_n <- sum(is.finite(stability_results()$run_results$occupancy_hull_iou))
         if (isTRUE(hull_available_n == 0)) {
-          shiny::showNotification(
+          stk_notify(
             "Hull IoU was unavailable for all runs; occupancy similarity metrics are hidden because they collapse to Grid IoU without hull overlap.",
-            type = "warning",
-            duration = 8
+            type = "warning"
           )
         }
-        shiny::showNotification("Morphospace stability analysis completed.", type = "message", duration = 5)
+        stk_notify("Morphospace stability analysis completed.", type = "message")
       }
     })
 

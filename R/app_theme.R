@@ -38,6 +38,79 @@ stk_box <- function(..., title = NULL, status = "primary", width = 12,
   )
 }
 
+#' Loading spinner with the app's style
+#'
+#' Wraps an output in [shinycssloaders::withSpinner()] with the shared type and
+#' accent colour.
+#'
+#' @param ui Output element to wrap, such as a [shiny::plotOutput()].
+#' @param ... Further arguments passed to [shinycssloaders::withSpinner()].
+#'
+#' @return A spinner-wrapped output.
+#' @export
+stk_spinner <- function(ui, ...) {
+  shinycssloaders::withSpinner(ui, type = 6, color = "#3c8dbc", ...)
+}
+
+#' Action button with the app's colour roles
+#'
+#' @param inputId Input id of the button.
+#' @param label Button label.
+#' @param role Colour role: `"primary"` for run/calculate/generate actions,
+#'   `"secondary"` for load/select actions and `"danger"` for destructive ones.
+#' @param icon Optional icon passed to [shiny::actionButton()].
+#' @param block Whether the button spans the full width of its container.
+#' @param ... Further arguments passed to [shiny::actionButton()].
+#'
+#' @return A [shiny::actionButton()].
+#' @export
+stk_action_button <- function(inputId, label, role = c("primary", "secondary", "danger"),
+                              icon = NULL, block = FALSE, ...) {
+  role <- match.arg(role)
+  colour <- switch(role, primary = "btn-primary", secondary = "btn-default", danger = "btn-danger")
+  shiny::actionButton(inputId, label, icon = icon,
+                      class = paste(colour, if (block) "btn-block"), ...)
+}
+
+#' Download button with the app's style
+#'
+#' @param outputId Output id of the download handler.
+#' @param label Button label, such as a format name (`"PNG"`).
+#' @param block Whether the button spans the full width of its container.
+#' @param ... Further arguments passed to [shiny::downloadButton()].
+#'
+#' @return A [shiny::downloadButton()] with a download icon.
+#' @export
+stk_download_button <- function(outputId, label, block = FALSE, ...) {
+  shiny::downloadButton(outputId,
+                        label = shiny::tagList(shiny::icon("download"), label),
+                        class = paste("btn-default btn-sm", if (block) "btn-block"), ...)
+}
+
+#' Notification with the app's default durations
+#'
+#' Messages stay for 5 seconds, warnings for 6 seconds and errors until the
+#' user dismisses them. Pass `duration` explicitly to override, or `NULL` for
+#' progress notifications that are removed by code.
+#'
+#' @param message Notification text.
+#' @param type One of `"message"`, `"warning"` or `"error"`.
+#' @param duration Seconds before the notification closes, or `NULL`.
+#' @param id Optional id, used to update or remove the notification later.
+#' @param ... Further arguments passed to [shiny::showNotification()].
+#'
+#' @return The notification id, invisibly, from [shiny::showNotification()].
+#' @export
+stk_notify <- function(message, type = c("message", "warning", "error"),
+                       duration = stk_notify_duration(type), id = NULL, ...) {
+  type <- match.arg(type)
+  shiny::showNotification(message, type = type, duration = duration, id = id, ...)
+}
+
+stk_notify_duration <- function(type) {
+  switch(type, message = 5, warning = 6, error = NULL)
+}
+
 # Shared colours and spacing live in CSS custom properties so the palette is
 # defined in one place.
 stk_theme_css <- function() {

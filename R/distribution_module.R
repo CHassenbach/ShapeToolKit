@@ -16,9 +16,8 @@ distribution_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Distribution Plot", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = FALSE,
+        stk_box(
+          title = "Distribution Plot", collapsible = TRUE, collapsed = FALSE,
           .explorer_panel(
             controls = tagList(
               uiOutput(ns("dp_y_ui")),
@@ -69,16 +68,16 @@ distribution_ui <- function(id) {
               ),
               hr(),
               .appearance_controls(ns, prefix = "dp"),
-              actionButton(ns("dp_run"), "Plot", class = "btn-success btn-block")
+              stk_action_button(ns("dp_run"), "Plot", role = "primary", block = TRUE)
             ),
             output_widget = tagList(
-              shinycssloaders::withSpinner(
+              stk_spinner(
                 plotOutput(ns("dp_plot"), height = 430)
               ),
               tags$div(style = "margin-top: 6px;",
-                downloadButton(ns("dp_dl_png"), "PNG", class = "btn-default btn-sm"),
-                downloadButton(ns("dp_dl_pdf"), "PDF", class = "btn-default btn-sm"),
-                downloadButton(ns("dp_dl_rds"), "RDS", class = "btn-default btn-sm")
+                stk_download_button(ns("dp_dl_png"), "PNG"),
+                stk_download_button(ns("dp_dl_pdf"), "PDF"),
+                stk_download_button(ns("dp_dl_rds"), "RDS")
               )
             )
           )
@@ -338,7 +337,7 @@ distribution_server <- function(id, data_reactive) {
           }
         )
       }, error = function(e) {
-        showNotification(paste("Plot error:", conditionMessage(e)), type = "error"); NULL
+        stk_notify(paste("Plot error:", conditionMessage(e)), type = "error"); NULL
       })
 
       if (!is.null(p)) {

@@ -22,9 +22,9 @@ data_explorer_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Scatter Plot & Regression", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = TRUE,
+        stk_box(
+          title = "Scatter Plot & Regression",
+          collapsible = TRUE, collapsed = TRUE,
           .explorer_panel(
             controls = tagList(
               uiOutput(ns("sc_x_ui")),
@@ -49,15 +49,15 @@ data_explorer_ui <- function(id) {
               helpText("Annotates each point with its row name/index. Useful for\nidentifying individual specimens."),
               hr(),
               .appearance_controls(ns, prefix = "sc"),
-              actionButton(ns("sc_run"), "Plot + Fit", class = "btn-success btn-block")
+              stk_action_button(ns("sc_run"), "Plot + Fit", role = "primary", block = TRUE)
             ),
             output_widget = tagList(
-              shinycssloaders::withSpinner(plotOutput(ns("sc_plot"), height = 340)),
+              stk_spinner(plotOutput(ns("sc_plot"), height = 340)),
               verbatimTextOutput(ns("sc_regression_txt")),
               tags$div(style = "margin-top: 6px;",
-                downloadButton(ns("sc_dl_png"), "PNG", class = "btn-default btn-sm"),
-                downloadButton(ns("sc_dl_pdf"), "PDF", class = "btn-default btn-sm"),
-                downloadButton(ns("sc_dl_rds"), "RDS", class = "btn-default btn-sm")
+                stk_download_button(ns("sc_dl_png"), "PNG"),
+                                stk_download_button(ns("sc_dl_pdf"), "PDF"),
+                                stk_download_button(ns("sc_dl_rds"), "RDS")
               )
             )
           )
@@ -69,9 +69,9 @@ data_explorer_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Correlation Analysis", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = TRUE,
+        stk_box(
+          title = "Correlation Analysis",
+          collapsible = TRUE, collapsed = TRUE,
           .explorer_panel(
             controls = tagList(
               uiOutput(ns("cor_cols_ui")),
@@ -86,10 +86,10 @@ data_explorer_ui <- function(id) {
               hr(),
               checkboxInput(ns("cor_pvals"), "Show p-values", value = TRUE),
               helpText("Displays the p-value for each pairwise correlation (H0: r = 0).\np < 0.05 indicates the correlation is unlikely to be zero by chance.\nCaution: many simultaneous tests inflate false-positive risk."),
-              actionButton(ns("cor_run"), "Calculate", class = "btn-success btn-block"),
+              stk_action_button(ns("cor_run"), "Calculate", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("cor_dl_csv"), "Download CSV", class = "btn-default btn-sm btn-block"),
-              downloadButton(ns("cor_dl_rds"), "Download Heatmap RDS", class = "btn-default btn-sm btn-block")
+              stk_download_button(ns("cor_dl_csv"), "Download CSV", block = TRUE),
+                            stk_download_button(ns("cor_dl_rds"), "Download Heatmap RDS", block = TRUE)
             ),
             output_widget = tagList(
               plotOutput(ns("cor_heatmap"), height = 360),
@@ -105,9 +105,9 @@ data_explorer_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Group Comparison Tests", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = TRUE,
+        stk_box(
+          title = "Group Comparison Tests",
+          collapsible = TRUE, collapsed = TRUE,
           .explorer_panel(
             controls = tagList(
               # -- Mode toggle ----------------------------------------------
@@ -203,10 +203,10 @@ data_explorer_ui <- function(id) {
                 )
               ),
               hr(),
-              actionButton(ns("gt_run"), "Calculate", class = "btn-success btn-block"),
+              stk_action_button(ns("gt_run"), "Calculate", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("gt_dl_csv"), "Download Stats CSV", class = "btn-default btn-sm btn-block"),
-              downloadButton(ns("gt_dl_qq_rds"), "Download QQ Plot RDS", class = "btn-default btn-sm btn-block")
+              stk_download_button(ns("gt_dl_csv"), "Download Stats CSV", block = TRUE),
+                            stk_download_button(ns("gt_dl_qq_rds"), "Download QQ Plot RDS", block = TRUE)
             ),
             output_widget = tagList(
               verbatimTextOutput(ns("gt_results"), placeholder = TRUE),
@@ -222,10 +222,8 @@ data_explorer_ui <- function(id) {
                 tags$hr(),
                 verbatimTextOutput(ns("gt_permanova_txt"), placeholder = TRUE),
                 tags$div(style = "margin-top: 6px;",
-                  downloadButton(ns("gt_dl_permanova_txt"), "Save results (.txt)",
-                                 class = "btn-default btn-sm"),
-                  downloadButton(ns("gt_dl_permanova_rds"), "Save results (.rds)",
-                                 class = "btn-default btn-sm")
+                  stk_download_button(ns("gt_dl_permanova_txt"), "Save results (.txt)"),
+                                    stk_download_button(ns("gt_dl_permanova_rds"), "Save results (.rds)")
                 )
               )
             )
@@ -238,9 +236,9 @@ data_explorer_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Disparity Analysis (PC Morphospace)", status = "primary",
-          solidHeader = TRUE, width = 12, collapsible = TRUE, collapsed = TRUE,
+        stk_box(
+          title = "Disparity Analysis (PC Morphospace)",
+          collapsible = TRUE, collapsed = TRUE,
           .explorer_panel(
             controls = tagList(
               uiOutput(ns("disp_cols_ui")),
@@ -287,10 +285,10 @@ data_explorer_ui <- function(id) {
               ),
               hr(),
               numericInput(ns("disp_seed"), "Random seed", value = 42, min = 0, step = 1),
-              actionButton(ns("disp_run"), "Calculate", class = "btn-success btn-block"),
+              stk_action_button(ns("disp_run"), "Calculate", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("disp_dl_csv"), "Disparity CSV", class = "btn-default btn-sm btn-block"),
-              downloadButton(ns("disp_dl_tests"), "Pairwise tests CSV", class = "btn-default btn-sm btn-block"),
+              stk_download_button(ns("disp_dl_csv"), "Disparity CSV", block = TRUE),
+                            stk_download_button(ns("disp_dl_tests"), "Pairwise tests CSV", block = TRUE),
               hr(),
               tags$strong("Metric suitability screening"),
               selectizeInput(ns("disp_screen_metrics"), "Metrics to screen",
@@ -307,9 +305,9 @@ data_explorer_ui <- function(id) {
               numericInput(ns("disp_min_target_r2"), "Minimum target R-squared", value = 0.7, min = 0, max = 1, step = 0.05),
               helpText("Runs dispRity::test.metric on pooled finite coordinates, without PCA refitting\nor standardization. Without a group column, all specimens are screened;\notherwise only included groups are pooled. Sample cap limits expensive calculations.\nHull screening may fail when strong reductions retain too few points; increase the cap.\nFailed metrics and warnings are shown, never silently excluded."),
               helpText("Criteria follow the attached workflow: low random R-squared; size response\nabove threshold and stronger than hollowing; density/position response above threshold\nand stronger than size. Missing required shifts give NA; 'other' has no rule.\nInspect slopes as well as R-squared: these describe shift responses, not overall quality."),
-              actionButton(ns("disp_screen_run"), "Screen metrics", class = "btn-primary btn-block"),
+              stk_action_button(ns("disp_screen_run"), "Screen metrics", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("disp_dl_screen"), "Screening CSV", class = "btn-default btn-sm btn-block")
+                            stk_download_button(ns("disp_dl_screen"), "Screening CSV", block = TRUE)
             ),
             output_widget = tagList(
               DT::dataTableOutput(ns("disp_table")),
@@ -406,7 +404,7 @@ data_explorer_server <- function(id, data_reactive) {
 
       formula_str  <- trimws(input$sc_formula %||% paste0(ycol, " ~ ", xcol))
       frm          <- tryCatch(as.formula(formula_str),
-                               error = function(e) { showNotification(paste("Bad formula:", conditionMessage(e)), type = "error"); NULL })
+                               error = function(e) { stk_notify(paste("Bad formula:", conditionMessage(e)), type = "error"); NULL })
       req(frm)
 
       # -- Plot -------------------------------------------------------------
@@ -428,7 +426,7 @@ data_explorer_server <- function(id, data_reactive) {
         if (has_g) p <- p + ggplot2::scale_color_manual(values = cols)
         p + ggplot2::labs(x = xcol, y = ycol, color = gcol)
       }, error = function(e) {
-        showNotification(paste("Plot error:", conditionMessage(e)), type = "error"); NULL
+        stk_notify(paste("Plot error:", conditionMessage(e)), type = "error"); NULL
       })
 
       if (!is.null(p)) { p <- .apply_theme(p, "sc"); sc_plot_rv(p) }
@@ -518,14 +516,14 @@ data_explorer_server <- function(id, data_reactive) {
       valid <- apply(mat, 2, function(x) sum(!is.na(x))) >= 3
       mat   <- mat[, valid, drop = FALSE]
       if (ncol(mat) < 2) {
-        showNotification("Need at least 2 columns with sufficient data.", type = "warning")
+        stk_notify("Need at least 2 columns with sufficient data.", type = "warning")
         return()
       }
 
       cm <- tryCatch(
         cor(mat, use = "pairwise.complete.obs", method = meth),
         error = function(e) {
-          showNotification(paste("Correlation error:", conditionMessage(e)), type = "error")
+          stk_notify(paste("Correlation error:", conditionMessage(e)), type = "error")
           NULL
         }
       )
@@ -674,8 +672,8 @@ data_explorer_server <- function(id, data_reactive) {
 
         complete_rows <- complete.cases(mat_p) & complete.cases(grp_df)
         if (sum(complete_rows) < nrow(mat_p)) {
-          showNotification(paste0(nrow(mat_p) - sum(complete_rows),
-            " rows with NA removed before PERMANOVA."), type = "warning", duration = 6)
+          stk_notify(paste0(nrow(mat_p) - sum(complete_rows),
+                      " rows with NA removed before PERMANOVA."), type = "warning")
           mat_p  <- mat_p[complete_rows, , drop = FALSE]
           grp_df <- grp_df[complete_rows, , drop = FALSE]
         }
@@ -1151,19 +1149,19 @@ data_explorer_server <- function(id, data_reactive) {
           shiny::repeatable(operation, seed = seed)()
         })
       }, warning = function(w) {
-        showNotification(conditionMessage(w), type = "warning", duration = 10)
+        stk_notify(conditionMessage(w), type = "warning")
         invokeRestart("muffleWarning")
       }), error = function(e) {
         text_rv(paste("Error:", conditionMessage(e)))
-        showNotification(conditionMessage(e), type = "error", duration = NULL)
+        stk_notify(conditionMessage(e), type = "error")
       })
     }
 
     .disp_failures <- function(result) {
       failed <- result$status != "ok" | nzchar(result$message)
       if (any(failed)) {
-        showNotification("Some metrics failed or produced warnings; inspect status/message columns.",
-                         type = "warning", duration = 10)
+        stk_notify("Some metrics failed or produced warnings; inspect status/message columns.",
+                                 type = "warning")
       }
     }
 

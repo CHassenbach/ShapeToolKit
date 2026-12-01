@@ -15,10 +15,8 @@ pca_saturation_ui <- function(id) {
       # Input panel
       shiny::column(
         width = 4,
-        shinydashboard::box(
+        stk_box(
           title = "Step 1: Load PCA Results",
-          status = "primary",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           
@@ -34,10 +32,8 @@ pca_saturation_ui <- function(id) {
           shiny::uiOutput(ns("file_info"))
         ),
         
-        shinydashboard::box(
+        stk_box(
           title = "Step 2: Analysis Parameters",
-          status = "primary",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           collapsed = TRUE,
@@ -103,17 +99,17 @@ pca_saturation_ui <- function(id) {
           )
         ),
         
-        shinydashboard::box(
+        stk_box(
           title = "Step 3: Run Analysis",
           status = "success",
-          solidHeader = TRUE,
           width = NULL,
           
-          shiny::actionButton(
+          stk_action_button(
             ns("run_analysis"),
             "Compute Saturation Curve",
+            role = "primary",
             icon = shiny::icon("chart-line"),
-            class = "btn-success btn-lg btn-block"
+            block = TRUE
           ),
           
           shiny::br(),
@@ -125,10 +121,9 @@ pca_saturation_ui <- function(id) {
       # Results panel
       shiny::column(
         width = 8,
-        shinydashboard::box(
+        stk_box(
           title = "Saturation Curve Plot",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           
           shiny::plotOutput(ns("saturation_plot"), height = "500px"),
@@ -185,27 +180,26 @@ pca_saturation_ui <- function(id) {
           shiny::fluidRow(
             shiny::column(
               width = 6,
-              shiny::downloadButton(
+              stk_download_button(
                 ns("download_plot_rds"),
                 "Download Plot (RDS)",
-                class = "btn-primary btn-block"
+                block = TRUE
               )
             ),
             shiny::column(
               width = 6,
-              shiny::downloadButton(
+              stk_download_button(
                 ns("download_data"),
                 "Download Data (CSV)",
-                class = "btn-primary btn-block"
+                block = TRUE
               )
             )
           )
         ),
         
-        shinydashboard::box(
+        stk_box(
           title = "Summary Statistics",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           collapsed = TRUE,
@@ -213,10 +207,9 @@ pca_saturation_ui <- function(id) {
           DT::dataTableOutput(ns("summary_table"))
         ),
         
-        shinydashboard::box(
+        stk_box(
           title = "Analysis Information",
           status = "info",
-          solidHeader = TRUE,
           width = NULL,
           collapsible = TRUE,
           collapsed = TRUE,
@@ -309,10 +302,9 @@ pca_saturation_server <- function(id) {
             }
             
             if (length(pc_cols) == 0) {
-              shiny::showNotification(
+              stk_notify(
                 "No PC columns found (looking for PC1, PC2, PC3, ...)",
-                type = "error",
-                duration = 10
+                type = "error"
               )
               return()
             }
@@ -320,11 +312,10 @@ pca_saturation_server <- function(id) {
             # Verify they are numeric
             non_numeric <- pc_cols[!sapply(scores[, pc_cols], is.numeric)]
             if (length(non_numeric) > 0) {
-              shiny::showNotification(
+              stk_notify(
                 paste("Warning: These PC columns are not numeric:", 
                       paste(non_numeric, collapse = ", ")),
-                type = "warning",
-                duration = 10
+                type = "warning"
               )
               # Remove non-numeric PC columns
               pc_cols <- pc_cols[sapply(scores[, pc_cols], is.numeric)]
@@ -338,10 +329,9 @@ pca_saturation_server <- function(id) {
             
             # Check for any conversion issues
             if (any(is.na(scores_matrix)) && !any(is.na(scores[, pc_cols]))) {
-              shiny::showNotification(
+              stk_notify(
                 "Warning: Some values could not be converted to numeric",
-                type = "warning",
-                duration = 10
+                type = "warning"
               )
             }
             
@@ -352,27 +342,24 @@ pca_saturation_server <- function(id) {
             
             pca_data(scores_matrix)
             
-            shiny::showNotification(
+            stk_notify(
               paste0("Loaded ", nrow(scores_matrix), " specimens with ", 
                      ncol(scores_matrix), " PCs"),
-              type = "message",
-              duration = 5
+              type = "message"
             )
             
           } else {
-            shiny::showNotification(
+            stk_notify(
               "Package 'openxlsx' required for Excel files. Please install it.",
-              type = "error",
-              duration = 10
+              type = "error"
             )
           }
         }
         
       }, error = function(e) {
-        shiny::showNotification(
+        stk_notify(
           paste("Error loading file:", e$message),
-          type = "error",
-          duration = 10
+          type = "error"
         )
       })
     })
@@ -383,7 +370,7 @@ pca_saturation_server <- function(id) {
       
       # Validate inputs
       if (length(input$metrics) == 0) {
-        shiny::showNotification(
+        stk_notify(
           "Please select at least one variance metric",
           type = "warning"
         )
@@ -419,17 +406,15 @@ pca_saturation_server <- function(id) {
           
           shiny::incProgress(0.1, detail = "Complete!")
           
-          shiny::showNotification(
+          stk_notify(
             "Saturation curve analysis completed successfully!",
-            type = "message",
-            duration = 5
+            type = "message"
           )
           
         }, error = function(e) {
-          shiny::showNotification(
+          stk_notify(
             paste("Analysis error:", e$message),
-            type = "error",
-            duration = 10
+            type = "error"
           )
         })
       })

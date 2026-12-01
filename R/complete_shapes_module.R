@@ -16,11 +16,8 @@ complete_shapes_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Complete Halved Shapes",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           
           p("This tool takes halved images (left or right half of symmetrical shapes) and completes them into full symmetrical images by mirroring."),
           
@@ -129,7 +126,7 @@ complete_shapes_ui <- function(id) {
           
           hr(),
           
-          actionButton(ns("process"), "Complete Shapes", class = "btn-success", icon = icon("magic"))
+          stk_action_button(ns("process"), "Complete Shapes", role = "primary", icon = icon("magic"))
         )
       )
     ),
@@ -137,11 +134,9 @@ complete_shapes_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Processing Results",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           
@@ -281,13 +276,13 @@ complete_shapes_server <- function(id) {
       # Validate inputs
       if (rv$shinyfiles_ready) {
         if (!nzchar(rv$selected_folder)) {
-          showNotification("Please choose an input folder.", type = "warning")
+          stk_notify("Please choose an input folder.", type = "warning")
           return()
         }
         folder_path <- rv$selected_folder
       } else {
         if (is.null(input$folder_path_fallback) || trimws(input$folder_path_fallback) == "") {
-          showNotification("Please enter a valid folder path.", type = "warning")
+          stk_notify("Please enter a valid folder path.", type = "warning")
           return()
         }
         folder_path <- input$folder_path_fallback
@@ -295,10 +290,9 @@ complete_shapes_server <- function(id) {
       
       # Ensure magick is available
       if (!requireNamespace("magick", quietly = TRUE)) {
-        showNotification(
+        stk_notify(
           "Package 'magick' is required. Please install it: install.packages('magick')",
-          type = "error",
-          duration = 10
+          type = "error"
         )
         return()
       }
@@ -314,7 +308,7 @@ complete_shapes_server <- function(id) {
       if (!dir.exists(out_dir)) {
         ok_create <- try(dir.create(out_dir, recursive = TRUE, showWarnings = FALSE), silent = TRUE)
         if (inherits(ok_create, "try-error") || !dir.exists(out_dir)) {
-          showNotification(sprintf("Cannot create output directory: %s", out_dir), type = "error")
+          stk_notify(sprintf("Cannot create output directory: %s", out_dir), type = "error")
           return()
         }
       }
@@ -322,7 +316,7 @@ complete_shapes_server <- function(id) {
       # Validate input folder
       folder_path <- normalizePath(folder_path, winslash = "/", mustWork = FALSE)
       if (!dir.exists(folder_path)) {
-        showNotification(sprintf("Input folder does not exist: %s", folder_path), type = "error")
+        stk_notify(sprintf("Input folder does not exist: %s", folder_path), type = "error")
         return()
       }
       
@@ -336,10 +330,9 @@ complete_shapes_server <- function(id) {
       )
       
       if (length(files) == 0) {
-        showNotification(
+        stk_notify(
           sprintf("No image files found in folder: %s", folder_path),
-          type = "warning",
-          duration = 6
+          type = "warning"
         )
         return()
       }
@@ -379,10 +372,9 @@ complete_shapes_server <- function(id) {
             verbose = FALSE
           )
         }, error = function(e) {
-          showNotification(
+          stk_notify(
             paste("Error during processing:", e$message),
-            type = "error",
-            duration = 10
+            type = "error"
           )
           NULL
         })
@@ -392,14 +384,13 @@ complete_shapes_server <- function(id) {
         if (!is.null(result)) {
           rv$last_result <- result
           
-          showNotification(
+          stk_notify(
             sprintf(
               "Processing complete! Successfully processed %d/%d images.",
               result$summary$successful_count,
               result$summary$total_files
             ),
-            type = if (result$summary$successful_count > 0) "message" else "warning",
-            duration = 8
+            type = if (result$summary$successful_count > 0) "message" else "warning"
           )
         }
       })

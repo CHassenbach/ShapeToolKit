@@ -11,18 +11,15 @@ shape_reconstruction_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Load Reconstruction Model",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           
           # Model file chooser
           uiOutput(ns("model_file_ui")),
           helpText("Select a reconstruction model folder containing CSV files, or any CSV file from the folder (e.g., *_pca_rotation.csv)"),
           
-          actionButton(ns("load_model"), "Load Model", class = "btn-primary"),
+          stk_action_button(ns("load_model"), "Load Model", role = "secondary"),
           
           hr(),
           
@@ -30,11 +27,8 @@ shape_reconstruction_ui <- function(id) {
           uiOutput(ns("model_info_ui"))
         ),
         
-        box(
+        stk_box(
           title = "Shape Reconstruction Parameters",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           
           # PC score inputs (dynamically generated based on loaded model)
@@ -54,17 +48,15 @@ shape_reconstruction_ui <- function(id) {
           
           hr(),
           
-          actionButton(ns("reconstruct"), "Reconstruct Shape", class = "btn-success"),
-          downloadButton(ns("download_coords"), "Download Coordinates (CSV)"),
-          downloadButton(ns("download_plot"), "Download Plot (RDS)"),
-          downloadButton(ns("download_jpg"), "Download Shape (JPG)")
+          stk_action_button(ns("reconstruct"), "Reconstruct Shape", role = "primary"),
+          stk_download_button(ns("download_coords"), "Download Coordinates (CSV)"),
+          stk_download_button(ns("download_plot"), "Download Plot (RDS)"),
+          stk_download_button(ns("download_jpg"), "Download Shape (JPG)")
         ),
         
-        box(
+        stk_box(
           title = "Reconstructed Shape",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = FALSE,
           
           plotOutput(ns("shape_plot"), height = "auto"),
@@ -72,11 +64,9 @@ shape_reconstruction_ui <- function(id) {
           verbatimTextOutput(ns("reconstruction_info"))
         ),
         
-        box(
+        stk_box(
           title = "Batch Reconstruction",
           status = "warning",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           
@@ -89,20 +79,18 @@ shape_reconstruction_ui <- function(id) {
           
           checkboxInput(ns("batch_hold_others"), "Hold other PCs at zero", value = TRUE),
           
-          actionButton(ns("batch_reconstruct"), "Generate Batch", class = "btn-warning"),
+          stk_action_button(ns("batch_reconstruct"), "Generate Batch", role = "primary"),
           
           hr(),
           
           plotOutput(ns("batch_plot"), height = 800),
-          downloadButton(ns("download_batch"), "Download Batch Grid (RDS)")
+          stk_download_button(ns("download_batch"), "Download Batch Grid (RDS)")
         ),
         
         # ---- New box: Batch Reconstruction from PC Score File ----
-        box(
+        stk_box(
           title = "Batch Reconstruction from PC Score File",
           status = "success",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           
@@ -111,7 +99,7 @@ shape_reconstruction_ui <- function(id) {
           # PC scores file chooser
           uiOutput(ns("pc_scores_file_ui")),
           helpText("Supported formats: .xlsx, .ods, .csv"),
-          actionButton(ns("load_pc_scores_file"), "Load PC Score File", class = "btn-info"),
+          stk_action_button(ns("load_pc_scores_file"), "Load PC Score File", role = "secondary"),
           
           hr(),
           
@@ -146,7 +134,7 @@ shape_reconstruction_ui <- function(id) {
           
           hr(),
           
-          actionButton(ns("reconstruct_from_file"), "Reconstruct All & Save", class = "btn-success btn-lg"),
+          stk_action_button(ns("reconstruct_from_file"), "Reconstruct All & Save", role = "primary"),
           
           hr(),
           
@@ -261,12 +249,12 @@ shape_reconstruction_server <- function(id, store = NULL) {
       path <- model_file_path()
       
       if (is.null(path) || !nzchar(path)) {
-        showNotification("Please select a model file first.", type = "warning")
+        stk_notify("Please select a model file first.", type = "warning")
         return()
       }
       
       if (!file.exists(path)) {
-        showNotification("Model file does not exist.", type = "error")
+        stk_notify("Model file does not exist.", type = "error")
         return()
       }
       
@@ -274,13 +262,13 @@ shape_reconstruction_server <- function(id, store = NULL) {
         model <- tryCatch({
           load_reconstruction_csv(path, validate = TRUE, verbose = FALSE)
         }, error = function(e) {
-          showNotification(paste("Failed to load model:", conditionMessage(e)), type = "error", duration = 8)
+          stk_notify(paste("Failed to load model:", conditionMessage(e)), type = "error")
           NULL
         })
         
         if (!is.null(model)) {
           loaded_model(model)
-          showNotification("Model loaded successfully!", type = "message")
+          stk_notify("Model loaded successfully!", type = "message")
         }
       })
     })
@@ -387,7 +375,7 @@ shape_reconstruction_server <- function(id, store = NULL) {
       model <- loaded_model()
       
       if (is.null(model)) {
-        showNotification("Please load a reconstruction model first.", type = "warning")
+        stk_notify("Please load a reconstruction model first.", type = "warning")
         return()
       }
       
@@ -405,8 +393,8 @@ shape_reconstruction_server <- function(id, store = NULL) {
       
       # Debug: check collected scores
       if (any(is.na(pc_scores))) {
-        showNotification("Invalid PC scores detected (NA values). Using 0 for missing values.", 
-                        type = "warning", duration = 5)
+        stk_notify("Invalid PC scores detected (NA values). Using 0 for missing values.", 
+                   type = "warning")
         pc_scores[is.na(pc_scores)] <- 0
       }
       
@@ -416,19 +404,18 @@ shape_reconstruction_server <- function(id, store = NULL) {
         }, error = function(e) {
           # More detailed error message
           err_msg <- conditionMessage(e)
-          showNotification(
+          stk_notify(
             paste0("Reconstruction failed: ", err_msg, 
                    "\nModel dimensions: center=", length(model$center), 
                    ", rotation=", paste(dim(model$rotation), collapse="x")),
-            type = "error", 
-            duration = 10
+            type = "error"
           )
           NULL
         })
         
         if (!is.null(shape)) {
           reconstructed_shape(list(coords = shape, pc_scores = pc_scores, score_type = score_type))
-          showNotification("Shape reconstructed!", type = "message")
+          stk_notify("Shape reconstructed!", type = "message")
         }
       })
     })
@@ -652,7 +639,7 @@ shape_reconstruction_server <- function(id, store = NULL) {
       model <- loaded_model()
       
       if (is.null(model)) {
-        showNotification("Please load a reconstruction model first.", type = "warning")
+        stk_notify("Please load a reconstruction model first.", type = "warning")
         return()
       }
       
@@ -696,7 +683,7 @@ shape_reconstruction_server <- function(id, store = NULL) {
         }
         
         batch_shapes(list(results = batch_results, pc_axis = pc_axis))
-        showNotification(paste("Generated", length(batch_results), "shapes"), type = "message")
+        stk_notify(paste("Generated", length(batch_results), "shapes"), type = "message")
       })
     })
     
@@ -839,11 +826,11 @@ shape_reconstruction_server <- function(id, store = NULL) {
     observeEvent(input$load_pc_scores_file, {
       path <- pc_scores_file_path()
       if (is.null(path) || !nzchar(path)) {
-        showNotification("Please select a PC scores file first.", type = "warning")
+        stk_notify("Please select a PC scores file first.", type = "warning")
         return()
       }
       if (!file.exists(path)) {
-        showNotification("File does not exist.", type = "error")
+        stk_notify("File does not exist.", type = "error")
         return()
       }
       
@@ -864,13 +851,13 @@ shape_reconstruction_server <- function(id, store = NULL) {
           stop("Unsupported format: ", ext, ". Use .xlsx, .ods, or .csv.")
         }
       }, error = function(e) {
-        showNotification(paste("Failed to load file:", conditionMessage(e)), type = "error", duration = 10)
+        stk_notify(paste("Failed to load file:", conditionMessage(e)), type = "error")
         NULL
       })
       
       if (!is.null(df)) {
         pc_file_data(df)
-        showNotification(paste("Loaded", nrow(df), "rows and", ncol(df), "columns."), type = "message")
+        stk_notify(paste("Loaded", nrow(df), "rows and", ncol(df), "columns."), type = "message")
         file_batch_log_text("File loaded. Configure columns, choose output folder, then click Reconstruct All & Save.")
       }
     })
@@ -1024,15 +1011,15 @@ shape_reconstruction_server <- function(id, store = NULL) {
       out_dir <- output_dir_path()
       
       if (is.null(model)) {
-        showNotification("Please load a reconstruction model first.", type = "warning")
+        stk_notify("Please load a reconstruction model first.", type = "warning")
         return()
       }
       if (is.null(df)) {
-        showNotification("Please load a PC scores file first.", type = "warning")
+        stk_notify("Please load a PC scores file first.", type = "warning")
         return()
       }
       if (is.null(out_dir) || !nzchar(out_dir)) {
-        showNotification("Please select an output folder.", type = "warning")
+        stk_notify("Please select an output folder.", type = "warning")
         return()
       }
       
@@ -1054,7 +1041,7 @@ shape_reconstruction_server <- function(id, store = NULL) {
       # Create output directory if needed
       if (!dir.exists(out_dir)) {
         tryCatch(dir.create(out_dir, recursive = TRUE), error = function(e) {
-          showNotification(paste("Cannot create output folder:", conditionMessage(e)), type = "error")
+          stk_notify(paste("Cannot create output folder:", conditionMessage(e)), type = "error")
         })
       }
       if (!dir.exists(out_dir)) return()
@@ -1144,9 +1131,9 @@ shape_reconstruction_server <- function(id, store = NULL) {
       file_batch_log_text(paste(c(summary_line, "", log_lines), collapse = "\n"))
       
       if (success_count > 0)
-        showNotification(sprintf("Saved %d shapes to %s", success_count, out_dir), type = "message", duration = 8)
+        stk_notify(sprintf("Saved %d shapes to %s", success_count, out_dir), type = "message")
       if (fail_count > 0)
-        showNotification(sprintf("%d shapes failed. See log below.", fail_count), type = "warning", duration = 8)
+        stk_notify(sprintf("%d shapes failed. See log below.", fail_count), type = "warning")
     })
     
     output$file_batch_log <- renderText({

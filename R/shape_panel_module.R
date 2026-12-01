@@ -20,11 +20,8 @@ shape_panel_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Shape Panel Settings",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = FALSE,
           helpText(
             "Generates a high-definition figure plate of all specimens with mapped shapes.",
@@ -105,7 +102,7 @@ shape_panel_ui <- function(id) {
           fluidRow(
             column(4, div(
               style = "margin-top: 8px;",
-              actionButton(ns("generate"), "Generate Panel", class = "btn-success")
+              stk_action_button(ns("generate"), "Generate Panel", role = "primary")
             )),
             column(8, div(
               style = "margin-top: 8px;",
@@ -113,11 +110,9 @@ shape_panel_ui <- function(id) {
             ))
           )
         ),
-        box(
+        stk_box(
           title = "Panel Preview",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           plotOutput(ns("panel_plot"), height = "600px")
         )
@@ -358,18 +353,18 @@ shape_panel_server <- function(id, data_reactive) {
     observeEvent(input$generate, {
       df <- data_reactive()
       if (is.null(df)) {
-        showNotification("No data available.", type = "warning")
+        stk_notify("No data available.", type = "warning")
         return()
       }
       if (!"shape" %in% names(df)) {
-        showNotification("No shape column found. Map shapes in the Data Import module.", type = "warning")
+        stk_notify("No shape column found. Map shapes in the Data Import module.", type = "warning")
         return()
       }
 
       panel_df <- tryCatch(
         build_panel_df(),
         error = function(e) {
-          showNotification(
+          stk_notify(
             paste("Error building panel:", conditionMessage(e)),
             type = "error"
           )
@@ -377,7 +372,7 @@ shape_panel_server <- function(id, data_reactive) {
         }
       )
       if (is.null(panel_df)) {
-        showNotification("No valid shapes to display.", type = "warning")
+        stk_notify("No valid shapes to display.", type = "warning")
         return()
       }
 
@@ -450,7 +445,7 @@ shape_panel_server <- function(id, data_reactive) {
         )
 
       panel_plot_rv(p)
-      showNotification(
+      stk_notify(
         sprintf(
           "Panel generated with %d specimens.",
           length(levels(panel_df$panel_label))
@@ -469,7 +464,7 @@ shape_panel_server <- function(id, data_reactive) {
     # --- Download ------------------------------------------------------------
     output$download_ui <- renderUI({
       if (is.null(panel_plot_rv())) return(NULL)
-      downloadButton(ns("download_panel"), "Download Panel", class = "btn-primary")
+      stk_download_button(ns("download_panel"), "Download Panel")
     })
 
     output$download_panel <- downloadHandler(

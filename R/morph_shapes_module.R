@@ -16,11 +16,10 @@ morph_shapes_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = icon("info-circle"),
           status = "info",
           solidHeader = FALSE,
-          width = 12,
           p(strong("Tip:"), "For best results, use images with at least 30 pixels of padding around the shapes.")
         )
       )
@@ -28,11 +27,8 @@ morph_shapes_ui <- function(id) {
     fluidRow(
       column(
         width = 6,
-        box(
+        stk_box(
           title = "1. Upload Image",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           
           fileInput(
             ns("upload_image"),
@@ -43,10 +39,9 @@ morph_shapes_ui <- function(id) {
           
           conditionalPanel(
             condition = sprintf("output['%s']", ns("image_uploaded")),
-            box(
+            stk_box(
               title = "Image Preview",
               status = "info",
-              width = 12,
               plotOutput(ns("preview_plot"), height = "400px"),
               br(),
               verbatimTextOutput(ns("image_info"))
@@ -57,11 +52,9 @@ morph_shapes_ui <- function(id) {
       
       column(
         width = 6,
-        box(
+        stk_box(
           title = "2. Split Configuration",
           status = "warning",
-          solidHeader = TRUE,
-          width = 12,
           
           sliderInput(
             ns("rotate_image"),
@@ -138,11 +131,11 @@ morph_shapes_ui <- function(id) {
             value = format(Sys.time(), "morphed_%Y%m%d_%H%M%S")
           ),
           
-          actionButton(
+          stk_action_button(
             ns("btn_process"),
             "Split & Morph Image",
             icon = icon("wand-magic-sparkles"),
-            class = "btn-success",
+            role = "primary",
             style = "width: 100%;"
           )
         )
@@ -154,11 +147,9 @@ morph_shapes_ui <- function(id) {
         width = 12,
         conditionalPanel(
           condition = sprintf("output['%s']", ns("processing_completed")),
-          box(
+          stk_box(
             title = "Processing Results",
             status = "success",
-            solidHeader = TRUE,
-            width = 12,
             collapsible = TRUE,
             
             verbatimTextOutput(ns("process_summary")),
@@ -170,18 +161,16 @@ morph_shapes_ui <- function(id) {
             fluidRow(
               column(
                 width = 6,
-                box(
+                stk_box(
                   title = "First Half",
-                  width = 12,
                   status = "info",
                   plotOutput(ns("split_preview_first"), height = "300px")
                 )
               ),
               column(
                 width = 6,
-                box(
+                stk_box(
                   title = "Second Half",
-                  width = 12,
                   status = "info",
                   plotOutput(ns("split_preview_second"), height = "300px")
                 )
@@ -286,10 +275,9 @@ morph_shapes_server <- function(id) {
       req(input$upload_image)
       
       if (!rv$magick_ready) {
-        showNotification(
+        stk_notify(
           "Package 'magick' is required. Please install it: install.packages('magick')",
-          type = "error",
-          duration = 10
+                  type = "error"
         )
         return()
       }
@@ -301,12 +289,11 @@ morph_shapes_server <- function(id) {
         rv$uploaded_path <- input$upload_image$datapath
         rv$uploaded_filename <- tools::file_path_sans_ext(input$upload_image$name)
         
-        showNotification("Image uploaded successfully!", type = "message")
+        stk_notify("Image uploaded successfully!", type = "message")
       }, error = function(e) {
-        showNotification(
+        stk_notify(
           paste("Error loading image:", e$message),
-          type = "error",
-          duration = 10
+                  type = "error"
         )
       })
     })
@@ -379,7 +366,7 @@ morph_shapes_server <- function(id) {
       req(rv$uploaded_image)
       
       if (!rv$magick_ready) {
-        showNotification(
+        stk_notify(
           "Package 'magick' is required. Please install it.",
           type = "error"
         )
@@ -387,10 +374,9 @@ morph_shapes_server <- function(id) {
       }
       
       if (!rv$imager_ready) {
-        showNotification(
+        stk_notify(
           "Package 'imager' is required for morphing. Please install it: install.packages('imager')",
-          type = "error",
-          duration = 10
+                  type = "error"
         )
         return()
       }
@@ -566,13 +552,12 @@ morph_shapes_server <- function(id) {
             
             incProgress(0.2, detail = "Finalizing...")
             
-            showNotification(
+            stk_notify(
               paste0("Processing complete! ", 
                     length(morph_result$morphed_images), 
                     " morphed images created in: ", 
                     final_output_dir),
-              type = "message",
-              duration = 5
+              type = "message"
             )
           }
           
@@ -592,10 +577,9 @@ morph_shapes_server <- function(id) {
                               "\nSplit directory: ", temp_split_dir)
           }
           
-          showNotification(
+          stk_notify(
             error_msg,
-            type = "error",
-            duration = 15
+                      type = "error"
           )
           
           # Clean up on error

@@ -25,11 +25,8 @@ shape_analysis_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Shape Analysis",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
 
           # Input directory chooser
@@ -53,32 +50,28 @@ shape_analysis_ui <- function(id) {
           conditionalPanel(
             condition = sprintf("input['%s']", ns("manual_seed")),
             helpText("Click Run Shape Analysis to start. Centered images are handled automatically; the run pauses at each image needing a point. Click inside the shape to save and continue. Check Shapes is a separate diagnostic action."),
-            actionButton(ns("clear_seed_points"), "Clear saved foreground points"),
+            stk_action_button(ns("clear_seed_points"), "Clear saved foreground points", role = "secondary"),
             helpText("Saved points are reused on later runs. To compare different points, clear them and click Run Shape Analysis again. Use a different output file name to keep both analyses. Foreground clicks guide outline extraction; Start point for alignment controls contour alignment."),
             uiOutput(ns("seed_file_ui")),
             plotOutput(ns("seed_image"), height = 450, click = ns("seed_image_click")),
             textOutput(ns("seed_status"))
           ),
 
-          actionButton(ns("check_shapes"), "Check Shapes", icon = icon("check")),
-          actionButton(ns("run"), "Run Shape Analysis", class = "btn-success")
+          stk_action_button(ns("check_shapes"), "Check Shapes", role = "secondary", icon = icon("check")),
+          stk_action_button(ns("run"), "Run Shape Analysis", role = "primary")
         ),
-        box(
+        stk_box(
           title = "Shape Checks",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           textOutput(ns("check_summary")),
           checkboxInput(ns("failed_only"), "Show failures and images needing a point", value = TRUE),
-          downloadButton(ns("download_checks"), "Download Check Report"),
+          stk_download_button(ns("download_checks"), "Download Check Report"),
           DT::dataTableOutput(ns("check_table"))
         ),
-        box(
+        stk_box(
           title = "Results",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           uiOutput(ns("run_meta")),
           br(),
@@ -157,8 +150,8 @@ shape_analysis_server <- function(id, store = NULL) {
       run_files(character(0))
       run_index(1L)
       shape_checks(NULL)
-      showNotification("Saved foreground points cleared. Click Run Shape Analysis to select new points.",
-                       type = "message")
+      stk_notify("Saved foreground points cleared. Click Run Shape Analysis to select new points.",
+                 type = "message")
     }, ignoreInit = TRUE)
 
     output$seed_file_ui <- renderUI({
@@ -178,8 +171,8 @@ shape_analysis_server <- function(id, store = NULL) {
       if (!is.list(click) || !is.numeric(click$x) || length(click$x) != 1L ||
           !is.numeric(click$y) || length(click$y) != 1L ||
           !is.finite(click$x) || !is.finite(click$y)) {
-        showNotification("Could not read the image click coordinates. Please click inside the shape again.",
-                         type = "warning")
+        stk_notify("Could not read the image click coordinates. Please click inside the shape again.",
+                   type = "warning")
         return(invisible(NULL))
       }
       pixels <- jpeg::readJPEG(input$seed_file)
@@ -190,14 +183,14 @@ shape_analysis_server <- function(id, store = NULL) {
       column <- as.integer(round(click$x))
       if (row < 1L || row > nrow(pixels) ||
           column < 1L || column > ncol(pixels)) {
-        showNotification("The click was outside the image. Please click inside the shape.",
-                         type = "warning")
+        stk_notify("The click was outside the image. Please click inside the shape.",
+                   type = "warning")
         return(invisible(NULL))
       }
       if (!is.finite(pixels[row, column]) || pixels[row, column] > input$threshold) {
-        showNotification(paste0("The selected pixel is not foreground at the import threshold (",
-                                input$threshold, ")."),
-                         type = "warning")
+        stk_notify(paste0("The selected pixel is not foreground at the import threshold (",
+                          input$threshold, ")."),
+                   type = "warning")
         return(invisible(NULL))
       }
 
@@ -295,9 +288,9 @@ shape_analysis_server <- function(id, store = NULL) {
           pixels <- tryCatch(
             .read_shape_foreground(path, input$threshold),
             error = function(error) {
-              showNotification(
+              stk_notify(
                 paste("Failed to import", basename(path), ":", conditionMessage(error)),
-                type = "error", duration = 10
+                type = "error"
               )
               NULL
             }
@@ -331,7 +324,7 @@ shape_analysis_server <- function(id, store = NULL) {
       shape_checks(NULL)
       selected_dir <- if (isTRUE(shinyfiles_ready())) shape_dir() else input$shape_dir_fallback
       if (is.null(selected_dir) || !nzchar(selected_dir)) {
-        showNotification("Please choose an input folder.", type = "warning")
+        stk_notify("Please choose an input folder.", type = "warning")
         return(invisible(NULL))
       }
       harm <- input$harmonics
@@ -351,8 +344,8 @@ shape_analysis_server <- function(id, store = NULL) {
           checked
         })
       }, error = function(error) {
-        showNotification(paste("Shape check failed:", conditionMessage(error)),
-                         type = "error", duration = 10)
+        stk_notify(paste("Shape check failed:", conditionMessage(error)),
+                   type = "error")
         NULL
       })
       shape_checks(report)
@@ -361,8 +354,8 @@ shape_analysis_server <- function(id, store = NULL) {
       seed_requests(requests)
       if (length(requests) > 0L) {
         pending_action("check")
-        showNotification(paste(length(requests), "image(s) need a foreground point. Click inside the displayed shape."),
-                         type = "warning", duration = 10)
+        stk_notify(paste(length(requests), "image(s) need a foreground point. Click inside the displayed shape."),
+                   type = "warning")
       } else {
         pending_action(NULL)
       }
@@ -396,17 +389,17 @@ shape_analysis_server <- function(id, store = NULL) {
     # Run analysis with the selected normalization and seed settings.
     run_analysis <- function() {
       if (is.null(input$seed)) {
-        showNotification("Please enter a random seed (a whole number between 0 and 2147483647).",
-                         type = "error")
+        stk_notify("Please enter a random seed (a whole number between 0 and 2147483647).",
+                   type = "error")
         return(invisible(NULL))
       }
       # Validate inputs
       sd <- if (isTRUE(shinyfiles_ready())) shape_dir() else input$shape_dir_fallback
       if (is.null(sd) || !nzchar(sd)) {
-        showNotification("Please choose an input folder.", type = "warning"); return(invisible(NULL))
+        stk_notify("Please choose an input folder.", type = "warning"); return(invisible(NULL))
       }
       sd <- normalizePath(sd, winslash = "/", mustWork = FALSE)
-      if (!dir.exists(sd)) { showNotification("Input folder does not exist.", type = "error"); return(invisible(NULL)) }
+      if (!dir.exists(sd)) { stk_notify("Input folder does not exist.", type = "error"); return(invisible(NULL)) }
 
       od <- if (isTRUE(shinyfiles_ready())) out_dir() else input$out_dir_fallback
       if (is.null(od) || !nzchar(od)) od <- getwd()
@@ -414,7 +407,7 @@ shape_analysis_server <- function(id, store = NULL) {
       if (!dir.exists(od)) {
         ok <- try(dir.create(od, recursive = TRUE, showWarnings = FALSE), silent = TRUE)
         if (inherits(ok, "try-error") || !dir.exists(od)) {
-          showNotification("Cannot create output folder.", type = "error"); return(invisible(NULL))
+          stk_notify("Cannot create output folder.", type = "error"); return(invisible(NULL))
         }
       }
 
@@ -424,10 +417,10 @@ shape_analysis_server <- function(id, store = NULL) {
 
       # Ensure packages
       if (!isTRUE(openxlsx_ready())) {
-        showNotification("Installing required packages...", type = "message")
+        stk_notify("Installing required packages...", type = "message")
       }
       if (!requireNamespace("openxlsx", quietly = TRUE)) {
-        showNotification("Package 'openxlsx' is required.", type = "error", duration = 8)
+        stk_notify("Package 'openxlsx' is required.", type = "error")
         return(invisible(NULL))
       }
 
@@ -452,7 +445,7 @@ shape_analysis_server <- function(id, store = NULL) {
             seed = input$seed
           )
         }, error = function(e) {
-          showNotification(paste("Analysis failed:", conditionMessage(e)), type = "error", duration = 8)
+          stk_notify(paste("Analysis failed:", conditionMessage(e)), type = "error")
           NULL
         })
         incProgress(0.8, detail = "Finalizing")
@@ -460,7 +453,7 @@ shape_analysis_server <- function(id, store = NULL) {
       })
 
       if (!is.null(results())) {
-        showNotification("Shape analysis completed.", type = "message")
+        stk_notify("Shape analysis completed.", type = "message")
         if (!is.null(store) && !is.null(res$reconstruction_files$rotation)) {
           store$model_dir <- dirname(res$reconstruction_files$rotation)
         }
@@ -472,7 +465,7 @@ shape_analysis_server <- function(id, store = NULL) {
       } else {
         selected_dir <- selected_shape_dir()
         if (is.null(selected_dir) || !nzchar(selected_dir) || !dir.exists(selected_dir)) {
-          showNotification("Please choose an existing input folder.", type = "warning")
+          stk_notify("Please choose an existing input folder.", type = "warning")
           return(invisible(NULL))
         }
         files <- list.files(
@@ -480,7 +473,7 @@ shape_analysis_server <- function(id, store = NULL) {
           full.names = TRUE, ignore.case = TRUE
         )
         if (length(files) == 0L) {
-          showNotification("No JPG/JPEG files found in the selected folder.", type = "error")
+          stk_notify("No JPG/JPEG files found in the selected folder.", type = "error")
           return(invisible(NULL))
         }
         run_files(files)

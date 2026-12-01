@@ -34,7 +34,7 @@ package_install_prompt_server <- function(input, session,
       p("Install them now from CRAN? Nothing is installed unless you confirm."),
       footer = tagList(
         modalButton("Not now"),
-        actionButton("stk_install_packages", "Install", class = "btn-primary")
+        stk_action_button("stk_install_packages", "Install", role = "primary")
       ),
       easyClose = TRUE
     ))

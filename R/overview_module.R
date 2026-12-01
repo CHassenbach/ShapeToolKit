@@ -12,11 +12,8 @@ overview_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Data mapping",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = FALSE,
           helpText("Select an even number of columns; pairs are (1,2), (3,4), ..."),
           uiOutput(ns("cols_ui")),
@@ -24,11 +21,8 @@ overview_ui <- function(id) {
           uiOutput(ns("group_vals_ui")),
           uiOutput(ns("colour_pickers_ui"))
         ),
-        box(
+        stk_box(
           title = "Options",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           selectInput(ns("plot_style"), "Plot style", choices = c("Haug", "inverted_Haug", "publication"), selected = "Haug"),
@@ -38,11 +32,8 @@ overview_ui <- function(id) {
           numericInput(ns("label_size"), "Axis label size", value = 20, min = 6, step = 1),
           numericInput(ns("tick_size"), "Tick label size", value = 15, min = 6, step = 1)
         ),
-        box(
+        stk_box(
           title = "Hulls & Contours",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("hulls_show_all"), "Show individual hull plots per group", value = FALSE),
@@ -50,11 +41,8 @@ overview_ui <- function(id) {
           checkboxInput(ns("contours_show_all"), "Show individual contour plots per group", value = FALSE),
           numericInput(ns("contour_linewidth"), "Contour linewidth", value = 1, min = 0, step = 0.1)
         ),
-        box(
+        stk_box(
           title = "Export & Tables",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("export_pdf"), "Export Overview to PDF", value = FALSE),
@@ -66,13 +54,11 @@ overview_ui <- function(id) {
           checkboxInput(ns("show_table"), "Generate hull specimen tables", value = FALSE)
         ),
         div(style = "margin: 10px 0;",
-            actionButton(ns("run"), "Run Overview", class = "btn-success btn-lg")
+            stk_action_button(ns("run"), "Run Overview", role = "primary")
         ),
-        box(
+        stk_box(
           title = "Overview Results",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = FALSE,
           uiOutput(ns("pair_selector_ui")),
           plotOutput(ns("pair_plot"), height = 500),
@@ -175,12 +161,12 @@ overview_server <- function(id, data_reactive) {
     observeEvent(input$run, {
       df <- data_reactive()
       if (is.null(df) || !is.data.frame(df) || nrow(df) == 0) {
-        showNotification("No data available. Please import an Excel file in the Data Import tab.", type = "warning")
+        stk_notify("No data available. Please import an Excel file in the Data Import tab.", type = "warning")
         return()
       }
       cols <- input$cols
       if (is.null(cols) || length(cols) < 2 || length(cols) %% 2 != 0) {
-        showNotification("Please select an even number of columns (at least two).", type = "warning")
+        stk_notify("Please select an even number of columns (at least two).", type = "warning")
         return()
       }
       gcol <- input$group_col
@@ -239,7 +225,7 @@ overview_server <- function(id, data_reactive) {
         NULL
       })
       results(res)
-      if (!is.null(res)) showNotification("Overview complete.", type = "message")
+      if (!is.null(res)) stk_notify("Overview complete.", type = "message")
     })
 
     # Pair selector UI based on results

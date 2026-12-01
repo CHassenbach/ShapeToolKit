@@ -55,9 +55,9 @@ test_that("plotting starts without video packages and never installs them", {
     .create_3d_rotation_video = function(...) {
       state$exports <- state$exports + 1L
     },
-    showNotification = function(ui, ...) {
-      notifications <<- c(notifications, ui)
-      "dependency-notification"
+    stk_notify = function(message, ...) {
+      notifications <<- c(notifications, message)
+      invisible("dependency-notification")
     }
   )
   testthat::local_mocked_bindings(

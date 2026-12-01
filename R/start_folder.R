@@ -14,7 +14,7 @@ start_folder_ui <- function(id) {
     shiny::tags$label("Start folder"),
     shinyFiles::shinyDirButton(ns("choose"), label = "Set start folder",
                                title = "Select the start folder for file choosers"),
-    shiny::actionButton(ns("clear"), "Clear"),
+    stk_action_button(ns("clear"), "Clear", role = "secondary"),
     shiny::textOutput(ns("current"))
   )
 }

@@ -15,17 +15,14 @@ pc_contribution_plots_ui <- function(id) {
         width = 12,
 
         # --- Load model box ---
-        box(
+        stk_box(
           title = "Load Reconstruction Model",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
 
           uiOutput(ns("model_file_ui")),
           helpText("Select any CSV file from a shape analysis output folder (e.g., *_pca_rotation.csv), or point to the folder directly."),
 
-          actionButton(ns("load_model"), "Load Model", class = "btn-primary"),
+          stk_action_button(ns("load_model"), "Load Model", role = "secondary"),
 
           hr(),
 
@@ -33,11 +30,8 @@ pc_contribution_plots_ui <- function(id) {
         ),
 
         # --- Settings box ---
-        box(
+        stk_box(
           title = "Plot Settings",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
 
           uiOutput(ns("pc_select_ui")),
@@ -49,17 +43,15 @@ pc_contribution_plots_ui <- function(id) {
 
           hr(),
 
-          actionButton(ns("generate"), "Generate Panel", class = "btn-success"),
-          downloadButton(ns("download_jpg"), "Download Panel (JPG)"),
-          downloadButton(ns("download_pdf"), "Download Panel (PDF)")
+          stk_action_button(ns("generate"), "Generate Panel", role = "primary"),
+          stk_download_button(ns("download_jpg"), "Download Panel (JPG)"),
+          stk_download_button(ns("download_pdf"), "Download Panel (PDF)")
         ),
 
         # --- Panel output box ---
-        box(
+        stk_box(
           title = "PC Contribution Panel",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = FALSE,
 
           uiOutput(ns("panel_plot_ui"))
@@ -163,11 +155,11 @@ pc_contribution_plots_server <- function(id, store = NULL) {
     observeEvent(input$load_model, {
       path <- model_file_path()
       if (is.null(path) || !nzchar(path)) {
-        showNotification("Please select a model file or folder first.", type = "warning")
+        stk_notify("Please select a model file or folder first.", type = "warning")
         return()
       }
       if (!file.exists(path) && !dir.exists(path)) {
-        showNotification("Path does not exist.", type = "error")
+        stk_notify("Path does not exist.", type = "error")
         return()
       }
 
@@ -175,15 +167,15 @@ pc_contribution_plots_server <- function(id, store = NULL) {
         model <- tryCatch(
           load_reconstruction_csv(path, validate = TRUE, verbose = FALSE),
           error = function(e) {
-            showNotification(paste("Failed to load model:", conditionMessage(e)),
-                             type = "error", duration = 8)
+            stk_notify(paste("Failed to load model:", conditionMessage(e)),
+                       type = "error")
             NULL
           }
         )
         if (!is.null(model)) {
           loaded_model(model)
           panel_data(NULL)   # reset panel when a new model is loaded
-          showNotification("Model loaded successfully!", type = "message")
+          stk_notify("Model loaded successfully!", type = "message")
         }
       })
     })
@@ -256,13 +248,13 @@ pc_contribution_plots_server <- function(id, store = NULL) {
     observeEvent(input$generate, {
       model <- loaded_model()
       if (is.null(model)) {
-        showNotification("Please load a reconstruction model first.", type = "warning")
+        stk_notify("Please load a reconstruction model first.", type = "warning")
         return()
       }
 
       sel_pcs <- as.integer(input$selected_pcs)
       if (length(sel_pcs) == 0) {
-        showNotification("Please select at least one PC.", type = "warning")
+        stk_notify("Please select at least one PC.", type = "warning")
         return()
       }
       sel_pcs <- sort(sel_pcs)

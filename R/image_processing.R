@@ -43,7 +43,7 @@ image_processing_ui <- function(id) {
           textInput(ns("background"), "Background color for padding", value = "white"),
           checkboxInput(ns("overwrite"), "Overwrite existing outputs", value = FALSE),
 
-          actionButton(ns("convert"), "Convert images", class = "btn-success")
+          stk_action_button(ns("convert"), "Convert images", role = "primary")
         )
       )
     )
@@ -138,19 +138,19 @@ image_processing_server <- function(id) {
       # basic validation (folder-only workflow)
       if (isTRUE(shinyfiles_ready())) {
         if (!nzchar(selected_folder())) {
-          showNotification("Please choose a folder.", type = "warning")
+          stk_notify("Please choose a folder.", type = "warning")
           return(invisible(NULL))
         }
       } else {
         if (is.null(input$folder_path_fallback) || trimws(input$folder_path_fallback) == "") {
-          showNotification("Please enter a valid folder path.", type = "warning")
+          stk_notify("Please enter a valid folder path.", type = "warning")
           return(invisible(NULL))
         }
       }
 
       # Ensure magick is available
       if (!requireNamespace("magick", quietly = TRUE)) {
-        showNotification("Package 'magick' is required. Please install it: install.packages('magick')", type = "error", duration = 10)
+        stk_notify("Package 'magick' is required. Please install it: install.packages('magick')", type = "error")
         return(invisible(NULL))
       }
       magick_ready(TRUE)
@@ -172,7 +172,7 @@ image_processing_server <- function(id) {
       if (!dir.exists(out_dir)) {
         ok_create <- try(dir.create(out_dir, recursive = TRUE, showWarnings = FALSE), silent = TRUE)
         if (inherits(ok_create, "try-error") || !dir.exists(out_dir)) {
-          showNotification(sprintf("Cannot create output directory: %s", out_dir), type = "error")
+          stk_notify(sprintf("Cannot create output directory: %s", out_dir), type = "error")
           return(invisible(NULL))
         }
       }
@@ -184,12 +184,12 @@ image_processing_server <- function(id) {
         folder_path <- if (isTRUE(shinyfiles_ready())) selected_folder() else input$folder_path_fallback
         folder_path <- normalizePath(folder_path, winslash = "/", mustWork = FALSE)
         if (!dir.exists(folder_path)) {
-          showNotification(sprintf("Input folder does not exist: %s", folder_path), type = "error")
+          stk_notify(sprintf("Input folder does not exist: %s", folder_path), type = "error")
           return(invisible(NULL))
         }
         files <- list.files(folder_path, pattern = "\\.(png|bmp|jpg|jpeg)$", full.names = TRUE, ignore.case = TRUE, recursive = TRUE)
         if (length(files) == 0) {
-          showNotification(sprintf("No PNG, BMP, or JPG files found in folder: %s", folder_path), type = "warning", duration = 6)
+          stk_notify(sprintf("No PNG, BMP, or JPG files found in folder: %s", folder_path), type = "warning")
           res <- data.frame(
             input_file = character(0), output_file = character(0),
             original_size = character(0), processed_size = character(0),
@@ -226,7 +226,7 @@ image_processing_server <- function(id) {
       })
       if (!is.null(res) && nrow(res) > 0) {
         ok <- sum(res$success, na.rm = TRUE)
-        showNotification(sprintf("Conversion finished: %d/%d successful.", ok, nrow(res)), type = if (ok > 0) "message" else "warning")
+        stk_notify(sprintf("Conversion finished: %d/%d successful.", ok, nrow(res)), type = if (ok > 0) "message" else "warning")
       }
     })
 

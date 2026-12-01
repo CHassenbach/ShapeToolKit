@@ -19,11 +19,8 @@ data_import_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Upload Spreadsheet",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           fileInput(
             inputId = ns("file"),
@@ -39,11 +36,8 @@ data_import_ui <- function(id) {
             min = 5, max = 100, value = 20, step = 5
           )
         ),
-        box(
+        stk_box(
           title = "Subset Data",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           helpText("Filter rows based on column values. Multiple filters are combined with AND logic."),
@@ -58,39 +52,33 @@ data_import_ui <- function(id) {
                                  selected = "eq")),
             column(3, uiOutput(ns("filter_value_ui"))),
             column(3, div(style = "margin-top: 24px;", 
-                         actionButton(ns("filter_add"), "Add filter", class = "btn-primary")))
+                         stk_action_button(ns("filter_add"), "Add filter", role = "primary")))
           ),
           uiOutput(ns("active_filters_ui")),
           fluidRow(
             column(6, div(style = "margin-top: 8px;",
-                         actionButton(ns("filter_apply"), "Apply filters", class = "btn-success"))),
+                         stk_action_button(ns("filter_apply"), "Apply filters", role = "primary"))),
             column(6, div(style = "margin-top: 8px;",
-                         actionButton(ns("filter_reset"), "Reset to original", class = "btn-warning")))
+                         stk_action_button(ns("filter_reset"), "Reset to original", role = "danger")))
           ),
           br(),
           textOutput(ns("subset_status"))
         ),
-        box(
+        stk_box(
           title = "Map shapes to data",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           uiOutput(ns("id_col_ui")),
           uiOutput(ns("shape_dir_ui")),
           textOutput(ns("shape_dir_txt")),
           div(style = "margin: 6px 0;",
-              actionButton(ns("map_shapes_btn"), "Map shapes", class = "btn-primary")
+              stk_action_button(ns("map_shapes_btn"), "Map shapes", role = "primary")
           ),
           br(),
           verbatimTextOutput(ns("mapping_summary"))
         ),
-        box(
+        stk_box(
           title = "Group Builder",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           helpText("Create or modify grouping columns by defining rules based on ID ranges or lists."),
@@ -102,20 +90,18 @@ data_import_ui <- function(id) {
           fluidRow(
             column(3, checkboxInput(ns("group_sort_ids"), "Sort IDs ascending", value = TRUE)),
             column(3, textInput(ns("group_default"), "Default fill (optional)", value = "")),
-            column(3, div(style = "margin-top: 24px;", actionButton(ns("group_add_rule"), "Add rule"))),
-            column(3, div(style = "margin-top: 24px;", actionButton(ns("group_remove_rule"), "Remove last")))
+            column(3, div(style = "margin-top: 24px;", stk_action_button(ns("group_add_rule"), "Add rule", role = "secondary"))),
+            column(3, div(style = "margin-top: 24px;", stk_action_button(ns("group_remove_rule"), "Remove last", role = "secondary")))
           ),
           uiOutput(ns("group_rules_ui")),
           fluidRow(
-            column(3, div(style = "margin-top: 8px;", actionButton(ns("group_apply"), "Apply rules", class = "btn-success"))),
+            column(3, div(style = "margin-top: 8px;", stk_action_button(ns("group_apply"), "Apply rules", role = "primary"))),
             column(9, div(style = "margin-top: 14px;", textOutput(ns("group_status"))))
           )
         ),
-        box(
+        stk_box(
           title = "Data Preview",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           helpText("To overwrite the original Excel file, pick its location and confirm overwrite."),
           fluidRow(
@@ -336,8 +322,8 @@ data_import_server <- function(id) {
         }
         fluidRow(
           column(9, tags$code(desc)),
-          column(3, actionButton(ns(paste0("remove_filter_", i)), "Remove", 
-                                class = "btn-sm btn-danger"))
+          column(3, stk_action_button(ns(paste0("remove_filter_", i)), "Remove", 
+                                role = "danger"))
         )
       })
       
@@ -371,7 +357,7 @@ data_import_server <- function(id) {
       
       filters <- active_filters()
       if (length(filters) == 0) {
-        showNotification("No filters to apply", type = "warning")
+        stk_notify("No filters to apply", type = "warning")
         return()
       }
       
@@ -403,7 +389,7 @@ data_import_server <- function(id) {
       }
       
       working_data(filtered)
-      showNotification(
+      stk_notify(
         sprintf("Filtered: %d rows remaining (from %d)", nrow(filtered), nrow(df)),
         type = "message"
       )
@@ -415,7 +401,7 @@ data_import_server <- function(id) {
       req(df)
       working_data(df)
       active_filters(list())
-      showNotification("Data reset to original", type = "message")
+      stk_notify("Data reset to original", type = "message")
     })
     
     # Subset status display
@@ -544,7 +530,7 @@ data_import_server <- function(id) {
           )
         })
       }, error = function(e) {
-        showNotification(paste("Shape mapping failed:", conditionMessage(e)), type = "error")
+        stk_notify(paste("Shape mapping failed:", conditionMessage(e)), type = "error")
         NULL
       })
 
@@ -553,7 +539,7 @@ data_import_server <- function(id) {
         mapping_summary(attr(result, "mapping_summary"))
         # Update working_data with mapped result (includes 'shape' column)
         working_data(result)
-        showNotification("Shape mapping completed", type = "message")
+        stk_notify("Shape mapping completed", type = "message")
       }
     })
 
