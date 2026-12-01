@@ -209,8 +209,8 @@ complete_shapes_server <- function(id) {
         tagList(
           shinyFiles::shinyDirButton(
             ns("outdir_btn"),
-            label = "Choose output directory",
-            title = "Select output directory for completed shapes"
+            label = "Choose output folder",
+            title = "Select output folder for completed shapes"
           ),
           br(),
           strong("Output directory: "),
@@ -219,7 +219,7 @@ complete_shapes_server <- function(id) {
       } else {
         textInput(
           ns("output_dir_fallback"),
-          "Output directory",
+          "Output folder",
           value = rv$selected_output_dir
         )
       }

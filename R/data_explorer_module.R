@@ -305,7 +305,7 @@ data_explorer_ui <- function(id) {
               numericInput(ns("disp_min_target_r2"), "Minimum target R-squared", value = 0.7, min = 0, max = 1, step = 0.05),
               helpText("Runs dispRity::test.metric on pooled finite coordinates, without PCA refitting\nor standardization. Without a group column, all specimens are screened;\notherwise only included groups are pooled. Sample cap limits expensive calculations.\nHull screening may fail when strong reductions retain too few points; increase the cap.\nFailed metrics and warnings are shown, never silently excluded."),
               helpText("Criteria follow the attached workflow: low random R-squared; size response\nabove threshold and stronger than hollowing; density/position response above threshold\nand stronger than size. Missing required shifts give NA; 'other' has no rule.\nInspect slopes as well as R-squared: these describe shift responses, not overall quality."),
-              stk_action_button(ns("disp_screen_run"), "Screen metrics", role = "primary", block = TRUE),
+              stk_action_button(ns("disp_screen_run"), "Screen Metrics", role = "primary", block = TRUE),
               br(),
                             stk_download_button(ns("disp_dl_screen"), "Screening CSV", block = TRUE)
             ),

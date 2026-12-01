@@ -15,7 +15,7 @@ plotting_ui <- function(id) {
       column(
         width = 12,
         stk_box(
-          title = "Data mapping",
+          title = "Data Mapping",
           collapsible = FALSE,
           selectInput(ns("x_col"), "X column", choices = NULL),
           selectInput(ns("y_col"), "Y column", choices = NULL),
@@ -217,7 +217,7 @@ plotting_ui <- function(id) {
           numericInput(ns("contour_linewidth"), "Contour linewidth", value = 0.5, min = 0, step = 0.1)
         ),
         stk_box(
-          title = "Features - Shape overlays",
+          title = "Features - Shape Overlays",
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("shapes_show"), "Overlay shapes (requires 'shape' column)", value = FALSE),
@@ -567,7 +567,7 @@ plotting_ui <- function(id) {
           )
         ),
         div(style = "margin: 10px 0;",
-            stk_action_button(ns("render"), "Render plot", role = "primary")
+            stk_action_button(ns("render"), "Render Plot", role = "primary")
         ),
         conditionalPanel(
           condition = sprintf("input['%s'] == true", ns("interactive_mode")),

@@ -50,7 +50,7 @@ shape_analysis_ui <- function(id) {
           conditionalPanel(
             condition = sprintf("input['%s']", ns("manual_seed")),
             helpText("Click Run Shape Analysis to start. Centered images are handled automatically; the run pauses at each image needing a point. Click inside the shape to save and continue. Check Shapes is a separate diagnostic action."),
-            stk_action_button(ns("clear_seed_points"), "Clear saved foreground points", role = "secondary"),
+            stk_action_button(ns("clear_seed_points"), "Clear Saved Foreground Points", role = "secondary"),
             helpText("Saved points are reused on later runs. To compare different points, clear them and click Run Shape Analysis again. Use a different output file name to keep both analyses. Foreground clicks guide outline extraction; Start point for alignment controls contour alignment."),
             uiOutput(ns("seed_file_ui")),
             plotOutput(ns("seed_image"), height = 450, click = ns("seed_image_click")),

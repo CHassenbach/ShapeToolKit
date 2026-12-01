@@ -28,7 +28,7 @@ morph_shapes_ui <- function(id) {
       column(
         width = 6,
         stk_box(
-          title = "1. Upload Image",
+          title = "Step 1: Upload Image",
           
           fileInput(
             ns("upload_image"),
@@ -53,7 +53,7 @@ morph_shapes_ui <- function(id) {
       column(
         width = 6,
         stk_box(
-          title = "2. Split Configuration",
+          title = "Step 2: Split Configuration",
           status = "warning",
           
           sliderInput(
@@ -230,8 +230,8 @@ morph_shapes_server <- function(id) {
         tagList(
           shinyFiles::shinyDirButton(
             ns("output_dir_btn"),
-            label = "Choose output directory",
-            title = "Select output directory"
+            label = "Choose output folder",
+                        title = "Select output folder"
           ),
           br(),
           strong("Output directory: "),
@@ -240,7 +240,7 @@ morph_shapes_server <- function(id) {
       } else {
         textInput(
           ns("output_dir_fallback"),
-          "Output directory",
+          "Output folder",
           value = file.path(getwd(), "morph_output")
         )
       }

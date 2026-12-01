@@ -43,7 +43,7 @@ image_processing_ui <- function(id) {
           textInput(ns("background"), "Background color for padding", value = "white"),
           checkboxInput(ns("overwrite"), "Overwrite existing outputs", value = FALSE),
 
-          stk_action_button(ns("convert"), "Convert images", role = "primary")
+          stk_action_button(ns("convert"), "Convert Images", role = "primary")
         )
       )
     )
@@ -76,7 +76,7 @@ image_processing_server <- function(id) {
     output$folder_chooser_ui <- renderUI({
       if (isTRUE(shinyfiles_ready())) {
         tagList(
-          shinyFiles::shinyDirButton(ns("folder_btn"), label = "Choose folder", title = "Select a folder with PNG files"),
+          shinyFiles::shinyDirButton(ns("folder_btn"), label = "Choose input folder", title = "Select a folder with PNG files"),
           br(), strong("Selected folder: "), textOutput(ns("folder_selected"), inline = TRUE)
         )
       } else {
@@ -93,11 +93,11 @@ image_processing_server <- function(id) {
     output$output_dir_ui <- renderUI({
       if (isTRUE(shinyfiles_ready())) {
         tagList(
-          shinyFiles::shinyDirButton(ns("outdir_btn"), label = "Choose output directory", title = "Select an output directory"),
+          shinyFiles::shinyDirButton(ns("outdir_btn"), label = "Choose output folder", title = "Select an output folder"),
           br(), strong("Output directory: "), textOutput(ns("outdir_selected"), inline = TRUE)
         )
       } else {
-        textInput(ns("output_dir_fallback"), "Output directory", value = selected_output_dir())
+        textInput(ns("output_dir_fallback"), "Output folder", value = selected_output_dir())
       }
     })
 

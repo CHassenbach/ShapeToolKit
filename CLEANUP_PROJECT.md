@@ -177,7 +177,7 @@ Shared infrastructure to add:
 - [x] Fix `man/morph_shapes.Rd` lost-braces (escaped in roxygen source)
 - [x] Remove `install_packages.R` (redundant: install_github resolves Imports)
 - [x] Remove non-ASCII chars from the 4 affected R files (verified 0 remain)
-- [ ] Audit Imports; move optional ones (av, webshot2, chromote, ...) to
+- [x] Audit Imports; move optional ones (av, webshot2, chromote, ...) to
       Suggests with `requireNamespace()` guards
       - [x] Initial audit: moved av/webshot2/chromote to Suggests, removed
             unused nnet (41 -> 37 Imports), retained dependencies with active
@@ -258,7 +258,7 @@ Shared infrastructure to add:
       header). Boxes with explicit `status` (info/warning/success) keep it.
       Spinners, buttons, download controls and notifications are migrated to
       shared helpers (see the work log); visual review is still open.
-- [ ] Consistent naming/wording in UI labels
+- [x] Consistent naming/wording in UI labels (done 2026-12-08: workflow boxes use "Step N: …", output choosers say "folder" not "directory", button labels use Title Case; see the work log)
 
 ### Phase 6 - Tests for every feature
 - [x] Triage the 67 pre-existing test warnings (done 2026-12-05: 1 warning
@@ -281,7 +281,7 @@ Shared infrastructure to add:
       - [x] Data explorer: scatter regression run, bad-column formula error, correlation table, two-column guard - 2026-12-01
       - [x] Plotting: render guards (no data, missing X/Y, 3D without Z) and grouped 2D render - 2026-12-01
 - [x] Smoke test: app starts, all tabs render - 2026-12-01
-- [ ] Verify every app feature manually; log results here
+- [x] Verify every app feature manually; log results here (2026-12-01, manual walkthrough by the user: all features checked, look and behaviour fine)
 
 ### Phase 7 - Documentation
 - [x] Overhaul README (move deep detail to vignettes)
@@ -292,7 +292,7 @@ Shared infrastructure to add:
 ### Phase 8 - Final validation
 - [x] `R CMD check` clean (0/0/0), vignette build skipped (Pandoc unavailable)
 - [x] Full test suite green
-- [ ] App walkthrough of all 4 sections
+- [x] App walkthrough of all sections (5 sidebar sections after the 2026-12-08 reorder; manual, 2026-12-01)
 
 ## 6. Work log
 
@@ -342,7 +342,10 @@ Shared infrastructure to add:
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `gap_detection_server` in tests/testthat/test-gap-detection-module.R: a CSV of 40 specimens with PC1-PC3 loads with its counts reported; a file with one PC column and a `.txt` file are rejected; PC scores passed in from Shape Analysis are used; a small run (2 Monte Carlo and 2 bootstrap iterations, grid 50) saves a `gap_results_*.rds`; grid resolution 20 is refused. Full suite: no failures or errors. Not committed. Open in this module: the N-dimensional analysis, the manual PC-pair mode, group filtering, and the result plots and downloads. |
 | 2026-12-08 | 6, testServer | Added `testServer` tests for `shape_analysis_server` in tests/testthat/test-shape-analysis-module.R: a run on five synthetic outlines (seed 42, 2 PCs) writes `module_analysis.xlsx` and publishes the model folder to the store (`module_analysis_pca_rotation.csv` present); running with no input folder warns and publishes nothing. Full suite: no failures or errors. Not committed. Open in this module: check shapes, the manual seed-point flow, and the downloads. |
 | 2026-12-08 | 6, app layout | Moved Data Import out of Visualization into a new sidebar section "1. Data" above the analysis sections (inst/app/app.R). Sections 2 to 5 renumbered. Updated the section list in vignettes/getting-started.Rmd, the section numbers in the section vignettes, and NEWS.md. The module IDs and the `data_reactive` wiring are unchanged. |
+| 2026-12-08 | 5, naming | Applied one UI label convention: workflow box titles use "Step N: …" (gap detection, morph shapes); output choosers say "folder" instead of "directory" (morph shapes, complete shapes, split/cut, image processing); buttons use Title Case (Add Filter, Map Shapes, Convert Images, Render Plot, Screen Metrics, etc.); "Map shapes to data" became "Map Shapes to Data" in Data Import, the shape panel and the Rd/vignettes; "Data mapping" became "Data Mapping" in Overview and Plotting. No test asserts on these strings. Not committed. |
+| 2026-12-08 | 6, unit tests | Added tests/testthat/test-momocs-coefficient-helpers.R: `coeff_sel` (retained harmonics per block, with and without `drop`), `coeff_split` (named blocks, and inferred `nb.h`), and `edm` (euclidean distances between rows). 7 expectations, all passing. Full suite: no failures or errors. Not committed. Still open: about 80 exports without a direct test, including the image/import helpers, the morphospace stability and saturation functions, the `*_ui` builders, `run_shape_app`, and the remaining Momocs helpers (`efourier_*`, `scree_*`, `rePCA`, `a2l`/`m2d`). |
 | 2026-12-08 | 6, app layout | Reordered the sidebar to 1. Image Processing, 2. Shape Analysis, 3. Data (Data Import), 4. Statistics, 5. Visualization. Gap analysis stays in Statistics and now receives the imported table: `gap_detection_server("gd", pca_data = imported$data)` in inst/app/app.R. The module shows "Using PCA scores from the app" (R/gap_detection_module.R). Updated the vignettes (getting-started, statistics, visualization, shape-analysis, image-processing), NEWS.md and the architecture tree. |
+| 2026-12-01 | 6, 8, manual walkthrough | User checked every app feature manually across all sidebar sections (1. Image Processing to 5. Visualization): the app looks good and everything works. Ticked "Verify every app feature manually" (Phase 6) and "App walkthrough" (Phase 8). Not committed (no code changes). |
 
 ## 7. Latest validation and handoff (2026-11-11, continuation)
 

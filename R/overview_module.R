@@ -13,7 +13,7 @@ overview_ui <- function(id) {
       column(
         width = 12,
         stk_box(
-          title = "Data mapping",
+          title = "Data Mapping",
           collapsible = FALSE,
           helpText("Select an even number of columns; pairs are (1,2), (3,4), ..."),
           uiOutput(ns("cols_ui")),

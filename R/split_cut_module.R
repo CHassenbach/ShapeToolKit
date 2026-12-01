@@ -140,14 +140,14 @@ split_cut_server <- function(id) {
       if (shinyfiles_ready) {
         tagList(
           shinyFiles::shinyDirButton(
-            ns("outdir_btn"), label = "Choose output directory",
-            title = "Select output directory"
+            ns("outdir_btn"), label = "Choose output folder",
+            title = "Select output folder"
           ),
           br(), strong("Output directory: "),
           textOutput(ns("outdir_selected"), inline = TRUE)
         )
       } else {
-        textInput(ns("output_dir_fallback"), "Output directory", value = rv$selected_output_dir)
+        textInput(ns("output_dir_fallback"), "Output folder", value = rv$selected_output_dir)
       }
     })
 

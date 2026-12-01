@@ -52,27 +52,27 @@ data_import_ui <- function(id) {
                                  selected = "eq")),
             column(3, uiOutput(ns("filter_value_ui"))),
             column(3, div(style = "margin-top: 24px;", 
-                         stk_action_button(ns("filter_add"), "Add filter", role = "primary")))
+                         stk_action_button(ns("filter_add"), "Add Filter", role = "primary")))
           ),
           uiOutput(ns("active_filters_ui")),
           fluidRow(
             column(6, div(style = "margin-top: 8px;",
-                         stk_action_button(ns("filter_apply"), "Apply filters", role = "primary"))),
+                         stk_action_button(ns("filter_apply"), "Apply Filters", role = "primary"))),
             column(6, div(style = "margin-top: 8px;",
-                         stk_action_button(ns("filter_reset"), "Reset to original", role = "danger")))
+                         stk_action_button(ns("filter_reset"), "Reset to Original", role = "danger")))
           ),
           br(),
           textOutput(ns("subset_status"))
         ),
         stk_box(
-          title = "Map shapes to data",
+          title = "Map Shapes to Data",
           collapsible = TRUE,
           collapsed = TRUE,
           uiOutput(ns("id_col_ui")),
           uiOutput(ns("shape_dir_ui")),
           textOutput(ns("shape_dir_txt")),
           div(style = "margin: 6px 0;",
-              stk_action_button(ns("map_shapes_btn"), "Map shapes", role = "primary")
+              stk_action_button(ns("map_shapes_btn"), "Map Shapes", role = "primary")
           ),
           br(),
           verbatimTextOutput(ns("mapping_summary"))
@@ -90,12 +90,12 @@ data_import_ui <- function(id) {
           fluidRow(
             column(3, checkboxInput(ns("group_sort_ids"), "Sort IDs ascending", value = TRUE)),
             column(3, textInput(ns("group_default"), "Default fill (optional)", value = "")),
-            column(3, div(style = "margin-top: 24px;", stk_action_button(ns("group_add_rule"), "Add rule", role = "secondary"))),
-            column(3, div(style = "margin-top: 24px;", stk_action_button(ns("group_remove_rule"), "Remove last", role = "secondary")))
+            column(3, div(style = "margin-top: 24px;", stk_action_button(ns("group_add_rule"), "Add Rule", role = "secondary"))),
+            column(3, div(style = "margin-top: 24px;", stk_action_button(ns("group_remove_rule"), "Remove Last", role = "secondary")))
           ),
           uiOutput(ns("group_rules_ui")),
           fluidRow(
-            column(3, div(style = "margin-top: 8px;", stk_action_button(ns("group_apply"), "Apply rules", role = "primary"))),
+            column(3, div(style = "margin-top: 8px;", stk_action_button(ns("group_apply"), "Apply Rules", role = "primary"))),
             column(9, div(style = "margin-top: 14px;", textOutput(ns("group_status"))))
           )
         ),

@@ -3,7 +3,7 @@
 #' UI and server for generating a specimen shape panel from mapped shape data.
 #' Displays all specimens as outline shapes arranged in a figure grid,
 #' optionally coloured by a group column. Shapes must have been mapped to the
-#' data using the "Map shapes to data" feature in the Data Import module.
+#' data using the "Map Shapes to Data" feature in the Data Import module.
 #'
 #' @param id Module id
 #' @param data_reactive A reactive returning a data.frame that includes a
@@ -25,7 +25,7 @@ shape_panel_ui <- function(id) {
           collapsible = FALSE,
           helpText(
             "Generates a high-definition figure plate of all specimens with mapped shapes.",
-            "Use 'Map shapes to data' in the Data Import module first."
+            "Use 'Map Shapes to Data' in the Data Import module first."
           ),
           uiOutput(ns("status_ui")),
           hr(),
@@ -151,7 +151,7 @@ shape_panel_server <- function(id, data_reactive) {
       if (!"shape" %in% names(df)) {
         return(div(
           class = "alert alert-warning",
-          "No 'shape' column found. Use 'Map shapes to data' in the Data Import module."
+          "No 'shape' column found. Use 'Map Shapes to Data' in the Data Import module."
         ))
       }
       n_shapes <- sum(!sapply(df[["shape"]], is.null))

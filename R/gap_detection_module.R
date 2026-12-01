@@ -21,7 +21,7 @@ gap_detection_ui <- function(id) {
         
         # Data Input Box
         stk_box(
-          title = "1. Load PCA Data",
+          title = "Step 1: Load PCA Data",
           collapsible = TRUE,
           width = NULL,
           
@@ -61,7 +61,7 @@ gap_detection_ui <- function(id) {
         
         # Parameters Box
         stk_box(
-          title = "2. Configure Parameters",
+          title = "Step 2: Configure Parameters",
           collapsible = TRUE,
           collapsed = FALSE,
           width = NULL,
@@ -277,7 +277,7 @@ gap_detection_ui <- function(id) {
         
         # Execution Box
         stk_box(
-          title = "3. Run Analysis",
+          title = "Step 3: Run Analysis",
           status = "warning",
           collapsible = TRUE,
           width = NULL,

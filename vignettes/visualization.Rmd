@@ -20,14 +20,14 @@ is described below.
 
 Loads a table of scores and metadata (for example, the workbook written by
 *Run Analysis*) so the Statistics and Visualization tabs can use it. It can also map
-shape images to the rows of the table with *Map shapes to data* (see
+shape images to the rows of the table with *Map Shapes to Data* (see
 `map_shapes_to_data()`). The Shape Panel tab needs this mapping.
 
 ## Plotting
 
 Scatter plots of two or three variables, with optional grouping.
 
-- **Data mapping**: X and Y columns, optional Z column and 3D mode, an optional
+- **Data Mapping**: X and Y columns, optional Z column and 3D mode, an optional
   group column, and an optional gradient colour column. Additional 3D colouring
   modes can be added.
 - **Styling**: plot style (*Haug*, *inverted_Haug*, or *publication*), point size
@@ -71,7 +71,7 @@ Plots one numeric column, optionally split by a group column. The plot types are
 ## Shape Panel
 
 Generates a high-definition figure plate of all specimens with mapped shapes.
-Import the data and use *Map shapes to data* in *Data Import* first. Settings
+Import the data and use *Map Shapes to Data* in *Data Import* first. Settings
 include the number of columns in the grid, label size and visibility, panel
 spacing, shape border colour and width, fill transparency, and an export size
 with a resolution of 150, 300, or 600 DPI. Click *Generate Panel* to preview, and
@@ -81,7 +81,7 @@ with a resolution of 150, 300, or 600 DPI. Click *Generate Panel* to preview, an
 
 Runs the multi-panel overview plots (the same plots as `Haug_overview()`).
 
-- **Data mapping**: an optional group column and optional group values to include.
+- **Data Mapping**: an optional group column and optional group values to include.
 - **Plot style and sizes**: plot style, point size and shape, and title, axis label
   and tick sizes.
 - **Hulls and contours**: hull alpha, contour linewidth, and whether to show
