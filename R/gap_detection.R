@@ -41,7 +41,9 @@ utils::globalVariables(c("x", "y", "certainty", "group", "elevation"))
 #' @param domain_mode Analysis domain. Use "hull" to constrain analysis to the
 #'   (alpha/convex) hull of the observed points, or "full" to analyze the full
 #'   rectangular morphospace defined by the (buffered) PC axis ranges.
-#' @param hull_type Type of hull for domain constraint
+#' @param hull_type Type of hull for domain constraint: "convex" (default) or
+#'   "alpha". The alpha hull requires the suggested package 'alphahull'; if it
+#'   is not installed, a warning is issued and a convex hull is used.
 #' @param alpha_value Alpha parameter for alphahull
 #' @param hull_buffer Proportional buffer to add around hull
 #' @param use_parallel Use parallel processing
@@ -97,7 +99,7 @@ detect_morphospace_gaps <- function(pca_scores,
                                     pc_pairs = NULL,
                                     max_pcs = 4,
                                     domain_mode = c("hull", "full"),
-                                    hull_type = "alpha",
+                                    hull_type = "convex",
                                     alpha_value = NULL,
                                     hull_buffer = 0.05,
                                     use_parallel = FALSE,
@@ -199,7 +201,8 @@ detect_morphospace_gaps <- function(pca_scores,
   # Check required packages
   if (domain_mode == "hull" && hull_type == "alpha") {
     if (!requireNamespace("alphahull", quietly = TRUE)) {
-      warning("Package 'alphahull' not available. Falling back to convex hull.")
+      warning("Package 'alphahull' not available. Falling back to convex hull. ",
+              "Install with: install.packages('alphahull')")
       hull_type <- "convex"
     }
   }

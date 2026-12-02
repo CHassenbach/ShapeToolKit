@@ -15,7 +15,7 @@
 #' @param x A \code{list} or a \code{matrix} of coordinates or a \code{Out} object
 #' @param nb.h \code{integer}. The number of harmonics to use. If missing, 12 is used on shapes;
 #' 99 percent of harmonic power on Out objects, both with messages. Automatic
-#' calibration uses all outlines and at most 100 harmonics, limited further by
+#' calibration uses all outlines and at most 50 harmonics, limited further by
 #' the shortest outline. The 99 percent criterion is relative to that ceiling,
 #' excluding the first harmonic.
 #' @param smooth.it \code{integer}. The number of smoothing iterations to
@@ -70,8 +70,8 @@
 #' by far the most time consuming (and less reproducible) but possibly the best one too
 #' when alignment is too tricky to automate.
 #' You can also try Procrustes alignment (see \code{fgProcrustes}) through their calliper
-#' length (see \code{\link{coo_aligncalliper}}), etc. You should also make the first
-#' point homologous either with \code{\link{coo_slide}} or \code{\link{coo_slidedirection}}
+#' length (see \code{coo_aligncalliper}), etc. You should also make the first
+#' point homologous either with \code{coo_slide} or \code{coo_slidedirection}
 #' to minimize any subsequent problems.
 #'
 #' I will dedicate (some day) a vignette or a paper to this problem.
@@ -151,7 +151,7 @@ efourier.Out <- function(x, nb.h, smooth.it = 0, norm = TRUE, start = FALSE, ...
   Out %<>% verify()
   q <- floor(min(coo_nb(Out)/2))-1
   if (missing(nb.h)) {
-    calibration_max <- min(100L, q)
+    calibration_max <- min(50L, q)
     if (.is_verbose())
       message("Calibrating harmonic power across ", length(Out$coo),
               " outlines (maximum ", calibration_max, " harmonics)")

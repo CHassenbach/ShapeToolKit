@@ -21,7 +21,7 @@ detect_morphospace_gaps(
   pc_pairs = NULL,
   max_pcs = 4,
   domain_mode = c("hull", "full"),
-  hull_type = "alpha",
+  hull_type = "convex",
   alpha_value = NULL,
   hull_buffer = 0.05,
   use_parallel = FALSE,
@@ -88,7 +88,9 @@ comparability.}
 (alpha/convex) hull of the observed points, or "full" to analyze the full
 rectangular morphospace defined by the (buffered) PC axis ranges.}
 
-\item{hull_type}{Type of hull for domain constraint}
+\item{hull_type}{Type of hull for domain constraint: "convex" (default) or
+"alpha". The alpha hull requires the suggested package 'alphahull'; if it
+is not installed, a warning is issued and a convex hull is used.}
 
 \item{alpha_value}{Alpha parameter for alphahull}
 

@@ -603,7 +603,7 @@ Haug_overview <- function(data,
       dplyr::select(dplyr::all_of(c(group_col, cols))) %>%
       tidyr::pivot_longer(cols = dplyr::all_of(cols), names_to = "column", values_to = "value")
     
-    ggplot2::ggplot(data_long, ggplot2::aes_string(x = "column", y = "value", fill = group_col)) +
+    ggplot2::ggplot(data_long, ggplot2::aes(x = .data$column, y = .data$value, fill = .data[[group_col]])) +
       ggplot2::geom_boxplot() +
       ggplot2::theme_minimal() +
       ggplot2::labs(

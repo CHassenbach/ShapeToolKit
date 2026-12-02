@@ -1,0 +1,88 @@
+---
+title: "Image Processing"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Image Processing}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The **1. Image Processing** section of the app prepares images before shape
+analysis. It has four tabs: *Convert & Resize*, *Split / Cut Images*,
+*Complete Halved Shapes*, and *Morph Shapes*.
+
+Launch the app with:
+
+```{r launch, eval = FALSE}
+library(ShapeToolKit)
+run_shape_app()
+```
+
+## Convert & Resize
+
+Converts images to a common format and size.
+
+- **Output format**: JPG (default), PNG, or BMP.
+- **Target width** (default 800) and **target height** (default 600), in pixels.
+- **Padding** (default 10 pixels).
+- **JPEG quality** (default 95).
+- **Overwrite existing outputs** (default off). Existing files are kept unless
+  you turn this on.
+
+The same conversion is available from R through `convert_png_to_jpg()` and
+`convert_png_to_image()`. See their help pages for the argument lists.
+
+## Split / Cut Images
+
+Works on a folder of images. Choose one of two operations:
+
+- **Split into parts**: divides each image vertically (left / right) or
+  horizontally (top / bottom) at a split position, given relative to the image
+  width or height. You can mirror the first part, the second part, both, or
+  neither. Suffixes for the output files can be set, or left blank for
+  automatic names.
+- **Cut and keep one side**: keeps the right half, the left half, or both
+  halves, with an optional offset from the centre (as a percentage of width).
+
+Output options are the format (same as input, PNG, or JPG), the JPEG quality
+(default 90), and whether to overwrite existing outputs (default off).
+
+The R equivalents are `split_image()` and `cut_image_right_half()`.
+
+## Complete Halved Shapes
+
+Reconstructs a full outline from one half of a shape by mirroring it, so that
+a half-specimen can be analysed as a whole. Options:
+
+- Fill holes (default off).
+- Blend the seam (default off).
+- Auto-align (default on).
+- Crop white margins (default on).
+- Preserve transparency (default on).
+
+The R equivalent is `complete_halved_shape()`.
+
+## Morph Shapes
+
+Splits one image into two halves and generates a morphing sequence between
+them. Typical steps:
+
+1. Upload a JPG image. Images need enough padding (at least 30 pixels is
+   recommended) around the shape.
+2. Choose the split direction (vertical or horizontal), the split position
+   (0 to 1), and which part to mirror (first or second part).
+3. Set the number of morphing steps and the binary threshold (0 to 1).
+4. Choose an output subfolder name and run *Split & Morph Image*.
+5. Use the preview slider to step through the morphed frames.
+
+The R equivalent is `morph_shapes()`. See `?morph_shapes` for the morphing
+method and step arguments.
+
+## Required packages
+
+The image tabs use `magick`, and morphing uses `imager`. Both are listed in the
+package `Imports`, so installing ShapeToolKit installs them.

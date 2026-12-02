@@ -4,12 +4,15 @@
 \alias{plotting_server}
 \title{Plotting Module Server}
 \usage{
-plotting_server(id, data_reactive)
+plotting_server(id, data_reactive, store = NULL)
 }
 \arguments{
 \item{id}{Module id}
 
 \item{data_reactive}{A reactive function returning a data.frame from Data Import}
+
+\item{store}{Optional per-session shared store (a `reactiveValues` object). When
+`store$model_dir` is set, the PCA model is loaded from that folder.}
 }
 \description{
 Server counterpart for the Plotting Module.

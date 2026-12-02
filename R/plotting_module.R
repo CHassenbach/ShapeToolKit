@@ -14,11 +14,8 @@ plotting_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Data mapping",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
+        stk_box(
+          title = "Data Mapping",
           collapsible = FALSE,
           selectInput(ns("x_col"), "X column", choices = NULL),
           selectInput(ns("y_col"), "Y column", choices = NULL),
@@ -40,9 +37,9 @@ plotting_ui <- function(id) {
         ),
         conditionalPanel(
           condition = sprintf("input['%s'] == true", ns("mode_3d")),
-          box(
+          stk_box(
             title = "3D Specimen Viewer",
-            status = "info", solidHeader = TRUE, width = 12,
+            status = "info",
             collapsible = TRUE, collapsed = FALSE,
             checkboxInput(ns("specimen_viewer"), "Enable specimen details on click", value = FALSE),
             helpText("Uses mapped specimen shapes, not reconstruction. Shapes, details and the Equal Earth location map work offline in the HTML export."),
@@ -61,11 +58,8 @@ plotting_ui <- function(id) {
             )
           )
         ),
-        box(
+        stk_box(
           title = "Styling",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           selectInput(ns("plot_style"), "Plot style", choices = c("Haug", "inverted_Haug", "publication"), selected = "Haug"),
@@ -99,11 +93,8 @@ plotting_ui <- function(id) {
           numericInput(ns("tick_length"), "Tick length (npc)", value = 0.005, min = 0, step = 0.001),
           numericInput(ns("tick_margin"), "Tick margin", value = 0.05, min = 0, step = 0.01)
         ),
-        box(
+        stk_box(
           title = "Axis & Aspect",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           selectInput(
@@ -118,11 +109,8 @@ plotting_ui <- function(id) {
             selected = "auto"
           )
         ),
-        box(
+        stk_box(
           title = "Features - Hulls",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("hulls_show"), "Show hulls", value = FALSE),
@@ -134,11 +122,8 @@ plotting_ui <- function(id) {
           uiOutput(ns("hull_group_linetype_inputs")),
           uiOutput(ns("hull_group_linewidth_inputs"))
         ),
-        box(
+        stk_box(
           title = "Features - Centroids & Ellipses",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           conditionalPanel(
@@ -176,11 +161,8 @@ plotting_ui <- function(id) {
             uiOutput(ns("summary_group_color_pickers"))
           )
         ),
-        box(
+        stk_box(
           title = "Features - 3D Hull",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           conditionalPanel(
@@ -225,11 +207,8 @@ plotting_ui <- function(id) {
             helpText("Enable 3D Mode in Data Mapping to configure 3D hull options.")
           )
         ),
-        box(
+        stk_box(
           title = "Features - Contours",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("contours_show"), "Show contours", value = FALSE),
@@ -237,11 +216,8 @@ plotting_ui <- function(id) {
           uiOutput(ns("contour_group_color_pickers")),
           numericInput(ns("contour_linewidth"), "Contour linewidth", value = 0.5, min = 0, step = 0.1)
         ),
-        box(
-          title = "Features - Shape overlays",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
+        stk_box(
+          title = "Features - Shape Overlays",
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("shapes_show"), "Overlay shapes (requires 'shape' column)", value = FALSE),
@@ -255,11 +231,8 @@ plotting_ui <- function(id) {
           numericInput(ns("shape_x_adjust"), "Shape x adjust", value = 0, step = 0.01),
           numericInput(ns("shape_y_adjust"), "Shape y adjust", value = 0, step = 0.01)
         ),
-        box(
+        stk_box(
           title = "Features - Gap Overlay",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("gaps_show"), "Show morphospace gaps", value = FALSE),
@@ -378,11 +351,8 @@ plotting_ui <- function(id) {
             uiOutput(ns("gap_status_ui"))
           )
         ),
-        box(
+        stk_box(
           title = "Features - Gap Comparison",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("gap_compare_show"), "Compare two gap analyses", value = FALSE),
@@ -434,11 +404,8 @@ plotting_ui <- function(id) {
             uiOutput(ns("gap_compare_status_ui"))
           )
         ),
-        box(
+        stk_box(
           title = "Features - 3D Gap Surfaces",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           conditionalPanel(
@@ -481,11 +448,8 @@ plotting_ui <- function(id) {
             helpText("Enable 3D Mode in Data Mapping to configure 3D gap surface options.")
           )
         ),
-        box(
+        stk_box(
           title = "Labels",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           textInput(ns("title"), "Plot title", value = NULL, placeholder = "Optional title"),
@@ -502,11 +466,8 @@ plotting_ui <- function(id) {
           numericInput(ns("plot_margin_top"), "Plot top padding (lines)", value = 1.5, min = 0, step = 0.5),
           numericInput(ns("preview_height"), "Preview height (px)", value = 600, min = 200, step = 50)
         ),
-        box(
+        stk_box(
           title = "Export",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           textInput(ns("export_filename"), "Filename (without extension)", value = "shape_plot_output"),
@@ -527,18 +488,15 @@ plotting_ui <- function(id) {
             tags$p(style = "margin-top: 8px; margin-bottom: 0; font-style: italic;",
                   "Tip: SVG exports from RStudio preserve individual plot elements for editing in vector graphics software!")
           ),
-          downloadButton(ns("download_plot"), "Download ggplot (.rds)", class = "btn-primary")
+          stk_download_button(ns("download_plot"), "Download ggplot (.rds)")
         ),
         conditionalPanel(
           condition = sprintf("input['%s'] == true", ns("mode_3d")),
-          box(
+          stk_box(
             title = "3D Rotation Video",
-            status = "primary",
-            solidHeader = TRUE,
-            width = 12,
             collapsible = TRUE,
             collapsed = TRUE,
-            helpText("Rotate the 3D plot through a full 360° and export as an MP4 video. Requires the 'av' package and plotly's kaleido/orca renderer."),
+            helpText("Rotate the 3D plot through a full 360 degrees and export as an MP4 video. Requires the optional packages 'av', 'webshot2', and 'chromote', Pandoc, and a Chromium-based browser (Chrome or Edge)."),
             selectInput(
               ns("rotation_axis"),
               "Rotation axis",
@@ -575,16 +533,14 @@ plotting_ui <- function(id) {
             tags$br(),
             checkboxInput(ns("rotation_export_gif"), "Also export as animated GIF", value = TRUE),
             tags$br(),
-            actionButton(ns("generate_rotation_video"), "Generate Video", class = "btn-warning", icon = icon("film")),
+            stk_action_button(ns("generate_rotation_video"), "Generate Video", role = "primary", icon = icon("film")),
             tags$br(), tags$br(),
             uiOutput(ns("rotation_video_status"))
           )
         ),
-        box(
+        stk_box(
           title = "Interactive Mode",
           status = "warning",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           conditionalPanel(
@@ -603,7 +559,7 @@ plotting_ui <- function(id) {
             tags$strong("Manual PCA Model Selection:"),
             uiOutput(ns("pca_model_file_ui")),
             helpText("Select any of the PCA model CSV files (rotation, center, or sdev). The other files will be loaded automatically from the same directory."),
-            actionButton(ns("load_pca_model_btn"), "Load PCA Model", class = "btn-primary"),
+            stk_action_button(ns("load_pca_model_btn"), "Load PCA Model", role = "secondary"),
             hr(),
             uiOutput(ns("pca_model_status")),
             hr(),
@@ -611,29 +567,25 @@ plotting_ui <- function(id) {
           )
         ),
         div(style = "margin: 10px 0;",
-            actionButton(ns("render"), "Render plot", class = "btn-success btn-lg")
+            stk_action_button(ns("render"), "Render Plot", role = "primary")
         ),
         conditionalPanel(
           condition = sprintf("input['%s'] == true", ns("interactive_mode")),
           div(style = "margin: 10px 0;",
-              actionButton(ns("open_interactive_window"), "Open Interactive Plot in New Window", 
-                          class = "btn-info btn-lg", icon = icon("external-link-alt"))
+              stk_action_button(ns("open_interactive_window"), "Open Interactive Plot in New Window",
+                                role = "secondary", icon = icon("external-link-alt"))
           ),
-          box(
+          stk_box(
             title = "Interactive Plot",
             status = "info",
-            solidHeader = TRUE,
-            width = 12,
             collapsible = FALSE,
             plotly::plotlyOutput(ns("interactive_plot"), height = 600),
             br(),
             verbatimTextOutput(ns("messages"))
           ),
-          box(
+          stk_box(
             title = "Shape Preview",
             status = "info",
-            solidHeader = TRUE,
-            width = 12,
             collapsible = TRUE,
             collapsed = FALSE,
             helpText("Click on the plot to see shapes. Points show actual data, clicking empty space shows reconstructed hypothetical shapes."),
@@ -643,11 +595,9 @@ plotting_ui <- function(id) {
         ),
         conditionalPanel(
           condition = sprintf("input['%s'] == false && input['%s'] !== 'surface_3d' && input['%s'] == false", ns("interactive_mode"), ns("gap_display_mode"), ns("mode_3d")),
-          box(
+          stk_box(
             title = "Plot",
             status = "info",
-            solidHeader = TRUE,
-            width = 12,
             collapsible = FALSE,
             uiOutput(ns("plot_ui")),
             br(),
@@ -656,11 +606,9 @@ plotting_ui <- function(id) {
         ),
         conditionalPanel(
           condition = sprintf("input['%s'] == false && input['%s'] == true", ns("interactive_mode"), ns("mode_3d")),
-          box(
+          stk_box(
             title = "3D Scatter Plot",
             status = "info",
-            solidHeader = TRUE,
-            width = 12,
             collapsible = FALSE,
             plotly::plotlyOutput(ns("plot_3d"), height = "600px"),
             br(),
@@ -680,16 +628,14 @@ plotting_ui <- function(id) {
             textOutput(ns("html_export_dir_display"), inline = TRUE),
             br(), br(),
             textInput(ns("html_export_filename"), "HTML filename (without extension)", value = "interactive_3d_plot"),
-            actionButton(ns("export_html_3d"), "Export as Interactive HTML", class = "btn-info", icon = icon("globe"))
+            stk_action_button(ns("export_html_3d"), "Export as Interactive HTML", role = "primary", icon = icon("globe"))
           )
         ),
         conditionalPanel(
           condition = sprintf("input['%s'] == false && input['%s'] === 'surface_3d'", ns("interactive_mode"), ns("gap_display_mode")),
-          box(
+          stk_box(
             title = "Topographic 3D Surface",
             status = "info",
-            solidHeader = TRUE,
-            width = 12,
             collapsible = FALSE,
             helpText("3D surface of gap elevation (mountains = occupied morphospace, valleys = gaps)."),
             plotly::plotlyOutput(ns("topo_3d_plot"), height = "600px"),
@@ -700,11 +646,9 @@ plotting_ui <- function(id) {
       ),
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Legend / Info",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = FALSE,
           helpText("Summary of what is currently displayed in the plot."),
@@ -721,8 +665,10 @@ plotting_ui <- function(id) {
 #'
 #' @param id Module id
 #' @param data_reactive A reactive function returning a data.frame from Data Import
+#' @param store Optional per-session shared store (a `reactiveValues` object). When
+#'   `store$model_dir` is set, the PCA model is loaded from that folder.
 #' @export
-plotting_server <- function(id, data_reactive) {
+plotting_server <- function(id, data_reactive, store = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
@@ -733,15 +679,10 @@ plotting_server <- function(id, data_reactive) {
       a
     }
 
-    # Ensure colourpicker is available (auto-install quietly like other modules)
+    # Ensure colourpicker is available
     colourpicker_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("colourpicker", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("colourpicker", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("colourpicker", quietly = TRUE)
-      }
-      colourpicker_ready(isTRUE(ready))
+      colourpicker_ready(requireNamespace("colourpicker", quietly = TRUE))
     })
 
     # Reactive values for interactive mode
@@ -751,6 +692,15 @@ plotting_server <- function(id, data_reactive) {
     hover_shape_coords <- reactiveVal(NULL)
     hover_point_info <- reactiveVal(NULL)
     pca_model_file_path <- reactiveVal("")
+
+    # Load the PCA model published by Shape Analysis into this session's store
+    if (!is.null(store)) {
+      observeEvent(store$model_dir, {
+        req(store$model_dir)
+        model <- load_pca_model_for_plotting(store$model_dir)
+        if (!is.null(model)) pca_model(model)
+      })
+    }
     observe({
       if (isTRUE(input$mode_3d) && isTRUE(input$specimen_viewer) && isTRUE(input$interactive_mode)) {
         updateCheckboxInput(session, "interactive_mode", value = FALSE)
@@ -763,37 +713,18 @@ plotting_server <- function(id, data_reactive) {
     # Reactive value for gap comparison (fixed at 2 files)
     gap_compare_results_list <- reactiveVal(list())
     
-    # Auto-install av, webshot2 and chromote for rotation video export
-    rotation_deps_ready <- reactiveVal(FALSE)
-    observe({
-      pkgs <- c("av", "webshot2", "chromote", "htmlwidgets")
-      missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
-      if (length(missing) > 0) {
-        try(install.packages(missing, repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-      }
-      rotation_deps_ready(all(vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)))
-    })
-
     rotation_out_dir <- reactiveVal(normalizePath(getwd(), winslash = "/"))
     html_export_dir  <- reactiveVal(normalizePath(getwd(), winslash = "/"))
 
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) roots <- c(`C:` = "C:/", roots)
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      shinyFiles::shinyDirChoose(input, id = "rotation_out_dir_btn", roots = roots, session = session)
-      shinyFiles::shinyDirChoose(input, id = "html_export_dir_btn",  roots = roots, session = session)
+      shinyFiles::shinyDirChoose(input, id = "rotation_out_dir_btn", roots = stk_file_roots(), session = session)
+      shinyFiles::shinyDirChoose(input, id = "html_export_dir_btn",  roots = stk_file_roots(), session = session)
     })
 
     observeEvent(input$rotation_out_dir_btn, {
       req(shinyfiles_ready())
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) roots <- c(`C:` = "C:/", roots)
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      sel <- try(shinyFiles::parseDirPath(roots, input$rotation_out_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$rotation_out_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0 && nzchar(sel)) {
         rotation_out_dir(normalizePath(as.character(sel), winslash = "/"))
       }
@@ -801,11 +732,7 @@ plotting_server <- function(id, data_reactive) {
 
     observeEvent(input$html_export_dir_btn, {
       req(shinyfiles_ready())
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) roots <- c()
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) roots <- c(`C:` = "C:/", roots)
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      sel <- try(shinyFiles::parseDirPath(roots, input$html_export_dir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$html_export_dir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0 && nzchar(sel)) {
         html_export_dir(normalizePath(as.character(sel), winslash = "/"))
       }
@@ -817,12 +744,7 @@ plotting_server <- function(id, data_reactive) {
     # Check for shinyFiles availability
     shinyfiles_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
     
     # PCA model file chooser UI
@@ -850,20 +772,10 @@ plotting_server <- function(id, data_reactive) {
     # Setup file chooser for PCA model
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
       shinyFiles::shinyFileChoose(
         input, 
         id = "pca_model_file_btn", 
-        roots = roots, 
+        roots = stk_file_roots(), 
         session = session,
         filetypes = c("csv", "CSV")
       )
@@ -873,16 +785,7 @@ plotting_server <- function(id, data_reactive) {
     observeEvent(input$pca_model_file_btn, {
       req(shinyfiles_ready())
       
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      
-      sel <- try(shinyFiles::parseFilePaths(roots, input$pca_model_file_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseFilePaths(stk_file_roots(), input$pca_model_file_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && nrow(sel) > 0) {
         pca_model_file_path(as.character(sel$datapath[1]))
       }
@@ -909,12 +812,12 @@ plotting_server <- function(id, data_reactive) {
       path <- pca_model_file_path()
       
       if (is.null(path) || !nzchar(path)) {
-        showNotification("Please select a PCA model file first.", type = "warning", duration = 5)
+        stk_notify("Please select a PCA model file first.", type = "warning")
         return()
       }
       
       if (!file.exists(path)) {
-        showNotification(paste("File not found:", path), type = "error", duration = 5)
+        stk_notify(paste("File not found:", path), type = "error")
         return()
       }
       
@@ -924,13 +827,13 @@ plotting_server <- function(id, data_reactive) {
         
         if (!is.null(model)) {
           pca_model(model)
-          showNotification("PCA model loaded successfully!", type = "message", duration = 3)
+          stk_notify("PCA model loaded successfully!", type = "message")
         } else {
-          showNotification("Failed to load PCA model. Check that CSV files exist in the same directory.", 
-                         type = "error", duration = 5)
+          stk_notify("Failed to load PCA model. Check that CSV files exist in the same directory.", 
+                         type = "error")
         }
       }, error = function(e) {
-        showNotification(paste("Error loading PCA model:", e$message), type = "error", duration = 5)
+        stk_notify(paste("Error loading PCA model:", e$message), type = "error")
       })
     })
     
@@ -997,10 +900,9 @@ plotting_server <- function(id, data_reactive) {
         
         # Validate it's a morphospace_gaps object
         if (!inherits(results, "morphospace_gaps")) {
-          showNotification(
+          stk_notify(
             "Invalid file format. Please select a gap detection results file (.rds)",
-            type = "error",
-            duration = 5
+            type = "error"
           )
           gap_results(NULL)
           return()
@@ -1008,18 +910,16 @@ plotting_server <- function(id, data_reactive) {
         
         gap_results(results)
         
-        showNotification(
+        stk_notify(
           sprintf("Loaded gap results: %d PC pairs, %d gap regions",
                  length(results$results), nrow(results$summary_table)),
-          type = "message",
-          duration = 5
+          type = "message"
         )
         
       }, error = function(e) {
-        showNotification(
+        stk_notify(
           paste("Error loading gap results:", e$message),
-          type = "error",
-          duration = 8
+          type = "error"
         )
         gap_results(NULL)
       })
@@ -1173,7 +1073,7 @@ plotting_server <- function(id, data_reactive) {
       }
     })
 
-    # ── Gap Comparison: two fixed file slots ────────────────────────────────────
+    # -- Gap Comparison: two fixed file slots ------------------------------------
     output$gap_compare_files_ui <- renderUI({
       tagList(
         fluidRow(
@@ -1197,9 +1097,9 @@ plotting_server <- function(id, data_reactive) {
           tryCatch({
             res <- readRDS(file_path)
             if (!inherits(res, "morphospace_gaps")) {
-              showNotification(
+              stk_notify(
                 paste0("File ", ii, ": Not a valid gap results object (.rds)."),
-                type = "error", duration = 5
+                type = "error"
               )
               return()
             }
@@ -1207,15 +1107,15 @@ plotting_server <- function(id, data_reactive) {
             current <- gap_compare_results_list()
             current[[as.character(ii)]] <- list(results = res, label = lbl, slot = ii)
             gap_compare_results_list(current)
-            showNotification(
+            stk_notify(
               sprintf("Loaded '%s': %d PC pair(s), %d gap region(s).",
                       lbl, length(res$results), nrow(res$summary_table)),
-              type = "message", duration = 5
+              type = "message"
             )
           }, error = function(e) {
-            showNotification(
+            stk_notify(
               paste0("Error loading file ", ii, ": ", conditionMessage(e)),
-              type = "error", duration = 8
+              type = "error"
             )
           })
         })
@@ -1354,34 +1254,7 @@ plotting_server <- function(id, data_reactive) {
       gcol <- input$group_col
       if (is.null(gcol) || gcol == "" || !gcol %in% names(df)) return(NULL)
       groups <- if (!is.null(input$group_vals) && length(input$group_vals)) input$group_vals else unique(df[[gcol]])
-      choices <- c(
-        "0: Square open" = 0,
-        "1: Circle open" = 1,
-        "2: Triangle up open" = 2,
-        "3: Plus" = 3,
-        "4: Cross" = 4,
-        "5: Diamond open" = 5,
-        "6: Triangle down open" = 6,
-        "7: Square cross" = 7,
-        "8: Star" = 8,
-        "9: Diamond plus" = 9,
-        "10: Circle plus" = 10,
-        "11: Triangles up/down" = 11,
-        "12: Square plus" = 12,
-        "13: Circle cross" = 13,
-        "14: Triangle square" = 14,
-        "15: Square filled" = 15,
-        "16: Circle solid" = 16,
-        "17: Triangle up solid" = 17,
-        "18: Diamond solid" = 18,
-        "19: Circle solid (small)" = 19,
-        "20: Circle dot" = 20,
-        "21: Circle filled" = 21,
-        "22: Square filled" = 22,
-        "23: Diamond filled" = 23,
-        "24: Triangle up filled" = 24,
-        "25: Triangle down filled" = 25
-      )
+      choices <- stk_point_shape_choices()
       safe_id <- function(x) gsub("[^A-Za-z0-9_]", "_", as.character(x))
       picker_list <- lapply(groups, function(g) {
         selectInput(ns(paste0("point_shape_", safe_id(g))), paste0("Point shape: ", g), choices = choices, selected = 21)
@@ -1640,14 +1513,14 @@ plotting_server <- function(id, data_reactive) {
     observeEvent(input$render, {
       df <- data_reactive()
       if (is.null(df) || !is.data.frame(df) || nrow(df) == 0) {
-        showNotification("No data available. Please import an Excel file in the Data Import tab.", type = "warning")
+        stk_notify("No data available. Please import an Excel file in the Data Import tab.", type = "warning")
         return()
       }
 
       # Validate mappings
       x_col <- input$x_col; y_col <- input$y_col
       if (is.null(x_col) || !nzchar(x_col) || is.null(y_col) || !nzchar(y_col)) {
-        showNotification("Please select X and Y columns.", type = "warning"); return()
+        stk_notify("Please select X and Y columns.", type = "warning"); return()
       }
 
       # Resolve Z column for 3D mode
@@ -1656,7 +1529,7 @@ plotting_server <- function(id, data_reactive) {
         if (!is.null(zc) && nzchar(zc) && zc %in% names(df)) zc else NULL
       } else NULL
       if (isTRUE(input$mode_3d) && is.null(z_col_val)) {
-        showNotification("3D Mode is on but no valid Z column selected.", type = "warning")
+        stk_notify("3D Mode is on but no valid Z column selected.", type = "warning")
         return()
       }
 
@@ -1942,8 +1815,8 @@ plotting_server <- function(id, data_reactive) {
         )
       }, error = function(e) {
         messages(paste0("Error: ", conditionMessage(e)))
-        showNotification(paste("Plot rendering failed:", conditionMessage(e)),
-                         type = "error", duration = 10)
+        stk_notify(paste("Plot rendering failed:", conditionMessage(e)),
+                         type = "error")
         NULL
       })
       
@@ -2609,14 +2482,14 @@ plotting_server <- function(id, data_reactive) {
       p <- plot_obj()
       
       if (is.null(p)) {
-        showNotification("Please render the plot first by clicking 'Render plot'.", 
-                        type = "warning", duration = 5)
+        stk_notify("Please render the plot first by clicking 'Render plot'.", 
+                        type = "warning")
         return()
       }
       
       if (!inherits(p, "plotly")) {
-        showNotification("Interactive mode must be enabled to open in a new window.", 
-                        type = "warning", duration = 5)
+        stk_notify("Interactive mode must be enabled to open in a new window.", 
+                        type = "warning")
         return()
       }
       
@@ -2816,13 +2689,17 @@ plotting_server <- function(id, data_reactive) {
 
     # Rotation video status UI
     output$rotation_video_status <- renderUI({
+      input$generate_rotation_video
       p <- plot_obj()
       if (is.null(p) || !inherits(p, "plotly")) {
         helpText("Render a 3D plot first before generating the rotation video.")
-      } else if (!isTRUE(rotation_deps_ready())) {
-        tags$span(style = "color:orange;", "Installing required packages (av, webshot2, chromote) — please wait…")
       } else {
-        tags$span(style = "color:green;", "Ready to generate video.")
+        dependency_message <- .rotation_video_dependency_message()
+        if (!is.null(dependency_message)) {
+          tags$span(style = "color:orange;", dependency_message)
+        } else {
+          tags$span(style = "color:green;", "Packages available. A Chromium-based browser and Pandoc are also required.")
+        }
       }
     })
 
@@ -2830,10 +2707,12 @@ plotting_server <- function(id, data_reactive) {
     observeEvent(input$generate_rotation_video, {
       p <- plot_obj()
       if (is.null(p) || !inherits(p, "plotly")) {
-        showNotification("No 3D plot rendered. Render a 3D plot first.", type = "error"); return()
+        stk_notify("No 3D plot rendered. Render a 3D plot first.", type = "error"); return()
       }
-      if (!isTRUE(rotation_deps_ready())) {
-        showNotification("Required packages are still installing. Please wait and try again.", type = "warning"); return()
+      dependency_message <- .rotation_video_dependency_message()
+      if (!is.null(dependency_message)) {
+        stk_notify(dependency_message, type = "error")
+        return()
       }
 
       stem    <- input$rotation_filename %||% "rotation_video"
@@ -2841,7 +2720,7 @@ plotting_server <- function(id, data_reactive) {
       out_dir <- rotation_out_dir()
 
       if (!dir.exists(out_dir)) {
-        showNotification(paste("Output folder does not exist:", out_dir), type = "error"); return()
+        stk_notify(paste("Output folder does not exist:", out_dir), type = "error"); return()
       }
 
       frames_dir <- file.path(out_dir, paste0(stem, "_frames"))
@@ -2854,7 +2733,7 @@ plotting_server <- function(id, data_reactive) {
       eye_r    <- max(0.1, as.numeric(input$rotation_eye_r  %||% 2.5))
       axis     <- input$rotation_axis %||% "azimuth"
 
-      showNotification(paste0("Generating ", n_frames, " frames…"), id = "rot_progress", duration = NULL, type = "message")
+      stk_notify(paste0("Generating ", n_frames, " frames..."), id = "rot_progress", duration = NULL, type = "message")
 
       tryCatch({
         withProgress(message = "Rendering rotation video", value = 0, {
@@ -2878,13 +2757,13 @@ plotting_server <- function(id, data_reactive) {
         gif_note <- if (isTRUE(input$rotation_export_gif)) {
           paste0("\nGIF saved to: ", sub("\\.mp4$", ".gif", out_file))
         } else ""
-        showNotification(
+        stk_notify(
           paste0("Video saved to: ", out_file, gif_note, "\nFrames in: ", frames_dir),
-          type = "message", duration = 8
+          type = "message"
         )
       }, error = function(e) {
         removeNotification("rot_progress")
-        showNotification(paste("Video generation failed:", e$message), type = "error", duration = 10)
+        stk_notify(paste("Video generation failed:", e$message), type = "error")
       })
     })
 
@@ -2892,11 +2771,11 @@ plotting_server <- function(id, data_reactive) {
     observeEvent(input$export_html_3d, {
       p <- plot_obj()
       if (is.null(p) || !inherits(p, "plotly")) {
-        showNotification("No 3D plot rendered. Render a 3D plot first.", type = "error"); return()
+        stk_notify("No 3D plot rendered. Render a 3D plot first.", type = "error"); return()
       }
       out_dir <- html_export_dir()
       if (!dir.exists(out_dir)) {
-        showNotification(paste("Export folder does not exist:", out_dir), type = "error"); return()
+        stk_notify(paste("Export folder does not exist:", out_dir), type = "error"); return()
       }
       stem     <- input$html_export_filename %||% "interactive_3d_plot"
       if (!nzchar(stem)) stem <- "interactive_3d_plot"
@@ -2904,9 +2783,9 @@ plotting_server <- function(id, data_reactive) {
       tryCatch({
         .save_interactive_html(p, file = out_file,
                                selfcontained = input$html_export_selfcontained %||% TRUE)
-        showNotification(paste0("HTML saved to: ", out_file), type = "message", duration = 6)
+        stk_notify(paste0("HTML saved to: ", out_file), type = "message")
       }, error = function(e) {
-        showNotification(paste("HTML export failed:", e$message), type = "error", duration = 10)
+        stk_notify(paste("HTML export failed:", e$message), type = "error")
       })
     })
 
@@ -2916,7 +2795,21 @@ plotting_server <- function(id, data_reactive) {
   })
 }
 
-# ── Rotation video helpers ────────────────────────────────────────────────────
+# -- Rotation video helpers ----------------------------------------------------
+
+.rotation_video_dependency_message <- function() {
+  packages <- c("av", "webshot2", "chromote")
+  missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(missing) == 0L) return(NULL)
+
+  paste0(
+    "Rotation video export requires optional packages: ",
+    paste(missing, collapse = ", "),
+    ". Install them with install.packages(c(",
+    paste(sprintf('"%s"', missing), collapse = ", "),
+    ")). Packages are not installed automatically."
+  )
+}
 
 #' Detect a Chromium-based browser and set CHROMOTE_CHROME if needed
 #' @keywords internal
@@ -2957,11 +2850,11 @@ plotting_server <- function(id, data_reactive) {
 #'
 #' Renders \code{n_frames} static PNG snapshots of \code{plot} while rotating
 #' the camera, then stitches them into an MP4 with \pkg{av}.
-#' Frame capture uses \pkg{webshot2} (headless Chrome) — no Python required.
+#' Frame capture uses \pkg{webshot2} (headless Chrome) - no Python required.
 #'
 #' @param plot      A plotly scatter3d object.
 #' @param out_file  Destination file path (should end in \code{.mp4}).
-#' @param n_frames  Number of frames (full 360° rotation).
+#' @param n_frames  Number of frames (full 360 degrees rotation).
 #' @param fps       Frames per second in the output video.
 #' @param width     Frame width in pixels.
 #' @param height    Frame height in pixels.
@@ -2976,6 +2869,11 @@ plotting_server <- function(id, data_reactive) {
                                       eye_r = 2.5, axis = "azimuth",
                                       export_gif = FALSE,
                                       progress_cb = NULL) {
+  dependency_message <- .rotation_video_dependency_message()
+  if (!is.null(dependency_message)) {
+    stop(dependency_message, call. = FALSE)
+  }
+
   use_tmp <- is.null(frames_dir)
   if (use_tmp) {
     frames_dir <- tempfile("rotation_frames_")
@@ -3051,6 +2949,14 @@ plotting_server <- function(id, data_reactive) {
   }
 
   invisible(out_file)
+}
+
+#' Colourbar guide for gap overlay fill scales
+#'
+#' @return A \code{ggplot2} colourbar guide with ticks disabled.
+#' @keywords internal
+gap_colourbar_guide <- function() {
+  ggplot2::guide_colourbar(theme = ggplot2::theme(legend.ticks = ggplot2::element_blank()))
 }
 
 #' Add Gap Overlay to Plot
@@ -3141,6 +3047,8 @@ plotting_server <- function(id, data_reactive) {
         high = high_color,
         midpoint = 0.5,
         limits = c(0, 1),
+        # Blank colourbar ticks: ggplot2 4.0.x fails to merge legend.ticks when a discrete colour legend is also shown
+        guide = gap_colourbar_guide(),
         name = {
           method <- gap_results$parameters$estimation_method
           if (!is.null(method) && identical(method, "bootstrap_mc")) {
@@ -3225,6 +3133,7 @@ plotting_server <- function(id, data_reactive) {
       ggplot2::scale_fill_gradientn(
         colors = topo_colors,
         limits = c(0, 1),
+        guide  = gap_colourbar_guide(),
         name   = "Elevation\n(1\u2212gap)"
       )
     

@@ -4,9 +4,11 @@ utils::globalVariables(c("Var1", "Var2", "Correlation", "grp", "val", "err"))
 #' Data Explorer Module UI
 #'
 #' Interactive data analysis tab with independent, self-contained panels for
-#' distribution plots, scatter + custom regression, correlation analysis,
-#' group comparison tests, and disparity analysis (PC morphospace via dispRity).
+#' scatter + custom regression, correlation analysis, group comparison tests,
+#' and disparity analysis (PC morphospace via dispRity).
 #' Each panel has its own configuration controls and its own run button.
+#' Distribution plots live in the Visualization section (see
+#' `distribution_ui()`).
 #'
 #' @param id Module id
 #' @importFrom dispRity dispRity summary.dispRity test.dispRity
@@ -14,98 +16,16 @@ utils::globalVariables(c("Var1", "Var2", "Correlation", "grp", "val", "err"))
 data_explorer_ui <- function(id) {
   ns <- NS(id)
 
-  # Helper: consistent inner 2-col layout (controls | output) inside a box
-  .panel <- function(controls, output_widget) {
-    fluidRow(
-      column(width = 4, controls),
-      column(width = 8, output_widget)
-    )
-  }
-
   tagList(
 
-    # ── 1. Distribution Plot ─────────────────────────────────────────────────
+    # -- 1. Scatter + Regression ----------------------------------------------
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Distribution Plot", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = FALSE,
-          .panel(
-            controls = tagList(
-              uiOutput(ns("dp_y_ui")),
-              helpText("The numeric variable whose distribution you want to visualise."),
-              uiOutput(ns("dp_group_ui")),
-              helpText("Optional: split the distribution by a categorical column (e.g. species, stage)."),
-              uiOutput(ns("dp_groupvals_ui")),
-              helpText("Deselect levels to exclude them from the plot."),
-              uiOutput(ns("dp_order_ui")),
-              helpText("Drag levels to change their left-to-right order on the plot axis."),
-              selectInput(ns("dp_type"), "Plot type",
-                choices = c("Boxplot" = "boxplot", "Violin" = "violin",
-                            "Histogram / Density" = "histogram"),
-                selected = "boxplot"),
-              helpText("Boxplot: shows median, IQR (box), and whiskers (±1.5×IQR).\nViolin: like a boxplot but shows the full density shape.\nHistogram: shows how many specimens fall in each value range."),
-              # Multi-column note for boxplot/violin
-              conditionalPanel(
-                condition = paste0("input['", ns("dp_type"), "'] != 'histogram'"),
-                helpText("Select one or more numeric columns. When multiple are chosen they appear\nside-by-side in one plot with your group variable as fill colour.")
-              ),
-              # Boxplot options
-              conditionalPanel(
-                condition = paste0("input['", ns("dp_type"), "'] == 'boxplot'"),
-                checkboxInput(ns("bp_notch"),   "Notched",          value = FALSE),
-                helpText("Notches show a 95% CI around the median. Non-overlapping notches\nsuggest medians differ significantly."),
-                checkboxInput(ns("bp_jitter"),  "Overlay jitter",   value = TRUE),
-                helpText("Adds individual data points with random horizontal scatter so\nyou can see the actual sample size and distribution."),
-                checkboxInput(ns("bp_outliers"),"Show outliers",    value = TRUE),
-                helpText("Outliers are points > 1.5×IQR beyond the box hinges. Hiding them\ncan reduce visual clutter without losing the box shape.")
-              ),
-              # Violin options
-              conditionalPanel(
-                condition = paste0("input['", ns("dp_type"), "'] == 'violin'"),
-                checkboxInput(ns("vio_box"),    "Overlay boxplot",  value = TRUE),
-                helpText("Draws a thin boxplot inside the violin to show median and IQR\nalongside the density shape."),
-                checkboxInput(ns("vio_jitter"), "Overlay jitter",   value = FALSE),
-                helpText("Adds raw data points. Useful for small samples to show every specimen.")
-              ),
-              # Histogram options
-              conditionalPanel(
-                condition = paste0("input['", ns("dp_type"), "'] == 'histogram'"),
-                numericInput(ns("hist_bins"), "Bins", value = 30, min = 2, step = 1),
-                helpText("Number of vertical bars. More bins → finer detail but noisier.\nFewer bins → smoother overview. Try 15\u201350 as a starting range."),
-                checkboxInput(ns("hist_density"), "Overlay density curve", value = TRUE),
-                helpText("Draws a smooth Kernel Density Estimate (KDE) on top of the histogram.\nThe curve shows the continuous shape of the distribution."),
-                checkboxInput(ns("hist_normalize"), "Normalize to density", value = TRUE),
-                helpText("Normalise Y to probability density so groups with very different\nsample sizes can be visually compared. Disable to show raw counts.")
-              ),
-              hr(),
-              .appearance_controls(ns, prefix = "dp"),
-              actionButton(ns("dp_run"), "Plot", class = "btn-success btn-block")
-            ),
-            output_widget = tagList(
-              shinycssloaders::withSpinner(
-                plotOutput(ns("dp_plot"), height = 430)
-              ),
-              tags$div(style = "margin-top: 6px;",
-                downloadButton(ns("dp_dl_png"), "PNG", class = "btn-default btn-sm"),
-                downloadButton(ns("dp_dl_pdf"), "PDF", class = "btn-default btn-sm"),
-                downloadButton(ns("dp_dl_rds"), "RDS", class = "btn-default btn-sm")
-              )
-            )
-          )
-        )
-      )
-    ),
-
-    # ── 2. Scatter + Regression ──────────────────────────────────────────────
-    fluidRow(
-      column(
-        width = 12,
-        box(
-          title = "Scatter Plot & Regression", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = TRUE,
-          .panel(
+        stk_box(
+          title = "Scatter Plot & Regression",
+          collapsible = TRUE, collapsed = TRUE,
+          .explorer_panel(
             controls = tagList(
               uiOutput(ns("sc_x_ui")),
               helpText("Predictor variable plotted on the horizontal axis."),
@@ -123,21 +43,21 @@ data_explorer_ui <- function(id) {
               helpText("Shaded band around the regression line shows the 95% CI of the\nfitted mean. Wider bands = more uncertainty (small N or high scatter)."),
               hr(),
               tags$strong("Formula (for lm summary)"),
-              helpText("Used for the linear model summary below the plot. Edit to add\ncovariates, interactions, or polynomial terms. Examples:\ny ~ x  → simple regression\ny ~ x + z  → multiple regression (z held constant)\ny ~ x * z  → x + z + their interaction"),
+              helpText("Used for the linear model summary below the plot. Edit to add\ncovariates, interactions, or polynomial terms. Examples:\ny ~ x  -> simple regression\ny ~ x + z  -> multiple regression (z held constant)\ny ~ x * z  -> x + z + their interaction"),
               uiOutput(ns("sc_formula_ui")),
               checkboxInput(ns("sc_label"), "Label points (row names)", value = FALSE),
               helpText("Annotates each point with its row name/index. Useful for\nidentifying individual specimens."),
               hr(),
               .appearance_controls(ns, prefix = "sc"),
-              actionButton(ns("sc_run"), "Plot + Fit", class = "btn-success btn-block")
+              stk_action_button(ns("sc_run"), "Plot + Fit", role = "primary", block = TRUE)
             ),
             output_widget = tagList(
-              shinycssloaders::withSpinner(plotOutput(ns("sc_plot"), height = 340)),
+              stk_spinner(plotOutput(ns("sc_plot"), height = 340)),
               verbatimTextOutput(ns("sc_regression_txt")),
               tags$div(style = "margin-top: 6px;",
-                downloadButton(ns("sc_dl_png"), "PNG", class = "btn-default btn-sm"),
-                downloadButton(ns("sc_dl_pdf"), "PDF", class = "btn-default btn-sm"),
-                downloadButton(ns("sc_dl_rds"), "RDS", class = "btn-default btn-sm")
+                stk_download_button(ns("sc_dl_png"), "PNG"),
+                                stk_download_button(ns("sc_dl_pdf"), "PDF"),
+                                stk_download_button(ns("sc_dl_rds"), "RDS")
               )
             )
           )
@@ -145,31 +65,31 @@ data_explorer_ui <- function(id) {
       )
     ),
 
-    # ── 3. Correlation Analysis ──────────────────────────────────────────────
+    # -- 2. Correlation Analysis ----------------------------------------------
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Correlation Analysis", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = TRUE,
-          .panel(
+        stk_box(
+          title = "Correlation Analysis",
+          collapsible = TRUE, collapsed = TRUE,
+          .explorer_panel(
             controls = tagList(
               uiOutput(ns("cor_cols_ui")),
               helpText("Select the numeric columns to include in the correlation matrix.\nOnly selected columns appear in the heatmap and table."),
               selectInput(ns("cor_method"), "Method",
                 choices = c("Pearson" = "pearson", "Spearman" = "spearman"),
                 selected = "pearson"),
-              helpText("Pearson (r): measures linear association; assumes normally\ndistributed data. Best for continuous numeric variables.\nSpearman (ρ): rank-based; robust to outliers and non-normal\ndistributions. Preferred for ordinal data or skewed morphometrics."),
+              helpText("Pearson (r): measures linear association; assumes normally\ndistributed data. Best for continuous numeric variables.\nSpearman (rho): rank-based; robust to outliers and non-normal\ndistributions. Preferred for ordinal data or skewed morphometrics."),
               uiOutput(ns("cor_group_ui")),
               helpText("Optional: subset rows to a specific group before computing correlations.\nUseful for testing whether relationships differ between groups."),
               uiOutput(ns("cor_groupvals_ui")),
               hr(),
               checkboxInput(ns("cor_pvals"), "Show p-values", value = TRUE),
-              helpText("Displays the p-value for each pairwise correlation (H₀: r = 0).\np < 0.05 indicates the correlation is unlikely to be zero by chance.\nCaution: many simultaneous tests inflate false-positive risk."),
-              actionButton(ns("cor_run"), "Calculate", class = "btn-success btn-block"),
+              helpText("Displays the p-value for each pairwise correlation (H0: r = 0).\np < 0.05 indicates the correlation is unlikely to be zero by chance.\nCaution: many simultaneous tests inflate false-positive risk."),
+              stk_action_button(ns("cor_run"), "Calculate", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("cor_dl_csv"), "Download CSV", class = "btn-default btn-sm btn-block"),
-              downloadButton(ns("cor_dl_rds"), "Download Heatmap RDS", class = "btn-default btn-sm btn-block")
+              stk_download_button(ns("cor_dl_csv"), "Download CSV", block = TRUE),
+                            stk_download_button(ns("cor_dl_rds"), "Download Heatmap RDS", block = TRUE)
             ),
             output_widget = tagList(
               plotOutput(ns("cor_heatmap"), height = 360),
@@ -181,28 +101,28 @@ data_explorer_ui <- function(id) {
       )
     ),
 
-    # ── 4. Group Comparison Tests ────────────────────────────────────────────
+    # -- 3. Group Comparison Tests --------------------------------------------
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Group Comparison Tests", status = "primary", solidHeader = TRUE,
-          width = 12, collapsible = TRUE, collapsed = TRUE,
-          .panel(
+        stk_box(
+          title = "Group Comparison Tests",
+          collapsible = TRUE, collapsed = TRUE,
+          .explorer_panel(
             controls = tagList(
-              # ── Mode toggle ──────────────────────────────────────────────
+              # -- Mode toggle ----------------------------------------------
               checkboxInput(ns("gt_multivariate"),
                             tags$strong("Test across multiple PCs (PERMANOVA)"),
                             value = FALSE),
               helpText("Unchecked: univariate tests on a single variable (t-test / ANOVA / KW).\nChecked: multivariate PERMANOVA + PERMDISP across several PC axes."),
               hr(),
-              # ── Always-visible: group column + filter ────────────────────
+              # -- Always-visible: group column + filter --------------------
               uiOutput(ns("gt_group_ui")),
               helpText("The categorical variable that defines the groups to compare."),
               uiOutput(ns("gt_groupvals_ui")),
               helpText("Include only these levels in the test. Deselect to exclude a group."),
               hr(),
-              # ── Univariate controls (hidden in multivariate mode) ─────────
+              # -- Univariate controls (hidden in multivariate mode) ---------
               conditionalPanel(
                 condition = paste0("!input['", ns("gt_multivariate"), "']"),
                 uiOutput(ns("gt_y_ui")),
@@ -235,11 +155,11 @@ data_explorer_ui <- function(id) {
                   helpText("BH (Benjamini-Hochberg): controls the False Discovery Rate (FDR);\nless conservative, recommended for exploratory analyses.\nBonferroni: most conservative (controls family-wise error rate).\nHolm: step-down Bonferroni; slightly less conservative than Bonferroni.")
                 ),
                 checkboxInput(ns("gt_normality"), "Shapiro-Wilk per group", value = TRUE),
-                helpText("Tests whether each group\'s values are normally distributed.\nW close to 1 = normal; p < 0.05 suggests non-normality → prefer\nthe non-parametric test results."),
+                helpText("Tests whether each group\'s values are normally distributed.\nW close to 1 = normal; p < 0.05 suggests non-normality -> prefer\nthe non-parametric test results."),
                 checkboxInput(ns("gt_qqplot"), "Show QQ plots (per group + residuals)", value = FALSE),
-                helpText("Displays normal QQ plots for each group and ANOVA residuals.\nUse the selector to navigate. Points on the reference line → normal data.")
+                helpText("Displays normal QQ plots for each group and ANOVA residuals.\nUse the selector to navigate. Points on the reference line -> normal data.")
               ),
-              # ── Multivariate / PERMANOVA controls ────────────────────────
+              # -- Multivariate / PERMANOVA controls ------------------------
               conditionalPanel(
                 condition = paste0("input['", ns("gt_multivariate"), "']"),
                 uiOutput(ns("gt_permanova_cols_ui")),
@@ -283,10 +203,10 @@ data_explorer_ui <- function(id) {
                 )
               ),
               hr(),
-              actionButton(ns("gt_run"), "Calculate", class = "btn-success btn-block"),
+              stk_action_button(ns("gt_run"), "Calculate", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("gt_dl_csv"), "Download Stats CSV", class = "btn-default btn-sm btn-block"),
-              downloadButton(ns("gt_dl_qq_rds"), "Download QQ Plot RDS", class = "btn-default btn-sm btn-block")
+              stk_download_button(ns("gt_dl_csv"), "Download Stats CSV", block = TRUE),
+                            stk_download_button(ns("gt_dl_qq_rds"), "Download QQ Plot RDS", block = TRUE)
             ),
             output_widget = tagList(
               verbatimTextOutput(ns("gt_results"), placeholder = TRUE),
@@ -302,10 +222,8 @@ data_explorer_ui <- function(id) {
                 tags$hr(),
                 verbatimTextOutput(ns("gt_permanova_txt"), placeholder = TRUE),
                 tags$div(style = "margin-top: 6px;",
-                  downloadButton(ns("gt_dl_permanova_txt"), "Save results (.txt)",
-                                 class = "btn-default btn-sm"),
-                  downloadButton(ns("gt_dl_permanova_rds"), "Save results (.rds)",
-                                 class = "btn-default btn-sm")
+                  stk_download_button(ns("gt_dl_permanova_txt"), "Save results (.txt)"),
+                                    stk_download_button(ns("gt_dl_permanova_rds"), "Save results (.rds)")
                 )
               )
             )
@@ -314,14 +232,14 @@ data_explorer_ui <- function(id) {
       )
     ),
 
-    # ── 5. Disparity Analysis ────────────────────────────────────────────────
+    # -- 4. Disparity Analysis ------------------------------------------------
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Disparity Analysis (PC Morphospace)", status = "primary",
-          solidHeader = TRUE, width = 12, collapsible = TRUE, collapsed = TRUE,
-          .panel(
+        stk_box(
+          title = "Disparity Analysis (PC Morphospace)",
+          collapsible = TRUE, collapsed = TRUE,
+          .explorer_panel(
             controls = tagList(
               uiOutput(ns("disp_cols_ui")),
               helpText("Select the PC axes (or any numeric columns) that define your morphospace.\nAll selected columns are used together to compute the disparity metrics."),
@@ -367,10 +285,10 @@ data_explorer_ui <- function(id) {
               ),
               hr(),
               numericInput(ns("disp_seed"), "Random seed", value = 42, min = 0, step = 1),
-              actionButton(ns("disp_run"), "Calculate", class = "btn-success btn-block"),
+              stk_action_button(ns("disp_run"), "Calculate", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("disp_dl_csv"), "Disparity CSV", class = "btn-default btn-sm btn-block"),
-              downloadButton(ns("disp_dl_tests"), "Pairwise tests CSV", class = "btn-default btn-sm btn-block"),
+              stk_download_button(ns("disp_dl_csv"), "Disparity CSV", block = TRUE),
+                            stk_download_button(ns("disp_dl_tests"), "Pairwise tests CSV", block = TRUE),
               hr(),
               tags$strong("Metric suitability screening"),
               selectizeInput(ns("disp_screen_metrics"), "Metrics to screen",
@@ -387,9 +305,9 @@ data_explorer_ui <- function(id) {
               numericInput(ns("disp_min_target_r2"), "Minimum target R-squared", value = 0.7, min = 0, max = 1, step = 0.05),
               helpText("Runs dispRity::test.metric on pooled finite coordinates, without PCA refitting\nor standardization. Without a group column, all specimens are screened;\notherwise only included groups are pooled. Sample cap limits expensive calculations.\nHull screening may fail when strong reductions retain too few points; increase the cap.\nFailed metrics and warnings are shown, never silently excluded."),
               helpText("Criteria follow the attached workflow: low random R-squared; size response\nabove threshold and stronger than hollowing; density/position response above threshold\nand stronger than size. Missing required shifts give NA; 'other' has no rule.\nInspect slopes as well as R-squared: these describe shift responses, not overall quality."),
-              actionButton(ns("disp_screen_run"), "Screen metrics", class = "btn-primary btn-block"),
+              stk_action_button(ns("disp_screen_run"), "Screen Metrics", role = "primary", block = TRUE),
               br(),
-              downloadButton(ns("disp_dl_screen"), "Screening CSV", class = "btn-default btn-sm btn-block")
+                            stk_download_button(ns("disp_dl_screen"), "Screening CSV", block = TRUE)
             ),
             output_widget = tagList(
               DT::dataTableOutput(ns("disp_table")),
@@ -407,41 +325,6 @@ data_explorer_ui <- function(id) {
   )
 }
 
-# ── Shared appearance controls ─────────────────────────────────────────────────
-# Returns a tagList of inputs; prefix ensures unique input ids per panel
-.appearance_controls <- function(ns, prefix) {
-  tagList(
-    tags$details(
-      tags$summary(tags$strong("Appearance"), style = "cursor:pointer; margin-bottom:4px;"),
-      numericInput(ns(paste0(prefix, "_pt_size")), "Point size",  value = 2,   min = 0.2, step = 0.2),
-      helpText("Diameter of individual data points when jitter or scatter is shown."),
-      numericInput(ns(paste0(prefix, "_alpha")),   "Transparency",value = 0.6, min = 0, max = 1, step = 0.05),
-      helpText("0 = fully transparent, 1 = fully opaque. Lower values help reveal\noverlapping points."),
-      selectInput(ns(paste0(prefix, "_palette")), "Color palette",
-        choices = c("Default" = "default", "Viridis" = "viridis",
-                    "Set1" = "Set1", "Dark2" = "Dark2"),
-        selected = "default"),
-      helpText("Default: ggplot2 hues (evenly spaced on colour wheel).\nViridis: perceptually uniform, colour-blind safe, prints well in greyscale.\nSet1 / Dark2: RColorBrewer palettes designed for categorical data."),
-      textInput(ns(paste0(prefix, "_title")), "Plot title", value = ""),
-      helpText("Optional title displayed above the plot."),
-      selectInput(ns(paste0(prefix, "_theme")), "Theme",
-        choices = c("Minimal" = "minimal", "Classic" = "classic",
-                    "BW" = "bw", "Light" = "light"),
-        selected = "minimal"),
-      helpText("Controls the background and grid lines.\nMinimal / Light: subtle grids, clean look for screen viewing.\nClassic: white background with axis lines only, publication-ready.\nBW: black-and-white friendly."),
-      downloadButton(ns(paste0(prefix, "_dl_png")), "PNG",
-                     class = "btn-default btn-xs"),
-      downloadButton(ns(paste0(prefix, "_dl_pdf")), "PDF",
-                     class = "btn-default btn-xs"),
-      downloadButton(ns(paste0(prefix, "_dl_rds")), "RDS",
-                     class = "btn-default btn-xs"),
-      helpText("PNG/PDF: raster/vector image files for direct use in reports.\nRDS: saves the ggplot object so you can reload and customise it\nlater in R with readRDS() and ggsave().")
-    ),
-    br()
-  )
-}
-
-
 #' Data Explorer Module Server
 #'
 #' @param id Module id
@@ -451,7 +334,7 @@ data_explorer_server <- function(id, data_reactive) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
-    # ── Shared helpers ────────────────────────────────────────────────────────
+    # -- Shared helpers --------------------------------------------------------
 
     .num_cols <- reactive({
       df <- data_reactive(); req(df)
@@ -463,301 +346,12 @@ data_explorer_server <- function(id, data_reactive) {
       names(df)
     })
 
-    .get_palette <- function(prefix, n) {
-      pal <- input[[paste0(prefix, "_palette")]]
-      switch(pal %||% "default",
-        viridis = viridisLite::viridis(n),
-        Set1    = RColorBrewer::brewer.pal(min(n, 9), "Set1"),
-        Dark2   = RColorBrewer::brewer.pal(min(n, 8), "Dark2"),
-        scales::hue_pal()(n)
-      )
-    }
+    .get_palette <- function(prefix, n) .explorer_palette(input, prefix, n)
+    .apply_theme <- function(p, prefix) .explorer_apply_theme(input, p, prefix)
+    .subset_df   <- .explorer_subset_df
+    .plot_dl     <- function(plot_rv, prefix, ext) .explorer_plot_dl(input, plot_rv, prefix, ext)
 
-    .apply_theme <- function(p, prefix) {
-      th <- input[[paste0(prefix, "_theme")]] %||% "minimal"
-      theme_fn <- switch(th,
-        classic = ggplot2::theme_classic,
-        bw      = ggplot2::theme_bw,
-        light   = ggplot2::theme_light,
-        ggplot2::theme_minimal
-      )
-      title_str <- input[[paste0(prefix, "_title")]]
-      p + theme_fn() +
-        ggplot2::labs(title = if (nzchar(title_str %||% "")) title_str else NULL)
-    }
-
-    # Filter data to a given group column + group value subset
-    .subset_df <- function(df, gcol, gvals) {
-      if (!is.null(gcol) && nzchar(gcol) && gcol %in% names(df)) {
-        if (!is.null(gvals) && length(gvals) > 0)
-          df <- df[as.character(df[[gcol]]) %in% as.character(gvals), , drop = FALSE]
-        df[[gcol]] <- factor(df[[gcol]])
-      }
-      df
-    }
-
-    # Make a download handler that saves the current plot
-    .plot_dl <- function(plot_rv, prefix, ext) {
-      downloadHandler(
-        filename = function() paste0("data_explorer_", prefix, "_", Sys.Date(), ".", ext),
-        content  = function(file) {
-          p <- plot_rv()
-          if (is.null(p)) { writeLines("No plot generated yet.", file); return() }
-          if (ext == "rds") {
-            saveRDS(p, file)
-          } else {
-            w_raw <- input[[paste0(prefix, "_export_w")]]
-            h_raw <- input[[paste0(prefix, "_export_h")]]
-            w <- if (length(w_raw) == 0L || is.na(w_raw[1])) 8 else as.numeric(w_raw[1])
-            h <- if (length(h_raw) == 0L || is.na(h_raw[1])) 6 else as.numeric(h_raw[1])
-            ggplot2::ggsave(file, plot = p, device = ext, width = w, height = h)
-          }
-        }
-      )
-    }
-
-    # ── 1. Distribution Plot ─────────────────────────────────────────────────
-
-    output$dp_y_ui <- renderUI({
-      nc <- .num_cols()
-      plt <- input$dp_type %||% "boxplot"
-      if (plt == "histogram") {
-        selectInput(ns("dp_y"), "Y column (values)", choices = nc)
-      } else {
-        selectizeInput(ns("dp_y"), "Y column(s)", choices = nc,
-                       selected = head(nc, 1), multiple = TRUE,
-                       options = list(plugins = list("remove_button"),
-                                      placeholder = "Select one or more columns"))
-      }
-    })
-    output$dp_group_ui <- renderUI({
-      selectInput(ns("dp_group"), "Group column (optional)",
-                  choices = c("(none)" = "", .all_cols()))
-    })
-    output$dp_groupvals_ui <- renderUI({
-      df <- data_reactive(); req(df)
-      gcol <- input$dp_group
-      if (is.null(gcol) || !nzchar(gcol) || !gcol %in% names(df)) return(NULL)
-      vals <- unique(as.character(df[[gcol]]))
-      selectizeInput(ns("dp_groupvals"), "Include groups",
-                     choices = vals, selected = vals, multiple = TRUE)
-    })
-    output$dp_order_ui <- renderUI({
-      df <- data_reactive(); req(df)
-      gcol <- input$dp_group
-      if (is.null(gcol) || !nzchar(gcol) || !gcol %in% names(df)) return(NULL)
-      gvals <- input$dp_groupvals
-      if (is.null(gvals) || length(gvals) == 0) return(NULL)
-      selectizeInput(ns("dp_order"), "Group order (drag to reorder)",
-                     choices = gvals, selected = gvals, multiple = TRUE,
-                     options = list(plugins = list("drag_drop", "remove_button"),
-                                    placeholder = "Drag to reorder groups"))
-    })
-
-    dp_plot_rv <- reactiveVal(NULL)
-
-    observeEvent(input$dp_run, {
-      df <- tryCatch(data_reactive(), error = function(e) NULL)
-      req(df, nrow(df) > 0)
-
-      ycols <- input$dp_y
-      req(length(ycols) > 0)
-      # For histogram use only the first selected column
-      ycol_hist <- ycols[1]
-      gcol  <- input$dp_group
-      gvals <- input$dp_groupvals
-      df    <- .subset_df(df, gcol, gvals)
-      has_g <- !is.null(gcol) && nzchar(gcol) && gcol %in% names(df)
-      ord   <- input$dp_order
-      if (has_g && !is.null(ord) && length(ord) > 0)
-        df[[gcol]] <- factor(df[[gcol]], levels = ord)
-      multi <- length(ycols) > 1 && input$dp_type != "histogram"
-      alpha <- input$dp_alpha %||% 0.6
-      pt_sz <- input$dp_pt_size %||% 2
-
-      # For multi-PC: pivot to long format
-      # Value col = ".value", PC name col = ".PC"
-      if (multi) {
-        valid_ycols <- ycols[ycols %in% names(df)]
-        keep_cols <- unique(c(valid_ycols, if (has_g) gcol else NULL))
-        df_long <- tidyr::pivot_longer(
-          df[, keep_cols, drop = FALSE],
-          cols = valid_ycols,
-          names_to  = ".PC",
-          values_to = ".value"
-        )
-        df_long$.PC <- factor(df_long$.PC, levels = valid_ycols)
-        n_g  <- if (has_g) nlevels(factor(df_long[[gcol]])) else 1L
-        cols <- .get_palette("dp", n_g)
-      } else {
-        ycol <- ycols[1]
-        req(ycol %in% names(df))
-        n_g  <- if (has_g) nlevels(df[[gcol]]) else 1L
-        cols <- .get_palette("dp", n_g)
-      }
-
-      p <- tryCatch({
-        switch(input$dp_type,
-
-          boxplot = {
-            if (multi) {
-              # Single grouped plot: x=PC, fill=group, dodged within each PC
-              if (has_g) {
-                ae <- ggplot2::aes(x = .data[['.PC']], y = .data[['.value']],
-                                   fill = .data[[gcol]])
-                p <- ggplot2::ggplot(df_long, ae) +
-                  ggplot2::geom_boxplot(
-                    notch = isTRUE(input$bp_notch),
-                    outlier.shape = if (isTRUE(input$bp_outliers)) 19 else NA,
-                    alpha = alpha, position = ggplot2::position_dodge(0.8), width = 0.7
-                  )
-                if (isTRUE(input$bp_jitter))
-                  p <- p + ggplot2::geom_jitter(
-                    position = ggplot2::position_jitterdodge(jitter.width = 0.12, dodge.width = 0.8),
-                    size = pt_sz, alpha = alpha * 0.6, show.legend = FALSE
-                  )
-                p <- p + ggplot2::scale_fill_manual(values = cols)
-                p + ggplot2::labs(x = "Variable", y = "Value", fill = gcol)
-              } else {
-                # No group: just show distribution per PC
-                ae <- ggplot2::aes(x = .data[['.PC']], y = .data[['.value']])
-                p <- ggplot2::ggplot(df_long, ae) +
-                  ggplot2::geom_boxplot(
-                    notch = isTRUE(input$bp_notch),
-                    outlier.shape = if (isTRUE(input$bp_outliers)) 19 else NA,
-                    alpha = alpha, fill = cols[1]
-                  )
-                if (isTRUE(input$bp_jitter))
-                  p <- p + ggplot2::geom_jitter(width = 0.15, size = pt_sz,
-                                                alpha = alpha * 0.7, show.legend = FALSE)
-                p + ggplot2::labs(x = "Variable", y = "Value")
-              }
-            } else {
-              ae <- if (has_g)
-                ggplot2::aes(x = .data[[gcol]], y = .data[[ycol]], fill = .data[[gcol]])
-              else
-                ggplot2::aes(x = "", y = .data[[ycol]])
-              p <- ggplot2::ggplot(df, ae) +
-                ggplot2::geom_boxplot(
-                  notch = isTRUE(input$bp_notch),
-                  outlier.shape = if (isTRUE(input$bp_outliers)) 19 else NA,
-                  alpha = alpha, width = 0.55
-                )
-              if (isTRUE(input$bp_jitter))
-                p <- p + ggplot2::geom_jitter(width = 0.15, size = pt_sz,
-                                              alpha = alpha * 0.7, show.legend = FALSE)
-              if (has_g) p <- p + ggplot2::scale_fill_manual(values = cols)
-              p + ggplot2::labs(x = if (has_g) gcol else "", y = ycol, fill = gcol)
-            }
-          },
-
-          violin = {
-            if (multi) {
-              if (has_g) {
-                ae <- ggplot2::aes(x = .data[['.PC']], y = .data[['.value']],
-                                   fill = .data[[gcol]])
-                p <- ggplot2::ggplot(df_long, ae) +
-                  ggplot2::geom_violin(alpha = alpha,
-                                       position = ggplot2::position_dodge(0.8))
-                if (isTRUE(input$vio_box))
-                  p <- p + ggplot2::geom_boxplot(
-                    width = 0.08, fill = "white", outlier.shape = NA,
-                    position = ggplot2::position_dodge(0.8))
-                if (isTRUE(input$vio_jitter))
-                  p <- p + ggplot2::geom_jitter(
-                    position = ggplot2::position_jitterdodge(jitter.width = 0.1, dodge.width = 0.8),
-                    size = pt_sz, alpha = 0.5, show.legend = FALSE)
-                p <- p + ggplot2::scale_fill_manual(values = cols)
-                p + ggplot2::labs(x = "Variable", y = "Value", fill = gcol)
-              } else {
-                ae <- ggplot2::aes(x = .data[['.PC']], y = .data[['.value']])
-                p <- ggplot2::ggplot(df_long, ae) +
-                  ggplot2::geom_violin(alpha = alpha, fill = cols[1])
-                if (isTRUE(input$vio_box))
-                  p <- p + ggplot2::geom_boxplot(width = 0.08, fill = "white", outlier.shape = NA)
-                if (isTRUE(input$vio_jitter))
-                  p <- p + ggplot2::geom_jitter(width = 0.08, size = pt_sz, alpha = 0.5)
-                p + ggplot2::labs(x = "Variable", y = "Value")
-              }
-            } else {
-              ae <- if (has_g)
-                ggplot2::aes(x = .data[[gcol]], y = .data[[ycol]], fill = .data[[gcol]])
-              else
-                ggplot2::aes(x = "", y = .data[[ycol]])
-              p <- ggplot2::ggplot(df, ae) +
-                ggplot2::geom_violin(alpha = alpha)
-              if (isTRUE(input$vio_box))
-                p <- p + ggplot2::geom_boxplot(width = 0.1, fill = "white",
-                                               outlier.shape = NA)
-              if (isTRUE(input$vio_jitter))
-                p <- p + ggplot2::geom_jitter(width = 0.08, size = pt_sz, alpha = 0.5)
-              if (has_g) p <- p + ggplot2::scale_fill_manual(values = cols)
-              p + ggplot2::labs(x = if (has_g) gcol else "", y = ycol, fill = gcol)
-            }
-          },
-
-          histogram = {
-            ycol <- ycol_hist
-            normalize <- isTRUE(input$hist_normalize)
-            # Build aes explicitly — after_stat() must live inside aes(), not pre-stored
-            if (has_g && normalize)
-              ae <- ggplot2::aes(x = .data[[ycol]], y = ggplot2::after_stat(density),
-                                 fill = .data[[gcol]])
-            else if (has_g)
-              ae <- ggplot2::aes(x = .data[[ycol]], y = ggplot2::after_stat(count),
-                                 fill = .data[[gcol]])
-            else if (normalize)
-              ae <- ggplot2::aes(x = .data[[ycol]], y = ggplot2::after_stat(density))
-            else
-              ae <- ggplot2::aes(x = .data[[ycol]], y = ggplot2::after_stat(count))
-            p <- ggplot2::ggplot(df, ae) +
-              ggplot2::geom_histogram(bins = input$hist_bins %||% 30,
-                                      alpha = alpha, position = "identity")
-            if (isTRUE(input$hist_density)) {
-              if (has_g) {
-                p <- p + ggplot2::geom_density(
-                  mapping = ggplot2::aes(x = .data[[ycol]], color = .data[[gcol]]),
-                  data = df, fill = NA, linewidth = 0.9, inherit.aes = FALSE
-                ) + ggplot2::scale_color_manual(values = cols)
-              } else {
-                p <- p + ggplot2::geom_density(
-                  mapping = ggplot2::aes(x = .data[[ycol]]),
-                  data = df, color = "black", fill = NA, linewidth = 0.9,
-                  inherit.aes = FALSE
-                )
-              }
-            }
-            if (has_g) p <- p + ggplot2::scale_fill_manual(values = cols)
-            p + ggplot2::labs(
-              x = ycol,
-              y = if (normalize) "Density" else "Count",
-              fill = gcol, color = gcol,
-              caption = if (normalize && has_g)
-                "Normalized to density: groups with different N are directly comparable."
-              else if (!normalize && has_g)
-                "Raw counts: bars reflect actual specimen numbers per group."
-              else NULL
-            )
-          }
-        )
-      }, error = function(e) {
-        showNotification(paste("Plot error:", conditionMessage(e)), type = "error"); NULL
-      })
-
-      if (!is.null(p)) {
-        p <- .apply_theme(p, "dp")
-        dp_plot_rv(p)
-      }
-    })
-
-    output$dp_plot <- renderPlot({ p <- dp_plot_rv(); req(p); print(p) })
-
-    output$dp_dl_png <- .plot_dl(dp_plot_rv, "dp", "png")
-    output$dp_dl_pdf <- .plot_dl(dp_plot_rv, "dp", "pdf")
-    output$dp_dl_rds <- .plot_dl(dp_plot_rv, "dp", "rds")
-
-
-    # ── 2. Scatter + Regression ──────────────────────────────────────────────
+    # -- 1. Scatter + Regression ----------------------------------------------
 
     output$sc_x_ui <- renderUI({
       selectInput(ns("sc_x"), "X column", choices = .all_cols())
@@ -810,10 +404,10 @@ data_explorer_server <- function(id, data_reactive) {
 
       formula_str  <- trimws(input$sc_formula %||% paste0(ycol, " ~ ", xcol))
       frm          <- tryCatch(as.formula(formula_str),
-                               error = function(e) { showNotification(paste("Bad formula:", conditionMessage(e)), type = "error"); NULL })
+                               error = function(e) { stk_notify(paste("Bad formula:", conditionMessage(e)), type = "error"); NULL })
       req(frm)
 
-      # ── Plot ─────────────────────────────────────────────────────────────
+      # -- Plot -------------------------------------------------------------
       p <- tryCatch({
         ae <- if (has_g)
           ggplot2::aes(x = .data[[xcol]], y = .data[[ycol]], color = .data[[gcol]])
@@ -832,12 +426,12 @@ data_explorer_server <- function(id, data_reactive) {
         if (has_g) p <- p + ggplot2::scale_color_manual(values = cols)
         p + ggplot2::labs(x = xcol, y = ycol, color = gcol)
       }, error = function(e) {
-        showNotification(paste("Plot error:", conditionMessage(e)), type = "error"); NULL
+        stk_notify(paste("Plot error:", conditionMessage(e)), type = "error"); NULL
       })
 
       if (!is.null(p)) { p <- .apply_theme(p, "sc"); sc_plot_rv(p) }
 
-      # ── lm summary ───────────────────────────────────────────────────────
+      # -- lm summary -------------------------------------------------------
       reg_txt <- tryCatch({
         fit <- lm(frm, data = df)
         sm  <- summary(fit)
@@ -864,7 +458,7 @@ data_explorer_server <- function(id, data_reactive) {
     output$sc_dl_rds <- .plot_dl(sc_plot_rv, "sc", "rds")
 
 
-    # ── 3. Correlation Analysis ──────────────────────────────────────────────
+    # -- 2. Correlation Analysis ----------------------------------------------
 
     output$cor_cols_ui <- renderUI({
       nc <- .num_cols()
@@ -922,14 +516,14 @@ data_explorer_server <- function(id, data_reactive) {
       valid <- apply(mat, 2, function(x) sum(!is.na(x))) >= 3
       mat   <- mat[, valid, drop = FALSE]
       if (ncol(mat) < 2) {
-        showNotification("Need at least 2 columns with sufficient data.", type = "warning")
+        stk_notify("Need at least 2 columns with sufficient data.", type = "warning")
         return()
       }
 
       cm <- tryCatch(
         cor(mat, use = "pairwise.complete.obs", method = meth),
         error = function(e) {
-          showNotification(paste("Correlation error:", conditionMessage(e)), type = "error")
+          stk_notify(paste("Correlation error:", conditionMessage(e)), type = "error")
           NULL
         }
       )
@@ -997,7 +591,7 @@ data_explorer_server <- function(id, data_reactive) {
     )
 
 
-    # ── 4. Group Comparison Tests ────────────────────────────────────────────
+    # -- 3. Group Comparison Tests --------------------------------------------
 
     output$gt_y_ui <- renderUI({
       selectInput(ns("gt_y"), "Variable (Y)", choices = .num_cols())
@@ -1078,8 +672,8 @@ data_explorer_server <- function(id, data_reactive) {
 
         complete_rows <- complete.cases(mat_p) & complete.cases(grp_df)
         if (sum(complete_rows) < nrow(mat_p)) {
-          showNotification(paste0(nrow(mat_p) - sum(complete_rows),
-            " rows with NA removed before PERMANOVA."), type = "warning", duration = 6)
+          stk_notify(paste0(nrow(mat_p) - sum(complete_rows),
+                      " rows with NA removed before PERMANOVA."), type = "warning")
           mat_p  <- mat_p[complete_rows, , drop = FALSE]
           grp_df <- grp_df[complete_rows, , drop = FALSE]
         }
@@ -1251,7 +845,7 @@ data_explorer_server <- function(id, data_reactive) {
                         strrep("\u2500", 60), "\n")
 
         if (isTRUE(input$gt_normality)) {
-          lines <- paste0(lines, "\n── Shapiro-Wilk per group ──\n")
+          lines <- paste0(lines, "\n-- Shapiro-Wilk per group --\n")
           for (g in levels(df[[gcol]])) {
             x <- df[[ycol]][df[[gcol]] == g]
             x <- x[!is.na(x)]
@@ -1266,7 +860,7 @@ data_explorer_server <- function(id, data_reactive) {
         }
 
         # Parametric
-        lines <- paste0(lines, "\n── Parametric ──\n")
+        lines <- paste0(lines, "\n-- Parametric --\n")
         param_res <- tryCatch({
           if (n_g == 2 && input$gt_parametric == "ttest") {
             tt <- t.test(form, data = df)
@@ -1283,7 +877,7 @@ data_explorer_server <- function(id, data_reactive) {
         lines <- paste0(lines, param_res)
 
         # Non-parametric
-        lines <- paste0(lines, "\n── Non-parametric ──\n")
+        lines <- paste0(lines, "\n-- Non-parametric --\n")
         np_res <- tryCatch({
           if (n_g == 2 && input$gt_nonparam == "wilcox") {
             wt <- wilcox.test(form, data = df, conf.int = TRUE)
@@ -1299,7 +893,7 @@ data_explorer_server <- function(id, data_reactive) {
         # Post-hoc
         if (isTRUE(input$gt_posthoc) && n_g >= 2) {
           adj <- input$gt_padj %||% "BH"
-          lines <- paste0(lines, "\n── Post-hoc (", adj, " adjustment) ──\n")
+          lines <- paste0(lines, "\n-- Post-hoc (", adj, " adjustment) --\n")
           ph_res <- tryCatch({
             ph_lines <- ""
             if (input$gt_posthoc_type == "tukey") {
@@ -1388,7 +982,7 @@ data_explorer_server <- function(id, data_reactive) {
 
     output$gt_permanova_strata_ui <- renderUI({
       selectInput(ns("gt_permanova_strata"),
-                  "Strata / blocks — (1|Species) analog (optional)",
+                  "Strata / blocks - (1|Species) analog (optional)",
                   choices = c("(none)" = "", .all_cols()))
     })
 
@@ -1501,7 +1095,7 @@ data_explorer_server <- function(id, data_reactive) {
     )
 
 
-    # ── 5. Disparity Analysis ────────────────────────────────────────────────
+    # -- 4. Disparity Analysis ------------------------------------------------
 
     output$disp_cols_ui <- renderUI({
       nc <- .num_cols()
@@ -1555,19 +1149,19 @@ data_explorer_server <- function(id, data_reactive) {
           shiny::repeatable(operation, seed = seed)()
         })
       }, warning = function(w) {
-        showNotification(conditionMessage(w), type = "warning", duration = 10)
+        stk_notify(conditionMessage(w), type = "warning")
         invokeRestart("muffleWarning")
       }), error = function(e) {
         text_rv(paste("Error:", conditionMessage(e)))
-        showNotification(conditionMessage(e), type = "error", duration = NULL)
+        stk_notify(conditionMessage(e), type = "error")
       })
     }
 
     .disp_failures <- function(result) {
       failed <- result$status != "ok" | nzchar(result$message)
       if (any(failed)) {
-        showNotification("Some metrics failed or produced warnings; inspect status/message columns.",
-                         type = "warning", duration = 10)
+        stk_notify("Some metrics failed or produced warnings; inspect status/message columns.",
+                                 type = "warning")
       }
     }
 

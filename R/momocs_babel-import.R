@@ -1,4 +1,4 @@
-﻿### Todo : most of it will move to Momit/Momacs
+### Todo : most of it will move to Momit/Momacs
 #
 # This file contains code adapted from the Momocs package
 # (https://github.com/MomX/Momocs)
@@ -32,9 +32,6 @@
 #' @family import functions
 #' @export
 import_txt <- function(txt.paths = .lf.auto(), ...) {
-  # if (is.null(txt.paths)) {
-  #   txt.paths <- .lf.auto()
-  # }
   if (.is_verbose())
     cat(" * Extracting ", length(txt.paths), "..txt coordinates...\n")
   if (length(txt.paths) > 10 & .is_verbose()) {
@@ -50,8 +47,6 @@ import_txt <- function(txt.paths = .lf.auto(), ...) {
     if (t)
       pb$tick()
   }
-  # names(res) <- substr(txt.paths, start=1,
-  # stop=nchar(txt.paths)-4)
   names(res) <- txt.paths %>% .trim.ext() %>% .trim.path()
   return(res)
 }
@@ -85,11 +80,10 @@ import_txt <- function(txt.paths = .lf.auto(), ...) {
 #' @family import functions
 #' @export
 import_Conte <- function(img, x) {
-  while (abs(img[x[1], x[2]] - img[x[1] - 1, x[2]]) < 0.1) {
-    x[1] <- x[1] + 1
+  # move up to the top edge of the shape, so that the trace starts on it
+  while (x[1] > 1 && abs(img[x[1], x[2]] - img[x[1] - 1, x[2]]) < 0.1) {
+    x[1] <- x[1] - 1
   }
-  # while (abs(img[x[1], x[2]] - img[x[1], x[2]-1]) < 0.1) {
-  # x[2] <- x[2] -1 }
   a <- 1
   M <- matrix(c(0, -1, -1, -1, 0, 1, 1, 1, 1, 1, 0, -1, -1,
                 -1, 0, 1), nrow = 2, ncol = 8, byrow = TRUE)
@@ -237,7 +231,6 @@ import_jpg1 <- function(jpg.path,
     img <- .mat.buffer(img, buff.size = 2, buff.fill = 1)
     buffer_offset <- 2L
   }
-  # img <- x[dim(x)[1]:1,] #Conte/readJPEG, etc.  we initialize
   # value with the middle or (1,1)
   if (!is.null(seed)) {
     x <- as.integer(seed + buffer_offset)
@@ -248,8 +241,6 @@ import_jpg1 <- function(jpg.path,
   }
   # while we dont start a black pixel (ie img[x1, x2]==0) to
   # start Conte, we search for it k is the number of tries
-  # tries_max <- 50 tries <- 1 while (img[x[1], x[2]] != 0 &
-  # tries < tries_max) {
   while (img[x[1], x[2]] != 0) {
     # etiher with a smart function, if provided
     if (!is.null(fun.notcentered)) {
@@ -288,12 +279,8 @@ import_jpg1 <- function(jpg.path,
           x[2] <- 1
         }
       }
-      # cat(xy, '\t', x, '\n') here, for tests
     }
-    # tries <- tries + 1 cat(tries)
   }
-  # if (tries >= tries_max) { return(NA) } Then we start
-  # import_Conte
   out <- import_Conte(img, x)
   return(out)
 }
@@ -359,9 +346,6 @@ import_jpg <- function(jpg.paths = .lf.auto(), auto.notcentered = TRUE,
     }
   }
   # if not provided
-  # if (is.null(jpg.paths)) {
-  #   jpg.paths <- .lf.auto()
-  # }
   begin <- Sys.time()
   message("Extracting ", length(jpg.paths), ".jpg outlines...")
   if (length(jpg.paths) > 10 & .is_verbose()) {
@@ -579,15 +563,16 @@ tps2coo <- function(tps, curves=TRUE){
   # some tps files (for outlines?) have a special
   # format with no LM= but POINTS=
   gPOINTS <- grep("POINTS=", tps)
-  if (length(gPOINTS)>0){
-    coo.nb <- tps[gPOINTS] %>% gsub("POINTS=", "", .) %>% as.numeric()
+  if (length(gPOINTS)>0 && !grepl("^LM=", tps[1])){
+    coo.nb <- as.numeric(gsub("POINTS=", "", tps[gPOINTS[1]]))
   } else {
     coo.nb <- as.numeric(gsub("LM=", "", tps[1]))
   }
   # we read "SCALE=", if any
   scale  <- as.numeric(gsub("SCALE=", "", grep("SCALE=", tps, value=TRUE)))
   # removes the first line "LM=" and, if any, "IMAGE=", "ID=" and "SCALE=" lines
-  rm.ids <- c(1, grep("IMAGE|ID|SCALE|OUTLINES|POINTS", tps))
+  # "POINTS=" lines are kept: they mark the start of each curve
+  rm.ids <- c(1, grep("IMAGE|ID|SCALE|OUTLINES", tps))
   tps <- tps[-rm.ids]
   # this function turns lines of coordinates into a shp
   lines2shp <- function(l) {
@@ -654,7 +639,7 @@ pix2chc <- function(coo) {
   if (is.matrix(coo) & ncol(coo) != 2) {
     stop("a 2-col matrix must be provided")
   }
-  coo_d <- apply(coo, 2, diff)
+  coo_d <- diff(as.matrix(coo))
   if (!all(coo_d %in% -1:1)) {
     stop("matrix must contain only entire pixels indices")
   }
@@ -680,315 +665,6 @@ chc2pix <- function(chc) {
   pix <- apply(m[chc + 1, ], 2, cumsum)
   return(pix)
 }
-
-# #' Converts chain-coded coordinates to Out object
-# #'
-# #' For Shape/ChainCoder files, a wrapper to convert chain-coded coordinates to
-# #' \code{\link{Out}} objects.
-# #' @param chc a path to the chc file
-# #' @param skip numeric how many informations before the first chain-coded information
-# #' @param names an (optional) vector of (skip) names for the \code{fac} created.
-# #' Somehow similar to \code{names} in \link{lf_structure}
-# #'
-# #' @note Note this function will be deprecated from Momocs
-# #' when \code{Momacs} and \code{Momit}
-# #' will be fully operationnal.
-# #'
-# #' @details
-# #' Files from Shape/ChainCoder comes this way:
-# #' \preformatted{
-# #' Name_1 fac1 fac2 fac3 [...] 6 6 6 6 6 6 6 6 7 6 [...] -1
-# #' Name_2 fac1 fac2 fac3 [...] 6 6 6 6 5 5 7 6 7 6 [...] -1
-# #' }
-# #' This function does the following:
-# #' \enumerate{
-# #' \item take everything before the first chain-coded
-# #' coordinate (here a "6") and transform it into a \code{data.frame}, later used
-# #' as a \code{fac}
-# #' \item convert all the chain-coded coordinates into (x; y) coordinates
-# #' using \link{chc2pix}
-# #' (and removes) the "-1" that mark the end of coordinates
-# #' \item returns an \code{\link{Out}} object with the corresponding \code{fac}
-# #' and with outlines named after the first \code{fac} column
-# #' (here with Name_1, Name_2, etc.)
-# #' }
-# #' This function needs to know how many information (space-separated there is
-# #' before) the first coordinate. On the example above, would be 4 id [...] was empty.
-# #'
-# #' @note Note this function will be deprecated from Momocs
-# #' when \code{Momacs} and \code{Momit}
-# #' will be fully operationnal.
-# #'
-# #' @seealso \link{pix2chc}
-# #' @references Kuhl, F. P., & Giardina, C. R. (1982).
-# #' Elliptic Fourier features of a closed contour.
-# #' \emph{Computer Graphics and Image Processing}, 18(3), 236-258.
-# #' @examples
-# #' \dontrun{
-# #' # if the file above was called 'coded.chc' in the 'data' folder:
-# #' chc2Out("data/coded.chc", skip=4)
-# #' }
-# #' @family babel functions
-# #' @export
-# #' chc2Out <- function(chc, skip, names){
-# #'   # read the file and break spaces
-# #'   chc <- readLines(chc)
-# #'   chc <- strsplit(chc, " ")
-# #'   # retrieve the first columns and create a fac
-# #'   df <- sapply(chc, function(x) x[1:skip])
-# #'   fac <- data.frame(t(df))
-# #'   # nice fac names
-# #'   if (!missing(names)){
-# #'     if (length(names)!=skip) {
-# #'       cat(" * names and skip length differ\n")
-# #'       names <- paste0("col", 1:skip)
-# #'     }
-# #'   } else {
-# #'     names <- paste0("col", 1:skip)
-# #'   }
-# #'   colnames(fac) <- names
-# #'   # remove these columns from the chc
-# #'   chc <- lapply(chc, function(x) x[-(1:skip)])
-# #'   # loop over the list: remove the (last) -1, pass it to chc2pix
-# #'   coo <- lapply(chc, function(x) chc2pix(as.numeric(x[-length(x)])))
-# #'   # prepare and return an Out
-# #'   names(coo) <- fac[, 1]
-# #'   Out(coo, fac=fac)}
-# #'
-# #' Imports .nef to Coe objects
-# #'
-# #' Useful to convert .nef files into Coe objects.
-# #' It returns a matrix of coefficients that can be passed to \code{Coe}.
-# #' @param nef.path the path to the .nef file
-# #' @note nef2Coe cannot really deduces some components of the \code{OutCoe} constructor.
-# #' Most of the time working around \code{x <- nef2Coe(); OutCoe(x, method="efourier", norm=TRUE/FALSE)}
-# #' shoudl do the job. Overall, I'm not very familiar to other morphometric formats.
-# #' So if you have troubles importing your datasets, contact me, I can help. Or if you fix something,
-# #' please let met know!
-# #'
-# #' Note this function will be deprecated from Momocs
-# #' when \code{Momacs} and \code{Momit}
-# #' will be fully operationnal.
-# #'
-# #' @family babel functions
-# #' @examples
-# #' # nef2Coe cannot really deduces some components of the
-# #' @export
-# nef2Coe <- function(nef.path) {
-#   # change nef to coe one day
-#   nef <- readLines(nef.path)
-#   HARMO.l <- grep(pattern = "HARMO", nef)
-#   nb.h <- as.numeric(substring(nef[HARMO.l], 8))
-#   nef <- nef[-(1:HARMO.l)]
-#   nb.coo <- length(nef)/(nb.h + 1)
-#   coo_i <- 1:nb.coo
-#   coo_beg <- (coo_i - 1) * (nb.h + 1) + 1
-#   coo_end <- coo_beg + nb.h
-#   res <- matrix(NA, nrow = nb.coo, ncol = nb.h * 4, dimnames = list(nef[coo_beg],
-#                                                                     paste0(rep(LETTERS[1:4], each = nb.h), 1:nb.h)))
-#   reorder <- c(1:nb.h * 4 - 3, 1:nb.h * 4 - 2, 1:nb.h * 4 -
-#                  1, 1:nb.h * 4)
-#   for (i in seq(along = coo_i)) {
-#     nef.i <- nef[(coo_beg[i] + 1):coo_end[i]]
-#     x <- as.numeric(unlist(strsplit(nef.i, " ")))
-#     x <- x[!is.na(x)]
-#     res[i, ] <- x[reorder]
-#   }
-#   return(res)
-# }
-
-# deprecated see import_tps
-# #' From .tps to Coo objects
-# #'
-# #' Useful to convert .tps files into Coo objects.
-# #' It returns a list of matrices of coordinates that can be passed to \code{Coo} (\link{Out}, \code{Opn} or \code{Ldk}).
-# #' @param tps.path the path to the .tps file
-# #' @param sep the separator between data
-# #' @note I'm not very familiar to other morphometric formats.
-# #' So if you have troubles importing your datasets, contact me, I can help. Or if you fix something,
-# #' please let met know!
-# #' @family babel functions
-# #' @export
-# tps2Coo <- function(tps.path, sep = " ") {
-#   # we read all lines of the file
-#   tps <- readLines(tps.path)
-#   # we detect the beginning of every individual
-#   tps_pos <- cbind(grep(pattern = "lm=", x = tps, ignore.case = TRUE),
-#                    c(grep(pattern = "lm=", x = tps, ignore.case = TRUE)[-1] -
-#                        1, length(tps)))
-#   # we prepare a vector and a list to host the data
-#   img.names <- character()
-#   coo_list <- list()
-#   # and we loop over individuals
-#   for (i in 1:nrow(tps_pos)) {
-#     # first we pick one of the individuals
-#     tps_i <- tps[tps_pos[i, 1]:tps_pos[i, 2]]
-#     # and we grab and clean the image name information
-#     img.i <- tps_i[grep("image", tps_i, ignore.case = TRUE)]
-#     img.i <- gsub("image=", "", img.i, ignore.case = TRUE)
-#     img.names[i] <- gsub(".jpg", "", img.i, ignore.case = TRUE)
-#     # here we exclude every line that start with a letter
-#     coo_i <- tps_i[-grep(pattern = "[[:alpha:]]", tps_i)]
-#     # and convert it as a matrix of coordinates
-#     coo_i <- unlist(strsplit(coo_i, sep))
-#     coo_list[[i]] <- matrix(as.numeric(coo_i), ncol = 2,
-#                             byrow = TRUE)
-#   }
-#   coo_list <- lapply(coo_list, function(x) colnames())
-#   names(coo_list) <- img.names
-#   return(coo_list)
-# }
-
-# #' Imports .nts to Coo objects
-# #'
-# #' Useful to convert .nts files into \code{Coo} objects. For .nts provided as rows, use
-# #' ntsrow2Coo; for .nts provided as columns of coordinates, try ntscol2Coo. It
-# #' returns a list of matrices of coordinates that can be passed to \code{Coo} (\link{Out}, \code{Opn} or \code{Ldk}).
-# #' @aliases ntscol2Coo ntsrow2Coo
-# #' @param nts.path the path to the .nts file
-# #' @param sep the separator between data
-# #'
-# #' @note Note this function will be deprecated from Momocs
-# #' when \code{Momacs} and \code{Momit}
-# #' will be fully operationnal.
-# #'
-# #' @examples
-# #' # That's how wings dataset was created
-# #' # made a local copy from http://life.bio.sunysb.edu/morph/data/RohlfSlice1990Mosq.nts
-# #' # then :
-# #' # coo_list  <- ntscol2Coo('~/Desktop/mosquitowings.nts)
-# #' # fac       <- data.frame(fac=factor(substr(names(coo_list), 1, 2)))
-# #' # wings <- Ldk(coo_list, fac=fac)
-# #' @family babel functions
-# #' @export
-# ntsrow2Coo <- function(nts.path, sep = "\t") {
-#   # we read all lines and remove the first one
-#   nts <- readLines(nts.path, warn = FALSE)
-#   comments <- grep(pattern = "\"", nts)
-#   nts <- nts[-comments]
-#   # we prepare a vector and a list to store the data
-#   img.i <- character()
-#   coo_list <- list()
-#   # we loop over every individual
-#   for (i in 1:length(nts)) {
-#     # we pick every individual
-#     ind.i <- unlist(strsplit(nts[i], sep))
-#     # the first element is the name
-#     img.i[i] <- ind.i[1]
-#     # then we convert the rest as a matrix
-#     coo_list[[i]] <- matrix(as.numeric(ind.i[-1]), ncol = 2,
-#                             byrow = TRUE)
-#   }
-#   # we rename list components with image names
-#   names(coo_list) <- img.i
-#   return(coo_list)
-# }
-#
-# #' @export
-# ntscol2Coo <- function(nts.path, sep = "\t") {
-#   # candidate for the most ugly function ever?  we read all
-#   # lines and remove the skip one
-#   nts <- readLines(nts.path, warn = FALSE)
-#   comments <- grep(pattern = "\"", nts)
-#   nts <- nts[-comments]
-#   nb.ldk <- as.numeric(strsplit(nts[1], " ")[[1]][3])
-#   nts <- nts[-1]
-#   nts <- unlist(strsplit(nts, " "))
-#   nts <- nts[-which(nchar(nts) == 0)]
-#   nb.nts <- length(nts)/(nb.ldk + 1)
-#   # we prepare a vector and a list to store the data
-#   names.id <- 1 + (nb.ldk + 1) * (0:(nb.nts - 1))
-#   start.id <- names.id + 1
-#   end.id <- start.id + nb.ldk - 1
-#   img.i <- nts[names.id]
-#   coo_list <- list()
-#   # we loop over every individual
-#   for (i in 1:nb.nts) {
-#     coo_list[[i]] <- matrix(as.numeric(nts[start.id[i]:end.id[i]]),
-#                             ncol = 2, byrow = TRUE)
-#   }
-#   # we rename list components with image names
-#   names(coo_list) <- img.i
-#   return(coo_list)
-# }
-
-# bind_db
-# TODO: implement a proper join method
-
-# #' Binds with a database
-# #'
-# #' Adds columns to a \code{Coo} or \code{Coe} object from a data base. Data base must
-# #' be provided as a data.frame or as a path which will be \link{read.table}d with \code{...}
-# #' arguments.
-# #'
-# #' Many checks are done on the binding and this is the main advantage of using this method.
-# #' It requires an "id" on both the Coo/Coe and the database. There is no assumption
-# #' that shapes/coefficients are in the right order in the Coo/Coe
-# #' (but a mutate(your_object, id=1:length(your_object)) would do the trick, see examples).
-# #'
-# #' @param x Coo or Coe object
-# #' @param fac_col \code{character} (no numeric here) where to find ids in the fac
-# #' @param db \code{data.frame} with the right number of rows, or a path as \code{character}. Then use ... to pass arguments to \link{read.table}
-# #' @param db_col \code{character} where to fin ids in db
-# #' @param ... more parameters passed to \link{read.table}
-# #' @family babel functions
-# #' @examples
-# #' # Coo example
-# #' df <- data.frame(foo_id=40:1, fake1=rnorm(40), fake2=factor(rep(letters[1:4], 10)))
-# #' bot <- mutate(bot, hello=1:length(bot))
-# #' bind_db(bot, "hello", df, "foo_id")
-# #'
-# #' # example on a Coe
-# #' bf <- efourier(bot, 12)
-# #' bind_db(bf, "hello", df, "foo_id")
-# #'
-# #' @export
-# bind_db <- function(x, fac_col="id", db, db_col="id", ...){
-#   UseMethod("bind_db")
-# }
-#
-# #' @export
-# bind_db.default <- function(x, ...){
-#   message("only implemented on Coo and Coe objects")
-# }
-#'
-# #' @export
-# bind_db.Coo <- function(x, fac_col="id", db, db_col="id", ...){
-#   # checks a bit on x if its a Coo (waiting for verify.Coe todo)
-#   if (is_Coo(x))
-#     x <- verify(x)
-#   .check(!missing(db),
-#          "db must be provided")
-#   # if db is provided as a path
-#   if (is.character(db))
-#     db <- utils::read.table(db, ...)
-#   # lots of check
-#   .check(is.data.frame(db),
-#          "db must be a data.frame")
-#   .check(nrow(db)==length(x),
-#          "nrow(db) does not match")
-#   .check(any(colnames(db)==db_col),
-#          "db_col not found in db")
-#   .check(any(colnames(x$fac)==fac_col),
-#          "fac_col not found")
-#   x_id <- x$fac[, fac_col]
-#   db_id <- db[, db_col]
-#   .check(length(unique(x_id))==length(unique(db_id)),
-#          "number of unique id must match")
-#   map_id <- match(db_id, x_id)
-#   .check(all(!is.na(map_id)),
-#          "ids mismatch")
-#   # finally prepare the db
-#   db_lite <- db[map_id, ] # reorders
-#   db_lite <- db_lite[,  -which(colnames(db_lite)==db_col)] # -dbcol doesnt work!?
-#   # and adds it to fac
-#   x$fac <- cbind(x$fac, db_lite)
-#   x
-# }
-#
-# #' @export
-#' bind_db.Coe <- bind_db.Coo
-
 
 # helpers ######################################################################
 
@@ -1127,8 +803,6 @@ tie_jpg_txt <- function(lf){
   Out <- Out(out.xy, ldk = res.pos)
 
   # we align it and then save it
-  # Out <- coo_slide(Out, ldk=1)
-  # Out <- coo_bookstein(Out)
   return(Out)
 }
 
@@ -1161,7 +835,6 @@ img_plot <- function(img) {
   }
   op <- par(mar = rep(0.25, 4))
   on.exit(par(op))
-  # op <- par(mar=rep(4, 4))
   h <- nrow(img)
   w <- ncol(img)
   plot(NA, xlim = c(1, w), ylim = c(1, h), asp = 1, frame = FALSE,
@@ -1170,7 +843,7 @@ img_plot <- function(img) {
   # axes=TRUE, ann=TRUE)
   rasterImage(img, 1, 1, w, h, interpolate = FALSE)
   # rect(1, 1, w, h, col=NA, border='red')
-  .title(paste(w, h, sep = " x "))
+  title(main = paste(w, h, sep = " x "))
   box()
 }
 
@@ -1190,7 +863,6 @@ img_plot0 <- function(img) {
   if (!is.matrix(img)) {
     img <- (img[, , 1] + img[, , 2] + img[, , 3])/3
   }
-  # op <- par(mar=rep(4, 4))
   h <- nrow(img)
   w <- ncol(img)
   img <- img[h:1, ]
@@ -1201,7 +873,7 @@ img_plot0 <- function(img) {
   # axes=TRUE, ann=TRUE)
   rasterImage(img, 1, 1, w, h, interpolate = FALSE)
   rect(1, 1, w, h, col = NA, border = "red")
-  .title(paste(w, h, sep = " x "))
+  title(main = paste(w, h, sep = " x "))
   box()
 }
 

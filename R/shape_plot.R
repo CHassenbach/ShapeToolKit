@@ -20,6 +20,10 @@
 #'   When TRUE, returns a plotly object with hover events. Requires plotly package.
 #' @param pca_model Optional PCA model list for interactive reconstruction. Only used when interactive = TRUE.
 #'   If provided, enables real-time shape reconstruction on hover. Can be created with extract_pca_model().
+#' @param gradient Optional list for continuous point colouring, containing
+#'   \code{col} (numeric column name), \code{low} and \code{high} (endpoint
+#'   colours), optional \code{mid} (colour at the median), and optional
+#'   \code{legend_title}. If \code{NULL}, use group or point colours.
 #' @param verbose Logical indicating whether to print progress messages. Default: TRUE.
 #'
 #' @details
@@ -278,144 +282,15 @@ shape_plot <- function(data,
       message("Converting to interactive plotly plot...")
     }
     
-    # Create custom hover text with IDs
-    hover_data <- clean_data
-    id_col <- if ("ID" %in% names(hover_data)) "ID" else NULL
-    
-    if (!is.null(id_col)) {
-      hover_text <- paste0(
-        "ID: ", hover_data[[id_col]], "\n",
-        x_col, ": ", round(hover_data[[x_col]], 3), "\n",
-        y_col, ": ", round(hover_data[[y_col]], 3)
-      )
-      
-      # Store hover text in plot data for plotly conversion
-      plot$data$text <- hover_text
-    }
-    
-    # Convert to plotly with event source for Shiny reactivity
-    plotly_plot <- plotly::ggplotly(plot, tooltip = "text", source = "morphospace")
-    
-    # Add invisible background grid to capture hover events across entire plot area
-    # This allows reconstruction to work everywhere, not just near data points
-    if (!is.null(pca_model)) {
-      # Get plot range from data
-      x_range <- range(clean_data[[x_col]], na.rm = TRUE)
-      y_range <- range(clean_data[[y_col]], na.rm = TRUE)
-      
-      # Expand range slightly
-      x_padding <- diff(x_range) * 0.1
-      y_padding <- diff(y_range) * 0.1
-      x_range <- x_range + c(-x_padding, x_padding)
-      y_range <- y_range + c(-y_padding, y_padding)
-      
-      # Create a grid of invisible points covering the plot area
-      grid_density <- 50  # Points per axis
-      x_grid <- seq(x_range[1], x_range[2], length.out = grid_density)
-      y_grid <- seq(y_range[1], y_range[2], length.out = grid_density)
-      grid_points <- expand.grid(x = x_grid, y = y_grid)
-      
-      # Add invisible trace at the beginning (will be rendered first, below everything)
-      invisible_trace <- list(
-        x = grid_points$x,
-        y = grid_points$y,
-        type = "scatter",
-        mode = "markers",
-        marker = list(
-          size = 8,
-          opacity = 0,  # Completely invisible
-          color = "rgba(0,0,0,0)"
-        ),
-        hoverinfo = "x+y",
-        hovertemplate = paste0(x_col, ": %{x:.3f}<br>", y_col, ": %{y:.3f}<extra></extra>"),
-        showlegend = FALSE,
-        name = "morphospace"
-      )
-      
-      # Selection highlight: initially empty, updated via plotlyProxy on click (trace index 1)
-      selection_trace_2d <- list(
-        x = list(NA_real_), y = list(NA_real_),
-        type = "scatter", mode = "markers",
-        marker = list(
-          size = 16, symbol = "circle-open", color = "#e63946",
-          line = list(width = 3, color = "#e63946")
-        ),
-        hoverinfo = "skip", showlegend = FALSE, name = "selection"
-      )
-      # Insert: invisible grid at plotly index 0, selection highlight at plotly index 1
-      plotly_plot$x$data <- c(list(invisible_trace), list(selection_trace_2d), plotly_plot$x$data)
-    }
-    
-    # Reorder traces to ensure points are on top of hulls/polygons
-    # This is crucial for click events to work correctly on data points
-    if (length(plotly_plot$x$data) > 1) {
-      # Skip the first TWO fixed traces when interactive (invisible grid + selection highlight)
-      start_idx <- if (!is.null(pca_model)) 3 else 1
-      traces_to_check <- seq(start_idx, length(plotly_plot$x$data))
-      
-      # Identify point traces vs polygon/fill traces
-      point_indices <- which(sapply(traces_to_check, function(idx) {
-        trace <- plotly_plot$x$data[[idx]]
-        # Points have mode="markers" or type="scatter" with markers
-        (!is.null(trace$mode) && grepl("markers", trace$mode)) ||
-        (!is.null(trace$type) && trace$type == "scatter" && !is.null(trace$marker))
-      }))
-      if (length(point_indices) > 0) point_indices <- traces_to_check[point_indices]
-      
-      polygon_indices <- which(sapply(traces_to_check, function(idx) {
-        trace <- plotly_plot$x$data[[idx]]
-        # Polygons typically have fill or are paths without markers
-        (!is.null(trace$fill) && trace$fill != "none") ||
-        (!is.null(trace$mode) && trace$mode == "lines" && is.null(trace$marker))
-      }))
-      if (length(polygon_indices) > 0) polygon_indices <- traces_to_check[polygon_indices]
-      
-      # Reorder: invisible grid (if exists), polygons, other traces, then points on top
-      if (length(point_indices) > 0 && length(polygon_indices) > 0) {
-        base_traces <- if (!is.null(pca_model)) list(plotly_plot$x$data[[1]]) else list()
-        other_indices <- setdiff(traces_to_check, c(point_indices, polygon_indices))
-        new_order <- c(
-          if (!is.null(pca_model)) c(1L, 2L) else NULL,  # Fixed: grid + selection stay first
-          polygon_indices, 
-          other_indices, 
-          point_indices
-        )
-        plotly_plot$x$data <- plotly_plot$x$data[new_order]
-      }
-    }
-    
-    # Configure for better interaction and styling
-    plotly_plot <- plotly::layout(
-      plotly_plot,
-      hovermode = "closest",
-      clickmode = "event",
-      dragmode = "pan",
-      # Minimal axis styling - no labels, no ticks, no grid
-      xaxis = list(
-        title = "",
-        showgrid = FALSE,
-        zeroline = TRUE,
-        zerolinecolor = "rgba(0,0,0,0.5)",
-        showline = FALSE,
-        mirror = FALSE,
-        ticks = "",
-        showticklabels = FALSE
-      ),
-      yaxis = list(
-        title = "",
-        showgrid = FALSE,
-        zeroline = TRUE,
-        zerolinecolor = "rgba(0,0,0,0.5)",
-        showline = FALSE,
-        mirror = FALSE,
-        ticks = "",
-        showticklabels = FALSE
-      ),
-      # Set plot background
-      plot_bgcolor = "white",
-      paper_bgcolor = "white"
+    # Build the figure directly with plotly (ggplotly() cannot convert ggplot2 >= 4 output here)
+    plotly_plot <- .build_2d_plotly(
+      clean_data, x_col, y_col, group_col, params,
+      gradient = gradient,
+      fixed_ratio = if (apply_fixed) fixed_ratio else NULL,
+      pca_model = pca_model,
+      verbose = verbose
     )
-    
+
     # Attach PCA model if provided (for Shiny use)
     if (!is.null(pca_model)) {
       attr(plotly_plot, "pca_model") <- pca_model
@@ -423,7 +298,7 @@ shape_plot <- function(data,
         message("PCA model attached for interactive reconstruction")
       }
     }
-    
+
     return(plotly_plot)
   }
   
@@ -760,7 +635,7 @@ shape_plot <- function(data,
   style_colors <- .get_style_colors(params$styling$plot_style)
   
   # Create base plot
-  plot <- ggplot2::ggplot(data, ggplot2::aes_string(x = x_col, y = y_col))
+  plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]))
 
   # Add background rectangle for publication style (numeric x only)
   x_is_categorical <- is.character(data[[x_col]]) || is.factor(data[[x_col]])
@@ -900,7 +775,7 @@ shape_plot <- function(data,
         plot <- plot +
           ggplot2::geom_point(
             data = group_data,
-            ggplot2::aes_string(x = x_col, y = y_col),
+            ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
             color = point_colors[i],
             fill = point_fills[i], 
             shape = point_shapes[i],
@@ -940,7 +815,7 @@ shape_plot <- function(data,
     # Add ungrouped points
     plot <- plot +
       ggplot2::geom_point(
-        ggplot2::aes_string(x = x_col, y = y_col),
+        ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
         color = params$styling$point$color[1],
         fill = params$styling$point$fill[1],
         shape = params$styling$point$shape[1],
@@ -964,12 +839,12 @@ shape_plot <- function(data,
       plot <- plot +
         ggplot2::geom_polygon(
           data = hull_data,
-          ggplot2::aes_string(x = x_col, y = y_col),
+          ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
           fill = params$features$hulls$fill[1],
           color = params$features$hulls$color[1],
           alpha = params$features$hulls$alpha[1],
           linetype = params$features$hulls$linetype[1],
-          size = params$features$hulls$linewidth[1]
+          linewidth = params$features$hulls$linewidth[1]
         )
     } else if (verbose) {
       warning("Insufficient points for hull calculation (need >= 3)")
@@ -1012,12 +887,12 @@ shape_plot <- function(data,
           plot <- plot +
             ggplot2::geom_polygon(
               data = hull_data,
-              ggplot2::aes_string(x = x_col, y = y_col),
+              ggplot2::aes(x = .data[[x_col]], y = .data[[y_col]]),
               fill = hull_fills[i],
               color = hull_colors[i],
               alpha = hull_alphas[i],
               linetype = .resolve_group_vector(params$features$hulls$linetype, hull_groups, function(n) rep("solid", n))[i],
-              size = .resolve_group_vector(params$features$hulls$linewidth, hull_groups, function(n) rep(0.5, n))[i]
+              linewidth = .resolve_group_vector(params$features$hulls$linewidth, hull_groups, function(n) rep(0.5, n))[i]
             )
         }, error = function(e) {
           if (verbose) warning("Failed to create hull for group ", group_val, ": ", e$message)
@@ -1031,6 +906,27 @@ shape_plot <- function(data,
   return(plot)
 }
 
+#' Validate ellipse settings shared by the ggplot and plotly paths
+#' @noRd
+.validate_ellipse_params <- function(ellipse) {
+  if (!is.numeric(ellipse$level) || length(ellipse$level) != 1L ||
+      !is.finite(ellipse$level) || ellipse$level <= 0 || ellipse$level >= 1) {
+    stop("Ellipse level must be a number strictly between 0 and 1.", call. = FALSE)
+  }
+  if (!ellipse$type %in% c("norm", "t")) {
+    stop("Ellipse type must be 'norm' or 't'.", call. = FALSE)
+  }
+  if (!is.numeric(ellipse$segments) || length(ellipse$segments) != 1L ||
+      !is.finite(ellipse$segments) || ellipse$segments < 4 ||
+      ellipse$segments != as.integer(ellipse$segments)) {
+    stop("Ellipse segments must be an integer of at least 4.", call. = FALSE)
+  }
+  if (identical(ellipse$type, "t") && !requireNamespace("MASS", quietly = TRUE)) {
+    stop("Package 'MASS' is required for robust t ellipses.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 .add_group_summaries_to_plot <- function(plot, data, x_col, y_col, group_col, params) {
   if (!is.numeric(data[[x_col]]) || !is.numeric(data[[y_col]])) {
     warning("Centroids and data ellipses require two numeric axes.", call. = FALSE)
@@ -1039,23 +935,7 @@ shape_plot <- function(data,
 
   centroid <- params$features$centroids
   ellipse <- params$features$ellipses
-  if (isTRUE(ellipse$show)) {
-    if (!is.numeric(ellipse$level) || length(ellipse$level) != 1L ||
-        !is.finite(ellipse$level) || ellipse$level <= 0 || ellipse$level >= 1) {
-      stop("Ellipse level must be a number strictly between 0 and 1.", call. = FALSE)
-    }
-    if (!ellipse$type %in% c("norm", "t")) {
-      stop("Ellipse type must be 'norm' or 't'.", call. = FALSE)
-    }
-    if (!is.numeric(ellipse$segments) || length(ellipse$segments) != 1L ||
-        !is.finite(ellipse$segments) || ellipse$segments < 4 ||
-        ellipse$segments != as.integer(ellipse$segments)) {
-      stop("Ellipse segments must be an integer of at least 4.", call. = FALSE)
-    }
-    if (identical(ellipse$type, "t") && !requireNamespace("MASS", quietly = TRUE)) {
-      stop("Package 'MASS' is required for robust t ellipses.", call. = FALSE)
-    }
-  }
+  if (isTRUE(ellipse$show)) .validate_ellipse_params(ellipse)
 
   groups <- if (is.null(group_col)) "All data" else as.character(params$group_vals)
   groups <- groups[!is.na(groups)]
@@ -1143,7 +1023,7 @@ shape_plot <- function(data,
           data = contour_data,
           ggplot2::aes(x = x, y = y, z = z),
           color = params$features$contours$colors[1],
-          size = params$features$contours$linewidth
+          linewidth = params$features$contours$linewidth
         )
     }, error = function(e) {
       if (verbose) warning("Failed to create contours: ", e$message)
@@ -1170,7 +1050,7 @@ shape_plot <- function(data,
               data = contour_data,
               ggplot2::aes(x = x, y = y, z = z),
               color = contour_colors[i],
-              size = params$features$contours$linewidth
+              linewidth = params$features$contours$linewidth
             )
         }, error = function(e) {
           if (verbose) warning("Failed to create contours for group ", group_val, ": ", e$message)
@@ -1196,11 +1076,29 @@ shape_plot <- function(data,
 #' Add shapes to the plot
 #' @noRd
 .add_shapes_to_plot <- function(plot, data, x_col, y_col, group_col, params, verbose) {
+  shape_df <- .compute_shape_polygons(data, x_col, y_col, group_col, params, verbose)
+  if (is.null(shape_df)) return(plot)
+
+  plot +
+    ggplot2::geom_polygon(
+      data = shape_df,
+      ggplot2::aes(x = sx, y = sy, group = .shape_id),
+      inherit.aes = FALSE,
+      fill = "black",
+      color = "black",
+      linewidth = 0.3
+    )
+}
+
+#' Compute shape outlines placed next to their data points
+#' @return A data frame with columns sx, sy and .shape_id, or NULL when nothing is drawn.
+#' @noRd
+.compute_shape_polygons <- function(data, x_col, y_col, group_col, params, verbose) {
 
   shape_col <- params$features$shapes$shape_col
   if (!shape_col %in% colnames(data)) {
     if (verbose) warning("Shape column '", shape_col, "' not found in data")
-    return(plot)
+    return(NULL)
   }
 
   # Filter rows to groups (if provided)
@@ -1242,7 +1140,7 @@ shape_plot <- function(data,
   # Keep only rows that have a shape object
   if (!is.list(draw_data[[shape_col]])) {
     if (verbose) warning("Column '", shape_col, "' is not a list of shapes; skipping overlay")
-    return(plot)
+    return(NULL)
   }
 
   # Extract parameters for positioning and scaling (defaults assured in setup)
@@ -1316,7 +1214,7 @@ shape_plot <- function(data,
   shape_rows <- which(vapply(draw_data[[shape_col]], function(x) !is.null(x), logical(1)))
   if (length(shape_rows) == 0) {
     if (verbose) message("No shapes to draw (all NULL)")
-    return(plot)
+    return(NULL)
   }
 
   poly_list <- list()
@@ -1370,23 +1268,8 @@ shape_plot <- function(data,
     idx <- idx + 1L
   }
 
-  if (length(poly_list) == 0) return(plot)
-  shape_df <- dplyr::bind_rows(poly_list)
-
-  # Basic styling for shapes (future: expose in UI)
-  shape_border_color <- "black"
-  shape_linewidth <- 0.3
-  plot <- plot +
-    ggplot2::geom_polygon(
-      data = shape_df,
-      ggplot2::aes(x = sx, y = sy, group = .shape_id),
-      inherit.aes = FALSE,
-      fill = "black",
-      color = shape_border_color,
-      linewidth = shape_linewidth
-    )
-
-  return(plot)
+  if (length(poly_list) == 0) return(NULL)
+  dplyr::bind_rows(poly_list)
 }
 
 # Styling Application ----
@@ -1423,11 +1306,11 @@ shape_plot <- function(data,
       ),
       axis.line = ggplot2::element_line(
         color = style_colors$axis,
-        size = params$styling$axis$linewidth
+        linewidth = params$styling$axis$linewidth
       ),
       axis.ticks = ggplot2::element_line(
         color = style_colors$axis,
-        size = params$styling$axis$linewidth
+        linewidth = params$styling$axis$linewidth
       ),
       axis.ticks.length = ggplot2::unit(params$styling$axis$tick_length, "npc"),
       legend.position = if (isTRUE(params$styling$show_legend)) "right" else "none",
@@ -1501,13 +1384,15 @@ shape_plot <- function(data,
 
   # Arrowed axes through origin
   plot <- plot +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = x_range[1] - x_expand, xend = x_range[2] + x_expand, y = 0, yend = 0),
-      arrow = grid::arrow(length = grid::unit(0.3, "cm")), color = axis_col, size = lw
+    ggplot2::annotate(
+      "segment",
+      x = x_range[1] - x_expand, xend = x_range[2] + x_expand, y = 0, yend = 0,
+      arrow = grid::arrow(length = grid::unit(0.3, "cm")), colour = axis_col, linewidth = lw
     ) +
-    ggplot2::geom_segment(
-      ggplot2::aes(y = y_range[1] - y_expand, yend = y_range[2] + y_expand, x = 0, xend = 0),
-      arrow = grid::arrow(length = grid::unit(0.3, "cm")), color = axis_col, size = lw
+    ggplot2::annotate(
+      "segment",
+      x = 0, xend = 0, y = y_range[1] - y_expand, yend = y_range[2] + y_expand,
+      arrow = grid::arrow(length = grid::unit(0.3, "cm")), colour = axis_col, linewidth = lw
     )
 
   # Tick marks
@@ -1516,7 +1401,7 @@ shape_plot <- function(data,
       ggplot2::geom_segment(
         data = data.frame(x = x_ticks),
         ggplot2::aes(x = x, xend = x, y = -x_tick_len, yend = x_tick_len),
-        color = axis_col, size = lw
+        color = axis_col, linewidth = lw
       )
   }
   if (length(y_ticks)) {
@@ -1524,7 +1409,7 @@ shape_plot <- function(data,
       ggplot2::geom_segment(
         data = data.frame(y = y_ticks),
         ggplot2::aes(y = y, yend = y, x = -y_tick_len, xend = y_tick_len),
-        color = axis_col, size = lw
+        color = axis_col, linewidth = lw
       )
   }
 
@@ -1728,9 +1613,9 @@ shape_plot <- function(data,
       color   = "rgba(0,0,0,0)"
     ),
     hovertemplate = paste0(
-      x_col, ": %{x:.4f}<br>",
-      y_col, ": %{y:.4f}<br>",
-      z_col, ": %{z:.4f}<extra></extra>"
+      x_col, ": %{x:.3f}<br>",
+      y_col, ": %{y:.3f}<br>",
+      z_col, ": %{z:.3f}<extra></extra>"
     ),
     showlegend = FALSE,
     name       = "morphospace_3d"

@@ -34,3 +34,12 @@ test_that("the outline overlay preserves all imports and supports size compariso
     expect_true(nzchar(output$outline_overlay$src))
   })
 })
+
+test_that("the previous and next buttons step through imported outlines", {
+  expect_identical(step_outline_index(NA_integer_, 1L, 3L), 1L)
+  expect_identical(step_outline_index(NA_integer_, -1L, 3L), 1L)
+  expect_identical(step_outline_index(1L, 1L, 3L), 2L)
+  expect_identical(step_outline_index(2L, -1L, 3L), 1L)
+  expect_identical(step_outline_index(3L, 1L, 3L), 3L)
+  expect_identical(step_outline_index(1L, -1L, 3L), 1L)
+})

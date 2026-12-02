@@ -43,7 +43,7 @@ normalization. Options are "up", "left", "down", or "right". Default is "left".}
 
 \item{harmonics}{Integer. Number of harmonics to use for EFA. Default is NULL (automatic).
 Automatic selection uses all specimens and selects 99 percent harmonic power
-relative to a maximum of 100 harmonics (or the shortest outline's limit),
+relative to a maximum of 50 harmonics (or the shortest outline's limit),
 excluding the first harmonic.}
 
 \item{align_orientation}{Logical. If TRUE, orients each shape so the longest axis is horizontal

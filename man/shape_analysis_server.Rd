@@ -4,10 +4,13 @@
 \alias{shape_analysis_server}
 \title{Shape Analysis Module Server}
 \usage{
-shape_analysis_server(id)
+shape_analysis_server(id, store = NULL)
 }
 \arguments{
 \item{id}{Module id}
+
+\item{store}{Optional per-session shared store (a `reactiveValues` object). When
+supplied, a successful run publishes its PCA model folder as `store$model_dir`.}
 }
 \description{
 Server counterpart for the Shape Analysis Module.

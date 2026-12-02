@@ -174,7 +174,7 @@ test_that("automatic EFA harmonic selection is independent of specimen order", {
   }
 })
 
-test_that("automatic EFA caps calibration at 100 or the shortest outline limit", {
+test_that("automatic EFA caps calibration at 50 or the shortest outline limit", {
   method <- efourier.Out
   method_env <- new.env(parent = environment(method))
   environment(method) <- method_env
@@ -188,7 +188,7 @@ test_that("automatic EFA caps calibration at 100 or the shortest outline limit",
     angles <- seq(0, 2 * pi, length.out = points + 1L)[- (points + 1L)]
     outline <- cbind(cos(angles) + 0.1 * cos(9 * angles), sin(angles))
     shapes <- Out(setNames(rep(list(outline), 5L), paste0("specimen_", 1:5)))
-    ceiling <- min(100L, floor(points / 2) - 1L)
+    ceiling <- min(50L, floor(points / 2) - 1L)
     calibration <- calibrate_harmonicpower_efourier(
       shapes, nb.h = ceiling, thresh = 99, plot = FALSE
     )

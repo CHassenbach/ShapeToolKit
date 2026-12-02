@@ -42,7 +42,6 @@ morphospace.pos <-
       return(pos)}
     # shapes covering the entire graph
     if (pos.shp == "full") {
-      # because of coord_equal in plot.PCA
       w <- max(.wdw.gg(gg)) * 0.45
       pos <- expand.grid(seq(-w, w, len = nr.shp),
                          seq(-w, w, len = nc.shp))
@@ -156,7 +155,6 @@ morphospace2PCA <- function(PCA, xax, yax, pos,
                     coo_close() %>%
                     coo_sample(pts.shp))
     # thus pts.shp must be +1
-#     pts.shp <- pts.shp + 1
     SHP <- c(SHP, shp)
   }
 # return(SHP)
@@ -180,7 +178,7 @@ morphospace2PCA <- function(PCA, xax, yax, pos,
   # we bind together and apply the translation
   df <- dplyr::bind_cols(df_shp, df_trans) %>%
     # we add the two translations
-    dplyr::mutate(x = x_c + x_t + x_d, y = y_c + y_t + y_d)
+    dplyr::mutate(x = x_c + .data$x_t + x_d, y = y_c + .data$y_t + y_d)
   # %>%
     # and rearrange the columsn (pure cosmetics)
     #select(SHP, shp, shp1, x, y,

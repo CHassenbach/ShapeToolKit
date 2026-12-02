@@ -1,4 +1,4 @@
-﻿# Calibration functions from Momocs
+# Calibration functions from Momocs
 #
 # This file contains code adapted from the Momocs package
 # (https://github.com/MomX/Momocs)
@@ -54,7 +54,7 @@
 #' }
 #'
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_efourier <-
   function(x,
            id,
@@ -111,9 +111,9 @@ calibrate_reconstructions_efourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -121,7 +121,7 @@ calibrate_reconstructions_efourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_rfourier <-
   function(x,
            id,
@@ -179,9 +179,9 @@ calibrate_reconstructions_rfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -189,7 +189,7 @@ calibrate_reconstructions_rfourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_tfourier <-
   function(x,
            id,
@@ -247,9 +247,9 @@ calibrate_reconstructions_tfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -257,7 +257,7 @@ calibrate_reconstructions_tfourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_sfourier <-
   function(x,
            id,
@@ -315,9 +315,9 @@ calibrate_reconstructions_sfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
       coord_equal() + geom_polygon(aes(fill=id), alpha=0.5) +
-      geom_path(data=best, aes_string(x="x", y="y")) +
+      geom_path(data=best, aes(x = .data$x, y = .data$y)) +
       facet_wrap(~ id) +
       labs(x=NULL, y=NULL, title=names(Out)[id]) +
       theme_light() + theme_empty
@@ -325,7 +325,7 @@ calibrate_reconstructions_sfourier <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_npoly <-
   function(x,
            id,
@@ -391,8 +391,8 @@ calibrate_reconstructions_npoly <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
-      coord_equal() + geom_path(data=best, aes_string(x="x", y="y"), alpha=0.5) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
+      coord_equal() + geom_path(data=best, aes(x = .data$x, y = .data$y), alpha=0.5) +
       geom_path(aes(col=id)) +
       # scale_color_gradient2() +
       facet_wrap(~ id) +
@@ -402,7 +402,7 @@ calibrate_reconstructions_npoly <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_opoly <-
   function(x,
            id,
@@ -469,8 +469,8 @@ calibrate_reconstructions_opoly <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
-      coord_equal() + geom_path(data=best, aes_string(x="x", y="y"), alpha=0.5) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
+      coord_equal() + geom_path(data=best, aes(x = .data$x, y = .data$y), alpha=0.5) +
       geom_path(aes(col=id)) +
       # scale_color_gradient2() +
       facet_wrap(~ id) +
@@ -480,7 +480,7 @@ calibrate_reconstructions_opoly <-
   }
 
 #' @rdname calibrate_reconstructions
-#' @export
+#' @noRd
 calibrate_reconstructions_dfourier <-
   function(x,
            id,
@@ -542,8 +542,8 @@ calibrate_reconstructions_dfourier <-
                          strip.text.x=element_text(colour = "grey10"),
                          strip.text.y=element_text(colour = "grey10"))
 
-    gg <- ggplot(data=coos, aes_string(x="x", y="y")) +
-      coord_equal() + geom_path(data=best, aes_string(x="x", y="y"), alpha=0.5) +
+    gg <- ggplot(data=coos, aes(x = .data$x, y = .data$y)) +
+      coord_equal() + geom_path(data=best, aes(x = .data$x, y = .data$y), alpha=0.5) +
       geom_path(aes(col=id)) +
       # scale_color_gradient2() +
       facet_wrap(~ id) +
@@ -553,65 +553,9 @@ calibrate_reconstructions_dfourier <-
   }
 
 # 2. calibrate_deviations -------------------------
-#' Quantitative calibration, through deviations, for Out and Opn objects
-#'
-#' Calculate deviations from original and reconstructed shapes using a
-#' range of harmonic number.
-#'
-#' Note that from version 1.1, the calculation changed and fixed a problem. Before,
-#' the 'best' possible shape was calculated using the highest possible number of harmonics.
-#' This worked well for efourier but not for others (eg rfourier, tfourier) as they
-#' are known to be unstable with high number of harmonics. From now on, Momocs uses
-#' the 'real' shape, as it is (so it must be centered) and uses \link{coo_interpolate}
-#' to produce \code{interpolate.factor} times more coordinates as the shape
-#' has and using the default \code{dist.method}, eg \link{edm_nearest},
-#' the latter finds the euclidean distance, for each point on the reconstructed shape,
-#' the closest point on this interpolated shape. \code{interpolate.factor} being set
-#' to 1 by default, no interpolation will be made in you do not ask for it. Note,
-#' that interpolation to decrease artefactual errors may also be done outside
-#' \code{calibrate_deviations} and will be probably be removed from it
-#' in further versions.
-#'
-#' Note also that this code is quite old now and would need a good review,
-#' planned for 2018.
-#'
-#' @param x and \code{Out} or \code{Opn} object on which to calibrate_deviations
-#' @param id the shape on which to perform calibrate_deviations
-#' @param range vector of harmonics (or degree for opoly and npoly on Opn) on which to perform calibrate_deviations.
-#' If not provided, the harmonics corresponding to 0.9, 0.95 and 0.99% of harmonic power
-#' are used.
-#' @param norm.centsize logical whether to normalize deviation by the centroid size
-#' @param dist.method a method such as \link{edm_nearest} to calculate deviations
-#' @param interpolate.factor a numeric to increase the number of points on the original shape (1 by default)
-#' @param dist.nbpts numeric the number of points to use for deviations calculations
-#' @param plot logical whether to print the graph (FALSE is you just want the calculations)
-#' @details For *poly methods on Opn objects, the deviations are calculated from a degree 12 polynom.
-#' @return a ggplot object and the full list of intermediate results. See examples.
-#' @family calibration
-#' @examples
-#' if (exists("bot", inherits = TRUE)) {
-#'   b5 <- bot[1:5] # for the sake of speed
-#'   b5 %>% calibrate_deviations_efourier()
-#'   b5 %>% calibrate_deviations_rfourier()
-#'   b5 %>% calibrate_deviations_tfourier()
-#'   b5 %>% calibrate_deviations_sfourier()
-#' }
-#'
-#' if (exists("olea", inherits = TRUE)) {
-#'   o5 <- olea[1:5] # for the sake of speed
-#'   o5 %>% calibrate_deviations_opoly()
-#'   o5 %>% calibrate_deviations_npoly()
-#'   o5 %>% calibrate_deviations_dfourier()
-#' }
-#'
-#' @rdname calibrate_deviations
-#' @export
-calibrate_deviations <- function() {
-  message("Deprecated, see ?calibrate_deviations")
-}
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_efourier <-
   function(x,
            id = 1, range,
@@ -663,7 +607,6 @@ calibrate_deviations_efourier <-
     for (ind in seq_along(id)) {
       coo <- Coo$coo[[id[ind]]] #Coo[id]?
       # below, the best possible fit
-      # coo_best <- method.i(method(coo, nb.h = nb.h.best), nb.pts = nb.pts)
       coo_best <- coo_interpolate(coo, coo_nb(coo)*interpolate.factor)
       for (i in seq(along = range)) {
         # for each number of harmonics we calculate deviation with
@@ -706,10 +649,10 @@ calibrate_deviations_efourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -725,15 +668,12 @@ calibrate_deviations_efourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
     }
     #     # horizontal lines
-    #     if (!is.null(thresh)) {
-    #       gg <- gg + geom_hline(aes(yintercept=thresh))
-    #     }
     # we plot the ggplot
     if (plot){
       print(gg)
@@ -744,7 +684,7 @@ calibrate_deviations_efourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_tfourier <-
   function(x,
            id = 1, range,
@@ -796,7 +736,6 @@ calibrate_deviations_tfourier <-
     for (ind in seq_along(id)) {
       coo <- Coo$coo[[id[ind]]] #Coo[id]?
       # below, the best possible fit
-      # coo_best <- method.i(method(coo, nb.h = nb.h.best), nb.pts = nb.pts)
       coo_best <- coo_interpolate(coo, coo_nb(coo)*interpolate.factor)
       for (i in seq(along = range)) {
         # for each number of harmonics we calculate deviation with
@@ -839,10 +778,10 @@ calibrate_deviations_tfourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -858,15 +797,12 @@ calibrate_deviations_tfourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
     }
     #     # horizontal lines
-    #     if (!is.null(thresh)) {
-    #       gg <- gg + geom_hline(aes(yintercept=thresh))
-    #     }
     # we plot the ggplot
     if (plot){
       print(gg)
@@ -877,7 +813,7 @@ calibrate_deviations_tfourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_rfourier <-
   function(x,
            id = 1, range,
@@ -929,7 +865,6 @@ calibrate_deviations_rfourier <-
     for (ind in seq_along(id)) {
       coo <- Coo$coo[[id[ind]]] #Coo[id]?
       # below, the best possible fit
-      # coo_best <- method.i(method(coo, nb.h = nb.h.best), nb.pts = nb.pts)
       coo_best <- coo_interpolate(coo, coo_nb(coo)*interpolate.factor)
       for (i in seq(along = range)) {
         # for each number of harmonics we calculate deviation with
@@ -972,10 +907,10 @@ calibrate_deviations_rfourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -991,15 +926,12 @@ calibrate_deviations_rfourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
     }
     #     # horizontal lines
-    #     if (!is.null(thresh)) {
-    #       gg <- gg + geom_hline(aes(yintercept=thresh))
-    #     }
     # we plot the ggplot
     if (plot){
       print(gg)
@@ -1010,7 +942,7 @@ calibrate_deviations_rfourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_sfourier <-
   function(x,
            id = 1, range,
@@ -1062,7 +994,6 @@ calibrate_deviations_sfourier <-
     for (ind in seq_along(id)) {
       coo <- Coo$coo[[id[ind]]] #Coo[id]?
       # below, the best possible fit
-      # coo_best <- method.i(method(coo, nb.h = nb.h.best), nb.pts = nb.pts)
       coo_best <- coo_interpolate(coo, coo_nb(coo)*interpolate.factor)
       for (i in seq(along = range)) {
         # for each number of harmonics we calculate deviation with
@@ -1104,10 +1035,10 @@ calibrate_deviations_sfourier <-
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                               fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1123,15 +1054,12 @@ calibrate_deviations_sfourier <-
       colnames(xx) <- c("harm", "pt", "med")
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
     }
     #     # horizontal lines
-    #     if (!is.null(thresh)) {
-    #       gg <- gg + geom_hline(aes(yintercept=thresh))
-    #     }
     # we plot the ggplot
     if (plot){
       print(gg)
@@ -1142,7 +1070,7 @@ calibrate_deviations_sfourier <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_npoly <-
   function(x,
            id = 1,
@@ -1189,7 +1117,6 @@ calibrate_deviations_npoly <-
     for (ind in seq(along = id)) {
       coo <- Coo$coo[[id[ind]]] #Coo[id]?
       # below, the best possible fit
-      # coo_best <- method.i(method(coo, nb.h.best), nb.pts = nb.pts)
       coo_best <- coo_interpolate(coo, coo_nb(coo)*interpolate.factor)
       for (i in seq(along = range)) {
         # for each number of harmonics we calculate deviation with
@@ -1230,10 +1157,10 @@ calibrate_deviations_npoly <-
       xx$mmsd <- xx$med - xx$sd
       xx$mpsd <- xx$med + xx$sd
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                        fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the open outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1253,15 +1180,12 @@ calibrate_deviations_npoly <-
       xx$mpsd <- xx$med
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the open outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
     }
     #     # horizontal lines
-    #     if (!is.null(thresh)) {
-    #       gg <- gg + geom_hline(aes(yintercept=thresh))
-    #     }
     if (plot){
       print(gg)
       invisible(list(gg=gg, res = res, m = m, d = d))
@@ -1271,7 +1195,7 @@ calibrate_deviations_npoly <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_opoly <-
   function(x,
            id = 1,
@@ -1318,7 +1242,6 @@ calibrate_deviations_opoly <-
     for (ind in seq(along = id)) {
       coo <- Coo$coo[[id[ind]]] #Coo[id]?
       # below, the best possible fit
-      # coo_best <- method.i(method(coo, nb.h.best), nb.pts = nb.pts)
       coo_best <- coo_interpolate(coo, coo_nb(coo)*interpolate.factor)
       for (i in seq(along = range)) {
         # for each number of harmonics we calculate deviation with
@@ -1359,10 +1282,10 @@ calibrate_deviations_opoly <-
       xx$mmsd <- xx$med - xx$sd
       xx$mpsd <- xx$med + xx$sd
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                        fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the open outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1382,15 +1305,12 @@ calibrate_deviations_opoly <-
       xx$mpsd <- xx$med
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the open outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
     }
     #     # horizontal lines
-    #     if (!is.null(thresh)) {
-    #       gg <- gg + geom_hline(aes(yintercept=thresh))
-    #     }
     if (plot){
       print(gg)
       invisible(list(gg=gg, res = res, m = m, d = d))
@@ -1400,7 +1320,7 @@ calibrate_deviations_opoly <-
   }
 
 #' @rdname calibrate_deviations
-#' @export
+#' @noRd
 calibrate_deviations_dfourier <-
   function(x,
            id = 1,
@@ -1453,7 +1373,6 @@ calibrate_deviations_dfourier <-
     for (ind in seq(along = id)) {
       coo <- Coo$coo[[id[ind]]] #Coo[id]?
       # below, the best possible fit
-      # coo_best <- method.i(method(coo, nb.h.best), nb.pts = nb.pts)
       coo_best <- coo_interpolate(coo, coo_nb(coo)*interpolate.factor)
       for (i in seq(along = range)) {
         # for each number of harmonics we calculate deviation with
@@ -1494,10 +1413,10 @@ calibrate_deviations_dfourier <-
       xx$mmsd <- xx$med
       xx$mpsd <- xx$med
       # we ggplot
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
-        geom_ribbon(aes_string(ymin="mmsd", ymax="mpsd",
-                               fill="harm"), linetype=0,  alpha=0.1) +
-        geom_line(aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
+        geom_ribbon(aes(ymin = .data$mmsd, ymax = .data$mpsd,
+                        fill = .data$harm), linetype=0,  alpha=0.1) +
+        geom_line(aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         labs(x="Points along the open outline", y=y.title,
              col=NULL, fill=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$mpsd)))
@@ -1517,7 +1436,7 @@ calibrate_deviations_dfourier <-
       xx$mpsd <- xx$med
       # hideous - todo
       xx$pt <- xx$pt %>% gsub("pt ", "", .) %>% as.numeric
-      gg <- ggplot(xx, aes_string(x="pt", y="med", col="harm")) +
+      gg <- ggplot(xx, aes(x = .data$pt, y = .data$med, col = .data$harm)) +
         geom_line() +
         labs(x="Points along the open outline", y=y.title, col=NULL) +
         coord_cartesian(xlim=range(xx$pt), ylim=c(0, max(xx$med)))
@@ -1532,74 +1451,9 @@ calibrate_deviations_dfourier <-
   }
 
 # 3. calibrate_harmonicpower ----------------
-#' Quantitative calibration, through harmonic power, for Out and Opn objects
-#'
-#' Estimates the number of harmonics required for the four Fourier methods
-#' implemented in Momocs: elliptical Fourier analysis
-#' (see \link{efourier}), radii variation analysis (see \code{rfourier})
-#' and tangent angle analysis (see \code{tfourier}) and
-#' discrete Fourier transform (see \code{dfourier}).
-#' It returns and can plot cumulated harmonic power whether dropping
-#' the first harmonic or not, and based and the maximum possible number
-#' of harmonics on the \code{Coo} object.
-#'
-#' @param x a \code{Coo} of \code{Opn} object
-#' @param id the shapes on which to perform calibrate_harmonicpower. All of them by default
-#' @param nb.h numeric the maximum number of harmonic, on which to base the cumsum
-#' @param drop numeric the number of harmonics to drop for the cumulative sum
-#' @param thresh vector of numeric for drawing horizontal lines, and also used for
-#' \code{minh} below
-#' @param plot logical whether to plot the result or simply return the matrix
-#' Silent message and progress bars (if any) with `options("verbose"=FALSE)`.
-#' @return returns a list with component:
-#' \itemize{
-#' \item \code{gg} a ggplot object, \code{q} the quantile matrix
-#' \item \code{minh} a quick summary that returns the number of harmonics required to achieve
-#' a certain proportion of the total harmonic power.
-#' }
-#' @details
-#' Elliptical Fourier calibration uses all outlines by default. Its \code{minh}
-#' summary selects the first harmonic count for which the median cumulative
-#' harmonic power across the selected outlines exceeds each threshold.
-#' The first harmonic is excluded by default (\code{drop = 1}); this criterion
-#' measures harmonic power, not between-specimen variance explained by PCA.
-#'
-#' The power of a given harmonic \eqn{n} is calculated as follows for
-#' elliptical Fourier analysis and the n-th harmonic:
-#' \eqn{HarmonicPower_n \frac{A^2_n+B^2_n+C^2_n+D^2_n}{2}}
-#' and as follows for radii variation and tangent angle:
-#' \eqn{HarmonicPower_n= \frac{A^2_n+B^2_n+C^2_n+D^2_n}{2}}
-#' @family calibration
-#' @examples
-#' if (exists("bot", inherits = TRUE)) {
-#'   b5 <- bot[1:5]
-#'   b5 %>% calibrate_harmonicpower_efourier(nb.h = 12)
-#'   b5 %>% calibrate_harmonicpower_rfourier(nb.h = 12)
-#'   b5 %>% calibrate_harmonicpower_tfourier(nb.h = 12)
-#'   b5 %>% calibrate_harmonicpower_sfourier(nb.h = 12)
-#'
-#'   \donttest{
-#'   # let customize the ggplot
-#'   library(ggplot2)
-#'   cal <- b5 %>% calibrate_harmonicpower_efourier(nb.h = 12)
-#'   cal$gg + theme_minimal() +
-#'   coord_cartesian(xlim = c(3.5, 12.5), ylim = c(90, 100)) +
-#'   ggtitle("Harmonic power calibration")
-#'   }
-#' }
-#'
-#' if (exists("olea", inherits = TRUE)) {
-#'   # on Opn
-#'   olea[1:5] %>% calibrate_harmonicpower_dfourier(nb.h = 12)
-#' }
-#' @rdname calibrate_harmonicpower
-#' @export
-calibrate_harmonicpower <- function(){
-  message("Deprecated, see ?calibrate_harmonicpower")
-}
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_efourier <-
   function(x, id = seq_along(x$coo),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1626,7 +1480,6 @@ calibrate_harmonicpower_efourier <-
     rownames(res) <- names(Out$coo)[id]
     colnames(res) <- paste0("h", 1:ncol(res))
     # we remove dropped harmonics
-    #res <- res[, -drop]
     # we calculte cumsum and percentages
     res <- t(apply(res, 1, function(x) cumsum(x) / sum(x))) * 100
     gg <- NA
@@ -1640,11 +1493,11 @@ calibrate_harmonicpower_efourier <-
         do.call("rbind", .) %>%
         `colnames<-`(c("shp", "harm", "hp")) -> xx
       if (length(id) > 2) {
-        gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+        gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
           labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
           coord_cartesian(xlim=c(0.5, h_display+0.5))
       } else {
-        gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+        gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
           labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
           coord_cartesian(xlim=c(0.5, h_display+0.5))
         print(gg)
@@ -1665,7 +1518,7 @@ calibrate_harmonicpower_efourier <-
   }
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_rfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1692,7 +1545,6 @@ calibrate_harmonicpower_rfourier <-
     rownames(res) <- names(Out)[id]
     colnames(res) <- paste0("h", 1:ncol(res))
     # we remove dropped harmonics
-    #res <- res[, -drop]
     # we calculte cumsum and percentages
     res <- t(apply(res, 1, function(x) cumsum(x) / sum(x))) * 100
     # we ggplot
@@ -1704,11 +1556,11 @@ calibrate_harmonicpower_rfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }
@@ -1729,7 +1581,7 @@ calibrate_harmonicpower_rfourier <-
   }
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_tfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1756,7 +1608,6 @@ calibrate_harmonicpower_tfourier <-
     rownames(res) <- names(Out)[id]
     colnames(res) <- paste0("h", 1:ncol(res))
     # we remove dropped harmonics
-    #res <- res[, -drop]
     # we calculte cumsum and percentages
     res <- t(apply(res, 1, function(x) cumsum(x) / sum(x))) * 100
     # we ggplot
@@ -1768,11 +1619,11 @@ calibrate_harmonicpower_tfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }
@@ -1792,7 +1643,7 @@ calibrate_harmonicpower_tfourier <-
   }
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_sfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1819,7 +1670,6 @@ calibrate_harmonicpower_sfourier <-
     rownames(res) <- names(Out)[id]
     colnames(res) <- paste0("h", 1:ncol(res))
     # we remove dropped harmonics
-    #res <- res[, -drop]
     # we calculte cumsum and percentages
     res <- t(apply(res, 1, function(x) cumsum(x) / sum(x))) * 100
     # we ggplot
@@ -1831,11 +1681,11 @@ calibrate_harmonicpower_sfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }
@@ -1856,7 +1706,7 @@ calibrate_harmonicpower_sfourier <-
 
 
 #' @rdname calibrate_harmonicpower
-#' @export
+#' @noRd
 calibrate_harmonicpower_dfourier <-
   function(x, id = 1:length(x),
            nb.h, drop = 1, thresh = c(90, 95, 99, 99.9),
@@ -1883,7 +1733,6 @@ calibrate_harmonicpower_dfourier <-
     rownames(res) <- names(Out)[id]
     colnames(res) <- paste0("h", 1:ncol(res))
     # we remove dropped harmonics
-    #res <- res[, -drop]
     # we calculte cumsum and percentages
     res <- t(apply(res, 1, function(x) cumsum(x) / sum(x))) * 100
     # we ggplot
@@ -1895,11 +1744,11 @@ calibrate_harmonicpower_dfourier <-
       do.call("rbind", .) %>%
       `colnames<-`(c("shp", "harm", "hp")) -> xx
     if (length(id) > 2) {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_boxplot() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_boxplot() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     } else {
-      gg <- ggplot(xx, aes_string(x="harm", y="hp")) + geom_point() +
+      gg <- ggplot(xx, aes(x = .data$harm, y = .data$hp)) + geom_point() +
         labs(x="Harmonic rank", y="Cumulative sum harmonic power") +
         coord_cartesian(xlim=c(0.5, h_display+0.5))
     }
@@ -1919,123 +1768,4 @@ calibrate_harmonicpower_dfourier <-
   }
 
 # 4. calibrate_r2 ----------------
-#' Quantitative r2 calibration for Opn objects
-#'
-#' Estimates the r2 to calibrate the degree for \code{npoly} and \code{opoly} methods.
-#' Also returns a plot
-#'
-#' @param Opn an Opn object
-#' @param id the ids of shapes on which to calculate r2 (all by default)
-#' @param degree.range on which to calculate r2
-#' @param thresh the threshold to return diagnostic
-#' @param plot logical whether to print the plot
-#' @param ... useless here
-#' @return a ggpot2 object
-#' @details May be long, so you can estimate it on a sample either with id here, or one of
-#' \code{sample_n} or \code{sample_frac}
-#' @note Silent message and progress bars (if any) with `options("verbose"=FALSE)`.
-#' @family calibration
-#' @examples
-#' if (exists("olea", inherits = TRUE)) {
-#'   olea[1:5] %>% # for the sake of speed
-#'     calibrate_r2_opoly(degree.range = 1:5, thresh = c(0.9, 0.99))
-#'
-#'   olea[1:5] %>% # for the sake of speed
-#'     calibrate_r2_npoly(degree.range = 1:5, thresh = c(0.9, 0.99))
-#' }
-#'
-#' @rdname calibrate_r2
-#' @export
-calibrate_r2 <- function(){
-  message("Deprecated, see ?calibrate_r2")
-}
 
-#' @rdname calibrate_r2
-#' @export
-calibrate_r2_opoly <- function(Opn, id = 1:length(Opn),
-                               degree.range=1:8, thresh = c(0.90, 0.95, 0.99, 0.999),
-                               plot=TRUE, ...) {
-  .check(is_Opn(Opn),
-         "only defined on Opn objects")
-  method <- opoly
-
-  # we prepare the result matrix
-  res <- matrix(nrow = length(id), ncol = length(degree.range))
-  for (i in id) {
-    for (j in degree.range) {
-      res[i, j] <- method(Opn$coo[[i]], degree = j)$r2
-    }
-  }
-  rownames(res) <- names(Opn)
-  colnames(res) <- paste0("degree", degree.range)
-
-  # we ggplot
-  h_display <- which(apply(res, 2, median) >= 0.99)[1] + 2 # cosmectics
-  res %>% as.data.frame() %>% seq_along %>%
-    lapply(function(i) data.frame(Var1=rownames(res),
-                                  Var2=colnames(res)[i],
-                                  value=res[,i])) %>%
-    do.call("rbind", .) %>%
-    `colnames<-`(c("shp", "degree", "r2")) -> xx
-  gg <- ggplot(xx, aes_string(x="degree", y="r2")) + geom_boxplot() +
-    labs(x="Degree", y="r2") +
-    coord_cartesian(xlim=c(0.5, h_display+0.5))
-  if (plot) print(gg)
-  # we calculate quantiles and add nice rowcolnames
-  # also the median (independently of probs [0.5, etc]) since
-  # thresh may change
-  med.res <- apply(res, 2, median)
-  minh <- numeric(length(thresh))
-  names(minh) <- thresh
-  for (i in seq(along=thresh)){
-    wi <- which(med.res > thresh[i])
-    minh[i] <- ifelse(length(wi)==0, NA, min(wi))}
-  mind <- minh
-
-  return(list(gg=gg, q=res, mind=mind))
-
-}
-
-#' @rdname calibrate_r2
-#' @export
-calibrate_r2_npoly <- function(Opn, id = 1:length(Opn),
-                               degree.range=1:8, thresh = c(0.90, 0.95, 0.99, 0.999),
-                               plot=TRUE, ...) {
-  .check(is_Opn(Opn),
-         "only defined on Opn objects")
-  method <- npoly
-
-  # we prepare the result matrix
-  res <- matrix(nrow = length(id), ncol = length(degree.range))
-  for (i in id) {
-    for (j in degree.range) {
-      res[i, j] <- method(Opn$coo[[i]], degree = j)$r2
-    }
-  }
-  rownames(res) <- names(Opn)
-  colnames(res) <- paste0("degree", degree.range)
-
-  # we ggplot
-  h_display <- which(apply(res, 2, median) >= 0.99)[1] + 2 # cosmectics
-  res %>% as.data.frame() %>% seq_along %>%
-    lapply(function(i) data.frame(Var1=rownames(res),
-                                  Var2=colnames(res)[i],
-                                  value=res[,i])) %>%
-    do.call("rbind", .) %>%
-    `colnames<-`(c("shp", "degree", "r2")) -> xx
-  gg <- ggplot(xx, aes_string(x="degree", y="r2")) + geom_boxplot() +
-    labs(x="Degree", y="r2") +
-    coord_cartesian(xlim=c(0.5, h_display+0.5))
-  if (plot) print(gg)
-  # we calculate quantiles and add nice rowcolnames
-  # also the median (independently of probs [0.5, etc]) since
-  # thresh may change
-  med.res <- apply(res, 2, median)
-  minh <- numeric(length(thresh))
-  names(minh) <- thresh
-  for (i in seq(along=thresh)){
-    wi <- which(med.res > thresh[i])
-    minh[i] <- ifelse(length(wi)==0, NA, min(wi))}
-  mind <- minh
-  return(list(gg=gg, q=res, mind=mind))
-}

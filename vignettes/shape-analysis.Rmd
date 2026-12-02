@@ -1,0 +1,104 @@
+---
+title: "Shape Analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Shape Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The **2. Shape Analysis** section turns a folder of outline images into Elliptic
+Fourier (EFA) coefficients and a principal component analysis (PCA). It has three
+tabs: *Run Analysis*, *Reconstruct Shapes*, and *PC Contributions*.
+
+## Run Analysis
+
+### Inputs
+
+- **Input folder**: a folder of JPG images, one shape per image. Use *Check
+  Shapes* first. It reports images that fail to import and images that need a
+  foreground point (the *Show failures and images needing a point* option filters
+  the list).
+- **Output folder** and **Output Excel file name** (default `shape_analysis.xlsx`).
+
+### Options
+
+- **Normalize Fourier coefficients by first harmonic** (default on).
+- **Start point for alignment**: up, left (default), down, or right.
+- **Number of PCs to plot** (1 to 50, default 10).
+- **Harmonics**: leave blank for automatic selection.
+- **Foreground threshold** (0 to 0.99, default 0.5).
+- **Random seed** (default 42). The seed makes results reproducible.
+- **Ask for a foreground point only when the image centre is background**.
+  Use *Clear saved foreground points* to reset points chosen earlier.
+
+### Outputs
+
+The analysis writes these files to the output folder:
+
+- the Excel workbook with the PC scores,
+- `<name>_pca_rotation.csv` (eigenvector matrix),
+- `<name>_pca_center.csv` (mean coefficient vector),
+- `<name>_pca_sdev.csv` (standard deviations and variance explained),
+- `<name>_reconstruction_metadata.txt` (analysis parameters, including the seed).
+
+The three PCA CSV files are what the *Reconstruct Shapes* and *PC
+Contributions* tabs read. Keep them together with the workbook.
+
+### From R
+
+```{r shape-analysis, eval = FALSE}
+library(ShapeToolKit)
+
+res <- shape_analysis(
+  shape_dir  = "path/to/jpg_folder",
+  output_dir = "path/to/results",
+  num_pcs    = 10,
+  start_point = "left",
+  seed       = 42L
+)
+```
+
+`shape_analysis()` restores your random-number state after it runs, so setting
+`seed` does not change the random stream of the rest of your session. See
+`?shape_analysis` for the full argument list, including `harmonics`, `threshold`
+and `seed_points`.
+
+## Reconstruct Shapes
+
+Rebuilds outlines from PCA scores, using a reconstruction model loaded from one of
+the `*_pca_rotation.csv` files (the others are found next to it).
+
+- **Single shape**: enter PC scores (*Input type* is either *Standard Deviation
+  units*, the default, or *Absolute PC values*) and click *Reconstruct Shape*.
+  Show the original shape for comparison when it is available.
+- **Batch Reconstruction**: pick a PC axis, a minimum and maximum (in SD units,
+  defaults -3 and 3), a number of steps (3 to 20, default 7), and whether other PCs
+  are held at zero. *Generate Batch* draws a sequence along that axis.
+- **Batch from a PC score file**: load a `.xlsx`, `.ods` or `.csv` file of scores,
+  choose the shape name column, output formats and image size, and click
+  *Reconstruct All & Save*. Each row is saved as its own image, and a log lists
+  any failures.
+
+The R function for reconstruction is `load_reconstruction_csv()` together with the
+reconstruction helpers in the package. See `?load_reconstruction_csv`.
+
+## PC Contributions
+
+Builds a panel showing how each principal component changes the outline.
+
+1. Load a reconstruction model.
+2. Set the outline resolution (points per shape, default 200) and the row height
+   in pixels (default 160).
+3. Select the PCs to include and click *Generate Panel*.
+
+## Tips
+
+- Keep each analysis in its own output folder. The reconstruction tabs read the
+  PCA files by name, so mixing outputs from two runs in one folder is confusing.
+- Fix a seed for reproducible results. The seed is recorded in the metadata
+  file.

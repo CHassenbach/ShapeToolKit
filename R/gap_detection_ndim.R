@@ -92,20 +92,20 @@ utils::globalVariables(c("bin_id", "region_id", "cell_count", "hypervolume",
 #' \describe{
 #'   \item{cell_df}{Data frame, one row per domain cell.  Columns:
 #'     \code{bin_id} (integer linear index),
-#'   \'\\code{PC<k>_center}\' (bin-centre coordinate for each axis),
-#'     \\code{occupancy_probability},
-#'     \\code{gap_probability},
-#'     \\code{occupied} (logical),
-#'     \\code{region_id} (integer; -1 for occupied cells, otherwise the
+#'     \code{PC<k>_center} (bin-centre coordinate for each axis),
+#'     \code{occupancy_probability},
+#'     \code{gap_probability},
+#'     \code{occupied} (logical),
+#'     \code{region_id} (integer; -1 for occupied cells, otherwise the
 #'       connected-empty-region label).}
-#'   \\item{region_summary}{Data frame with one row per connected empty region,
-#'     sorted descending by \\code{cell_count}: columns \\code{region_id},
-#'     \\code{cell_count}, \\code{hypervolume}, \\code{mean_gap_prob}, and one
+#'   \item{region_summary}{Data frame with one row per connected empty region,
+#'     sorted descending by \code{cell_count}: columns \code{region_id},
+#'     \code{cell_count}, \code{hypervolume}, \code{mean_gap_prob}, and one
 #'     centroid column per PC axis.}
-#'   \\item{grid_breaks}{Named list of break vectors, one per PC axis.}
-#'   \\item{grid_centers}{Named list of bin-centre vectors, one per PC axis.}
-#'   \\item{dims}{Integer vector of bin counts per axis (\\code{rep(bins_per_axis, n_dims)}).}
-#'   \\item{parameters}{List of all analysis parameters.}
+#'   \item{grid_breaks}{Named list of break vectors, one per PC axis.}
+#'   \item{grid_centers}{Named list of bin-centre vectors, one per PC axis.}
+#'   \item{dims}{Integer vector of bin counts per axis (\code{rep(bins_per_axis, n_dims)}).}
+#'   \item{parameters}{List of all analysis parameters.}
 #' }
 #'
 #' @param group_column Optional column name in \code{pca_scores} used to filter
@@ -490,7 +490,7 @@ detect_morphospace_gaps_ndim <- function(
 #'
 #' For \code{radius = 1.5} and \code{n_dims = 5} this returns 51 rows:
 #' the 1 center + 10 face neighbors (one non-zero coord) + 40 edge neighbors
-#' (exactly two non-zero coords, each ±1, 2+2 = 4 per pair of axes,
+#' (exactly two non-zero coords, each +/-1, 2+2 = 4 per pair of axes,
 #' C(5,2) = 10 pairs).
 #'
 #' @param n_dims Integer number of dimensions.
@@ -631,7 +631,7 @@ detect_morphospace_gaps_ndim <- function(
 
   # -- Adjacency offsets in padded linear space -------------------------
   if (connectivity == 1L) {
-    # Face-adjacency: ±1 in exactly one axis
+    # Face-adjacency: +/-1 in exactly one axis
     adj_off <- as.vector(outer(strides_p, c(-1L, 1L)))
   } else {
     # All neighbors with L-inf norm <= 1 (faces + edges + vertices)
