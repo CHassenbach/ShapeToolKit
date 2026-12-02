@@ -115,7 +115,7 @@
   installs video dependencies automatically. Removed the unused `nnet` import.
 
 * Automatic EFA harmonic selection now calibrates all specimens using at most
-  100 harmonics (or the shortest outline's limit) to reduce calibration time.
+  50 harmonics (or the shortest outline's limit) to reduce calibration time.
   The 99 percent harmonic-power criterion is relative to this ceiling, excluding
   the first harmonic. Explicit harmonic counts are unchanged.
 
