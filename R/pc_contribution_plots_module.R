@@ -2,8 +2,9 @@
 #'
 #' UI and server for generating enhanced PC contribution panels.
 #' Loads a reconstruction model (from shape analysis CSV files) and creates a
-#' panel showing reconstructed shapes along each selected PC axis at
-#' -2 SD, -1 SD, 0, +1 SD, +2 SD plus a blue/-2 SD vs red/+2 SD overlay.
+#' panel showing reconstructed shapes along each selected PC axis at the
+#' user-selected SD steps (default -2 to +2 SD) plus a blue vs red overlay of two
+#' user-selected SD steps (default -2 SD vs +2 SD).
 #'
 #' @param id Module id
 #' @export
@@ -35,6 +36,37 @@ pc_contribution_plots_ui <- function(id) {
           collapsible = TRUE,
 
           uiOutput(ns("pc_select_ui")),
+
+          hr(),
+
+          checkboxGroupInput(
+            ns("selected_sds"),
+            label    = "SD steps to show",
+            choices  = c("-2 SD" = "-2", "-1 SD" = "-1", "0" = "0", "+1 SD" = "1", "+2 SD" = "2"),
+            selected = c("-2", "-1", "0", "1", "2"),
+            inline   = TRUE
+          ),
+
+          fluidRow(
+            column(
+              width = 6,
+              selectInput(
+                ns("overlay_blue_sd"),
+                label    = "Overlay: blue SD",
+                choices  = c("-2 SD" = "-2", "-1 SD" = "-1", "0" = "0", "+1 SD" = "1", "+2 SD" = "2"),
+                selected = "-2"
+              )
+            ),
+            column(
+              width = 6,
+              selectInput(
+                ns("overlay_red_sd"),
+                label    = "Overlay: red SD",
+                choices  = c("-2 SD" = "-2", "-1 SD" = "-1", "0" = "0", "+1 SD" = "1", "+2 SD" = "2"),
+                selected = "2"
+              )
+            )
+          ),
 
           hr(),
 
@@ -261,10 +293,20 @@ pc_contribution_plots_server <- function(id, store = NULL) {
       }
       sel_pcs <- sort(sel_pcs)
 
+      sel_sds <- sort(as.numeric(input$selected_sds))
+      if (length(sel_sds) == 0) {
+        stk_notify("Please select at least one SD step.", type = "warning")
+        return()
+      }
+
+      overlay_blue <- as.numeric(input$overlay_blue_sd %||% -2)
+      overlay_red  <- as.numeric(input$overlay_red_sd %||% 2)
+
       nb_pts <- input$nb_pts %||% 200
 
       withProgress(message = "Reconstructing shapes...", value = 0, {
-        sd_values <- c(-2, -1, 0, 1, 2)
+        # The overlay SD steps are reconstructed even if not shown as columns
+        sd_values <- sort(unique(c(sel_sds, overlay_blue, overlay_red)))
         n_total   <- length(sel_pcs) * length(sd_values)
         done      <- 0
 
@@ -290,6 +332,9 @@ pc_contribution_plots_server <- function(id, store = NULL) {
         panel_data(list(
           shapes_by_pc = shapes_by_pc,
           sel_pcs      = sel_pcs,
+          sel_sds      = sel_sds,
+          overlay_blue = overlay_blue,
+          overlay_red  = overlay_red,
           variance     = model$variance_explained,
           nb_pts       = nb_pts
         ))
@@ -398,21 +443,27 @@ pc_contribution_plots_server <- function(id, store = NULL) {
 .pc_contrib_draw_panel <- function(pd) {
 
   sel_pcs      <- pd$sel_pcs
+  sd_values    <- pd$sel_sds
   shapes_by_pc <- pd$shapes_by_pc
   variance     <- pd$variance
 
   n_pcs  <- length(sel_pcs)
-  # Columns: label | -2SD | -1SD | 0 | +1SD | +2SD | overlay | legend spacer
-  n_cols <- 8
-  sd_values <- c(-2, -1, 0, 1, 2)
+  n_sd   <- length(sd_values)
+  # Columns: label | selected SD shapes | overlay | legend spacer
+  n_cols <- n_sd + 3
   sd_keys   <- paste0("sd", sd_values)
-  sd_labels <- c("-2 SD", "-1 SD", "0", "+1 SD", "+2 SD")
+  fmt_sd    <- function(v) ifelse(v == 0, "0", sprintf("%+d SD", as.integer(v)))
+  sd_labels <- fmt_sd(sd_values)
+  overlay_blue <- pd$overlay_blue
+  overlay_red  <- pd$overlay_red
+  blue_label   <- fmt_sd(overlay_blue)
+  red_label    <- fmt_sd(overlay_red)
 
   # Build layout matrix: n_pcs rows x n_cols columns
   mat <- matrix(seq_len(n_pcs * n_cols), nrow = n_pcs, ncol = n_cols, byrow = TRUE)
 
   # Label column slightly narrower; spacer column narrower than shape columns
-  col_widths <- c(1.2, rep(1.8, 5), 1.8, 1.2)
+  col_widths <- c(1.2, rep(1.8, n_sd + 1), 1.2)
 
   graphics::layout(mat, widths = col_widths, heights = rep(1, n_pcs))
 
@@ -420,6 +471,10 @@ pc_contribution_plots_server <- function(id, store = NULL) {
     pc_idx   <- sel_pcs[row_i]
     pc_name  <- paste0("PC", pc_idx)
     pc_shapes <- shapes_by_pc[[pc_name]]
+
+    # Column titles are only drawn above the first row
+    show_titles <- row_i == 1
+    top_mar     <- if (show_titles) 2.2 else 0.5
 
     var_pct <- if (!is.null(variance) && pc_idx <= length(variance)) {
       sprintf("%.2f%%", variance[pc_idx])
@@ -437,45 +492,43 @@ pc_contribution_plots_server <- function(id, store = NULL) {
     graphics::par(mar = c(0.2, 0.2, 0.2, 0.2), bg = "white")
     graphics::plot.new()
     graphics::plot.window(xlim = c(0, 1), ylim = c(0, 1))
-    graphics::text(0.5, 0.5, label_text, cex = 1.5, font = 2, adj = c(0.5, 0.5))
+    graphics::text(0.5, 0.5, label_text, cex = 2, font = 2, adj = c(0.5, 0.5))
 
-    # --- Shape cells (-2SD, -1SD, 0, +1SD, +2SD) ---
+    # --- Shape cells (one per selected SD) ---
     for (col_i in seq_along(sd_values)) {
       key    <- sd_keys[col_i]
       coords <- pc_shapes[[key]]
-      ttl    <- sd_labels[col_i]
+      ttl    <- if (show_titles) sd_labels[col_i] else ""
 
-      graphics::par(mar = c(0.5, 0.5, 1.8, 0.5), bg = "white")
+      graphics::par(mar = c(0.5, 0.5, top_mar, 0.5), bg = "white")
 
       if (!is.null(coords) && is.matrix(coords) && nrow(coords) > 2) {
         graphics::plot(
           coords, type = "n", asp = 1,
           axes = FALSE, xlab = "", ylab = "",
-          main = ttl, cex.main = 1.2, font.main = 1
+          main = ttl, cex.main = 1.7, font.main = 1
         )
         graphics::polygon(coords, col = "black", border = "black", lwd = 1)
       } else {
         graphics::plot.new()
         graphics::plot.window(xlim = c(-1, 1), ylim = c(-1, 1))
-        graphics::title(main = ttl, cex.main = 1.2, font.main = 1)
-        graphics::text(0, 0, "error", col = "red", cex = 1.0)
+        graphics::title(main = ttl, cex.main = 1.7, font.main = 1)
+        graphics::text(0, 0, "error", col = "red", cex = 1.3)
       }
     }
 
-    # --- Overlay cell: -2SD (blue) vs +2SD (red) ---
-    coords_neg2 <- pc_shapes[["sd-2"]]
-    coords_pos2 <- pc_shapes[["sd2"]]
-    # Note: use -2 and +2 SD shapes for overlay, not -1/+1 or 0
+    # --- Overlay cell: blue SD vs red SD ---
+    coords_blue <- pc_shapes[[paste0("sd", overlay_blue)]]
+    coords_red  <- pc_shapes[[paste0("sd", overlay_red)]]
 
+    graphics::par(mar = c(0.5, 0.5, top_mar, 0.5), bg = "white")
 
-    graphics::par(mar = c(0.5, 0.5, 1.8, 0.5), bg = "white")
+    if (!is.null(coords_blue) && !is.null(coords_red) &&
+        is.matrix(coords_blue) && is.matrix(coords_red) &&
+        nrow(coords_blue) > 2 && nrow(coords_red) > 2) {
 
-    if (!is.null(coords_neg2) && !is.null(coords_pos2) &&
-        is.matrix(coords_neg2) && is.matrix(coords_pos2) &&
-        nrow(coords_neg2) > 2 && nrow(coords_pos2) > 2) {
-
-      all_x <- c(coords_neg2[, 1], coords_pos2[, 1])
-      all_y <- c(coords_neg2[, 2], coords_pos2[, 2])
+      all_x <- c(coords_blue[, 1], coords_red[, 1])
+      all_y <- c(coords_blue[, 2], coords_red[, 2])
       pad_x <- diff(range(all_x)) * 0.05
       pad_y <- diff(range(all_y)) * 0.05
 
@@ -484,28 +537,29 @@ pc_contribution_plots_server <- function(id, store = NULL) {
         range(all_y) + c(-pad_y, pad_y),
         type = "n", asp = 1,
         axes = FALSE, xlab = "", ylab = "",
-        main = "Overlay", cex.main = 1.2, font.main = 1
+        main = if (show_titles) "Overlay" else "",
+        cex.main = 1.7, font.main = 1
       )
-      graphics::polygon(coords_neg2, col = NA, border = "blue",  lwd = 1.5)
-      graphics::polygon(coords_pos2, col = NA, border = "red",   lwd = 1.5)
+      graphics::polygon(coords_blue, col = NA, border = "blue", lwd = 1.5)
+      graphics::polygon(coords_red,  col = NA, border = "red",  lwd = 1.5)
 
     } else {
       graphics::plot.new()
       graphics::plot.window(xlim = c(-1, 1), ylim = c(-1, 1))
-      graphics::title(main = "Overlay", cex.main = 1.2, font.main = 1)
-      graphics::text(0, 0, "error", col = "red", cex = 1.0)
+      graphics::title(main = if (show_titles) "Overlay" else "", cex.main = 1.7, font.main = 1)
+      graphics::text(0, 0, "error", col = "red", cex = 1.3)
     }
 
     # --- Legend spacer cell ---
-    graphics::par(mar = c(0.5, 0, 1.8, 0.2), bg = "white")
+    graphics::par(mar = c(0.5, 0, top_mar, 0.2), bg = "white")
     graphics::plot.new()
     graphics::plot.window(xlim = c(0, 1), ylim = c(0, 1))
     if (row_i == ceiling(n_pcs / 2)) {
       # Draw legend manually at fixed positions so vertical spacing is always consistent
       graphics::segments(0.05, 0.56, 0.38, 0.56, col = "blue", lwd = 2, xpd = TRUE)
-      graphics::text(0.44, 0.56, "-2 SD", col = "black", cex = 1.3, adj = c(0, 0.5), xpd = TRUE)
+      graphics::text(0.44, 0.56, blue_label, col = "black", cex = 1.7, adj = c(0, 0.5), xpd = TRUE)
       graphics::segments(0.05, 0.44, 0.38, 0.44, col = "red",  lwd = 2, xpd = TRUE)
-      graphics::text(0.44, 0.44, "+2 SD", col = "black", cex = 1.3, adj = c(0, 0.5), xpd = TRUE)
+      graphics::text(0.44, 0.44, red_label, col = "black", cex = 1.7, adj = c(0, 0.5), xpd = TRUE)
     }
   }
 

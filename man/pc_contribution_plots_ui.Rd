@@ -12,6 +12,7 @@ pc_contribution_plots_ui(id)
 \description{
 UI and server for generating enhanced PC contribution panels.
 Loads a reconstruction model (from shape analysis CSV files) and creates a
-panel showing reconstructed shapes along each selected PC axis at
--2 SD, -1 SD, 0, +1 SD, +2 SD plus a blue/-2 SD vs red/+2 SD overlay.
+panel showing reconstructed shapes along each selected PC axis at the
+user-selected SD steps (default -2 to +2 SD) plus a blue vs red overlay of two
+user-selected SD steps (default -2 SD vs +2 SD).
 }
