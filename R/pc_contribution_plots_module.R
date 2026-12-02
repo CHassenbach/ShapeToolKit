@@ -42,7 +42,7 @@ pc_contribution_plots_ui <- function(id) {
           checkboxGroupInput(
             ns("selected_sds"),
             label    = "SD steps to show",
-            choices  = c("-2 SD" = "-2", "-1 SD" = "-1", "0" = "0", "+1 SD" = "1", "+2 SD" = "2"),
+            choices  = .pc_contrib_sd_choices(),
             selected = c("-2", "-1", "0", "1", "2"),
             inline   = TRUE
           ),
@@ -53,7 +53,7 @@ pc_contribution_plots_ui <- function(id) {
               selectInput(
                 ns("overlay_blue_sd"),
                 label    = "Overlay: blue SD",
-                choices  = c("-2 SD" = "-2", "-1 SD" = "-1", "0" = "0", "+1 SD" = "1", "+2 SD" = "2"),
+                choices  = .pc_contrib_sd_choices(),
                 selected = "-2"
               )
             ),
@@ -62,7 +62,7 @@ pc_contribution_plots_ui <- function(id) {
               selectInput(
                 ns("overlay_red_sd"),
                 label    = "Overlay: red SD",
-                choices  = c("-2 SD" = "-2", "-1 SD" = "-1", "0" = "0", "+1 SD" = "1", "+2 SD" = "2"),
+                choices  = .pc_contrib_sd_choices(),
                 selected = "2"
               )
             )
@@ -401,6 +401,19 @@ pc_contribution_plots_server <- function(id, store = NULL) {
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+#' Choices for SD steps shown in the PC contribution UI (-4 to +4 SD)
+#' @noRd
+.pc_contrib_sd_choices <- function() {
+  vals <- as.character(-4:4)
+  stats::setNames(vals, .pc_contrib_fmt_sd(as.numeric(vals)))
+}
+
+#' Format an SD step as a label, e.g. "-2 SD", "0", "+1 SD"
+#' @noRd
+.pc_contrib_fmt_sd <- function(v) {
+  ifelse(v == 0, "0", sprintf("%+d SD", as.integer(v)))
+}
+
 #' Reconstruct a shape outline from a model and a PC score vector (SD units)
 #'
 #' @param model   Reconstruction model from \code{load_reconstruction_csv}.
@@ -452,12 +465,11 @@ pc_contribution_plots_server <- function(id, store = NULL) {
   # Columns: label | selected SD shapes | overlay | legend spacer
   n_cols <- n_sd + 3
   sd_keys   <- paste0("sd", sd_values)
-  fmt_sd    <- function(v) ifelse(v == 0, "0", sprintf("%+d SD", as.integer(v)))
-  sd_labels <- fmt_sd(sd_values)
+  sd_labels <- .pc_contrib_fmt_sd(sd_values)
   overlay_blue <- pd$overlay_blue
   overlay_red  <- pd$overlay_red
-  blue_label   <- fmt_sd(overlay_blue)
-  red_label    <- fmt_sd(overlay_red)
+  blue_label   <- .pc_contrib_fmt_sd(overlay_blue)
+  red_label    <- .pc_contrib_fmt_sd(overlay_red)
 
   # Build layout matrix: n_pcs rows x n_cols columns
   mat <- matrix(seq_len(n_pcs * n_cols), nrow = n_pcs, ncol = n_cols, byrow = TRUE)
