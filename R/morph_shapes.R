@@ -36,7 +36,7 @@
 #' @param output_options List containing output options:
 #'   \describe{
 #'     \item{format}{Output format: "png", "jpg", "tiff" (default: "png")}
-#'     \item{naming_pattern}{File naming pattern, e.g. \verb{morph_{step}}}
+#'     \item{naming_pattern}{File naming pattern, e.g. \verb{morph_\{step\}}}
 #'     \item{save_intermediates}{Save intermediate processing steps (default: FALSE)}
 #'   }
 #' @param validation_options List containing validation options:
@@ -746,10 +746,13 @@ morph_shapes <- function(input_paths,
 #' @noRd
 .generate_morph_filename <- function(step, pattern, format) {
   
-  # Replace placeholders in pattern
-  filename <- gsub("\\{step\\}", sprintf("%d", step), pattern)
-  filename <- gsub("\\{step:0(\\d+)d\\}", sprintf("%%0%dd", as.numeric(sub("\\{step:0(\\d+)d\\}", "\\1", pattern))), filename)
-  filename <- sprintf(filename, step)
+  # Replace placeholders in pattern; no sprintf() so user text is never parsed as a format
+  filename <- pattern
+  if (grepl("\\{step:0\\d+d\\}", filename)) {
+    width <- as.integer(sub(".*\\{step:0(\\d+)d\\}.*", "\\1", filename))
+    filename <- gsub("\\{step:0\\d+d\\}", formatC(step, width = width, flag = "0"), filename)
+  }
+  filename <- gsub("\\{step\\}", as.character(step), filename)
   
   # Ensure proper extension
   if (!grepl(paste0("\\.", format, "$"), filename, ignore.case = TRUE)) {

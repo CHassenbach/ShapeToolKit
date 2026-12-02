@@ -2,10 +2,9 @@
 % Please edit documentation in R/interactive_utils.R
 \name{convert_to_interactive_plot}
 \alias{convert_to_interactive_plot}
-\title{Convert ggplot2 to interactive plotly with custom hover}
+\title{Create an interactive plotly scatter plot with custom hover}
 \usage{
 convert_to_interactive_plot(
-  gg_plot,
   data,
   x_col,
   y_col,
@@ -14,9 +13,7 @@ convert_to_interactive_plot(
 )
 }
 \arguments{
-\item{gg_plot}{A ggplot2 object}
-
-\item{data}{Original data frame with ID column}
+\item{data}{Data frame with the x, y and ID columns}
 
 \item{x_col}{X-axis column name}
 
@@ -30,6 +27,6 @@ convert_to_interactive_plot(
 A plotly object
 }
 \description{
-Converts a ggplot2 object to plotly with custom hover text showing IDs
+Builds a plotly scatter plot of two columns with hover text showing the ID
 and coordinates. Configures event tracking for morphospace interaction.
 }

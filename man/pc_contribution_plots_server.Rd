@@ -4,10 +4,13 @@
 \alias{pc_contribution_plots_server}
 \title{PC Contribution Plots Module Server}
 \usage{
-pc_contribution_plots_server(id)
+pc_contribution_plots_server(id, store = NULL)
 }
 \arguments{
 \item{id}{Module id}
+
+\item{store}{Optional per-session shared store (a `reactiveValues` object). When
+supplied, the PCA model published by Shape Analysis as `store$model_dir` is loaded.}
 }
 \description{
 Server counterpart for the PC Contribution Plots Module.

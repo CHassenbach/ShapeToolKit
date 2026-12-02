@@ -2,8 +2,7 @@
 % Please edit documentation in R/momocs_babel-import.R
 \name{lf_structure}
 \alias{lf_structure}
-\title{bind_db.Coe <- bind_db.Coo
-Extracts structure from filenames}
+\title{Extracts structure from filenames}
 \usage{
 lf_structure(lf, names = character(), split = "_", trim.extension = FALSE)
 }

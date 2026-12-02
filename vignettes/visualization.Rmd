@@ -1,0 +1,94 @@
+---
+title: "Visualization"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Visualization}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The **5. Visualization** section plots the results of the earlier sections. It has
+four tabs: *Plotting*, *Distributions*, *Shape Panel*, and *Overview*. The data
+they use is loaded in the **3. Data** section with the *Data Import* tab, which
+is described below.
+
+## Data Import (section 3)
+
+Loads a table of scores and metadata (for example, the workbook written by
+*Run Analysis*) so the Statistics and Visualization tabs can use it. It can also map
+shape images to the rows of the table with *Map Shapes to Data* (see
+`map_shapes_to_data()`). The Shape Panel tab needs this mapping.
+
+## Plotting
+
+Scatter plots of two or three variables, with optional grouping.
+
+- **Data Mapping**: X and Y columns, optional Z column and 3D mode, an optional
+  group column, and an optional gradient colour column. Additional 3D colouring
+  modes can be added.
+- **Styling**: plot style (*Haug*, *inverted_Haug*, or *publication*), point size
+  and shape, font sizes, legend position and visibility, and axis line and tick
+  settings.
+- **Features**: hulls; group centroids and data ellipses (coverage, estimation
+  method, line and fill settings); 3D hulls; contours; shape overlays drawn from
+  a `shape` column; morphospace gap overlays and gap comparisons between two
+  analyses; and 3D gap surfaces.
+- **3D Specimen Viewer**: enable it to show specimen details when a point is
+  clicked. It needs columns for specimen ID, genus, species, and coordinates (see
+  the tab for the full list).
+- **Labels**: plot title and axis labels.
+
+For a standalone version of the 3D plots, use the R functions `shape_plot()`,
+`cluster_plot()`, and `elbow_plot()`. See their help pages.
+
+### Interactive mode
+
+Tick **Enable Interactive Mode** to build the plot with plotly (this needs the
+`plotly` package). Clicking a point shows its ID. Clicking empty space in the
+morphospace shows a reconstructed hypothetical shape, which needs a PCA model.
+The model is loaded automatically when reconstruction CSV files sit alongside
+your data, or you can load one with **Load PCA Model**. Reconstruction is
+disabled while the 3D Specimen Viewer is on.
+
+Use **Open Interactive Plot in New Window** to view the plot in a separate
+window, or **Export as Interactive HTML** to save a self-contained file. `convert_to_interactive_plot(data, x_col, y_col)` builds an interactive plotly
+scatter plot from a data frame, and
+`load_pca_model_for_plotting()` loads a PCA model from a folder of CSV files.
+
+## Distributions
+
+Plots one numeric column, optionally split by a group column. The plot types are:
+
+- **Box plot**: notched, with optional jitter and outliers.
+- **Violin plot**: with optional boxplot overlay and jitter.
+- **Histogram**: with a bin count (default 30), an optional density curve, and
+  optional normalisation to density.
+
+## Shape Panel
+
+Generates a high-definition figure plate of all specimens with mapped shapes.
+Import the data and use *Map Shapes to Data* in *Data Import* first. Settings
+include the number of columns in the grid, label size and visibility, panel
+spacing, shape border colour and width, fill transparency, and an export size
+with a resolution of 150, 300, or 600 DPI. Click *Generate Panel* to preview, and
+*Download Panel* to save the figure.
+
+## Overview
+
+Runs the multi-panel overview plots (the same plots as `Haug_overview()`).
+
+- **Data Mapping**: an optional group column and optional group values to include.
+- **Plot style and sizes**: plot style, point size and shape, and title, axis label
+  and tick sizes.
+- **Hulls and contours**: hull alpha, contour linewidth, and whether to show
+  individual hull or contour plots for each group.
+- **Export**: tick *Export Overview to PDF* to write a PDF (default file name
+  `overview_plots.pdf`, 10 by 10 inches). *Generate hull specimen tables* adds
+  tables of the specimens on each hull.
+
+From R, use `Haug_overview()`. Set `export_options = list(pdf = TRUE)` to write
+a PDF. See `?Haug_overview`.

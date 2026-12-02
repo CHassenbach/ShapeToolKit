@@ -188,51 +188,49 @@ load_pca_model_for_plotting <- function(data_file_path) {
 }
 
 
-#' Convert ggplot2 to interactive plotly with custom hover
+#' Create an interactive plotly scatter plot with custom hover
 #'
-#' Converts a ggplot2 object to plotly with custom hover text showing IDs
+#' Builds a plotly scatter plot of two columns with hover text showing the ID
 #' and coordinates. Configures event tracking for morphospace interaction.
 #'
-#' @param gg_plot A ggplot2 object
-#' @param data Original data frame with ID column
+#' @param data Data frame with the x, y and ID columns
 #' @param x_col X-axis column name
 #' @param y_col Y-axis column name
 #' @param id_col Column name containing IDs (default: "ID")
 #' @param source_id Source identifier for plotly events (default: "morphospace")
 #' @return A plotly object
 #' @export
-convert_to_interactive_plot <- function(gg_plot, data, x_col, y_col, 
+convert_to_interactive_plot <- function(data, x_col, y_col,
                                        id_col = "ID", source_id = "morphospace") {
   if (!requireNamespace("plotly", quietly = TRUE)) {
     stop("Package 'plotly' is required for interactive plots")
   }
-  
-  # Add ID to hover text if available
-  if (id_col %in% names(data)) {
-    hover_text <- paste0(
-      "ID: ", data[[id_col]], "\n",
-      x_col, ": ", round(data[[x_col]], 3), "\n",
-      y_col, ": ", round(data[[y_col]], 3)
-    )
-    
-    # Add hover text to plot data
-    gg_plot$data$hover_text <- hover_text[match(
-      paste(gg_plot$data[[x_col]], gg_plot$data[[y_col]]),
-      paste(data[[x_col]], data[[y_col]])
-    )]
-  }
-  
-  # Convert to plotly
-  plotly_obj <- plotly::ggplotly(gg_plot, tooltip = "text", source = source_id)
-  
-  # Configure layout
+
+  hover_text <- paste0(
+    if (id_col %in% names(data)) paste0("ID: ", data[[id_col]], "<br>") else "",
+    x_col, ": ", sprintf("%.3f", data[[x_col]]), "<br>",
+    y_col, ": ", sprintf("%.3f", data[[y_col]])
+  )
+
+  plotly_obj <- plotly::plot_ly(
+    data = data,
+    x = data[[x_col]],
+    y = data[[y_col]],
+    type = "scatter",
+    mode = "markers",
+    text = hover_text,
+    hoverinfo = "text",
+    source = source_id
+  )
   plotly_obj <- plotly::layout(
     plotly_obj,
+    xaxis = list(title = x_col),
+    yaxis = list(title = y_col),
     hovermode = "closest",
     dragmode = "pan"
   )
-  
-  return(plotly_obj)
+
+  return(plotly::plotly_build(plotly_obj))
 }
 
 

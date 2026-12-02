@@ -1,7 +1,5 @@
 ---
 title: "Getting Started with ShapeToolKit"
-author: "Your Name"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting Started with ShapeToolKit}
@@ -22,44 +20,74 @@ library(ShapeToolKit)
 
 ## Introduction
 
-ShapeToolKit is a comprehensive R package for morphometric shape analysis. This vignette will guide you through the basic functionality of the package.
+ShapeToolKit is an R package for morphometric shape analysis. It covers image
+preparation, elliptical Fourier analysis (EFA) and PCA of outlines, statistics on
+the resulting morphospace, and plotting. Most workflows can be run from the
+interactive app or from R code.
 
-## Shape Analysis
+## Installation
 
-The main function for shape analysis is `shape_analysis()`:
+```{r install, eval = FALSE}
+install.packages("devtools")
+devtools::install_github("CHassenbach/ShapeToolKit")
+```
 
-```{r eval=FALSE}
-# Analyze shapes in a directory
+Optional packages for 3D rotation video export are not installed automatically:
+
+```{r video-packages, eval = FALSE}
+install.packages(c("av", "webshot2", "chromote"))
+```
+
+Video export also needs Pandoc and a Chromium-based browser. If the browser is not
+found, set `CHROMOTE_CHROME` to its executable path. Interactive HTML export does
+not need these packages.
+
+## Launching the app
+
+```{r launch, eval = FALSE}
+library(ShapeToolKit)
+run_shape_app()
+```
+
+The app has five sections, each with its own tabs:
+
+1. **Image Processing**: convert and resize images, split or cut images, complete
+   halved shapes, and morph shapes.
+2. **Shape Analysis**: run the EFA/PCA analysis, reconstruct shapes, and inspect
+   PC contributions.
+3. **Data**: import a table of scores and metadata, and map shape images to it.
+4. **Statistics**: the Data Explorer, gap analysis, morphospace stability, PCA
+   saturation, and clustering.
+5. **Visualization**: plotting, distributions, the shape panel, and an overview.
+
+## A first analysis from R
+
+```{r shape-analysis, eval = FALSE}
 result <- shape_analysis(
   shape_dir = "path/to/your/shapes",
-  norm = TRUE,
-  output_file = "analysis_results.xlsx",
-  num_pcs = 10
+  output_file = "shape_analysis.xlsx",
+  num_pcs = 10,
+  seed = 42
 )
 ```
 
-## Creating Overview Plots
+`seed` defaults to 42 and is recorded in the results. Pass `seed = NULL` to keep
+the previous unseeded behaviour. The seed is used only inside the analysis and
+does not change your session's random state.
 
-Use `Haug_overview()` to create comprehensive visualization plots:
+## Overview plots
 
-```{r eval=FALSE}
-# Create overview plots
+```{r overview, eval = FALSE}
 overview <- Haug_overview(
   data = your_data,
   cols = c("PC1", "PC2", "PC3", "PC4"),
   group_col = "species",
-  export_pdf = TRUE
+  export_options = list(pdf = TRUE)
 )
 ```
 
-## Interactive Analysis
+## Where to go next
 
-Launch the Shiny app for interactive analysis:
-
-```{r eval=FALSE}
-run_shape_app()
-```
-
-## Conclusion
-
-This vignette provides a basic introduction to ShapeToolKit. For more detailed examples and advanced usage, please refer to the function documentation.
+Function documentation is available with `?shape_analysis`, `?split_image`,
+`?morph_shapes`, `?detect_morphospace_gaps`, and `?compute_pca_saturation`.
+Section vignettes with worked examples are planned for each app section.

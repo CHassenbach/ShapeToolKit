@@ -18,11 +18,8 @@ image_processing_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Image Conversion (JPG / PNG / BMP)",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
 
           uiOutput(ns("folder_chooser_ui")),
 
@@ -46,7 +43,7 @@ image_processing_ui <- function(id) {
           textInput(ns("background"), "Background color for padding", value = "white"),
           checkboxInput(ns("overwrite"), "Overwrite existing outputs", value = FALSE),
 
-          actionButton(ns("convert"), "Convert images", class = "btn-success")
+          stk_action_button(ns("convert"), "Convert Images", role = "primary")
         )
       )
     )
@@ -66,41 +63,20 @@ image_processing_server <- function(id) {
   shinyfiles_ready <- reactiveVal(FALSE)
   magick_ready <- reactiveVal(FALSE)
 
-    # Attempt silent install of shinyFiles if missing (run once in a reactive context)
+    # Availability checks
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try({
-          install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-        if (isTRUE(ready)) {
-          showNotification("Installed 'shinyFiles'. Folder chooser enabled.", type = "message")
-        }
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
 
-    # Attempt silent install of magick (run once in a reactive context)
     observe({
-      ready_m <- requireNamespace("magick", quietly = TRUE)
-      if (!isTRUE(ready_m)) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready_m <- requireNamespace("magick", quietly = TRUE)
-        if (isTRUE(ready_m)) {
-          showNotification("Installed 'magick'. Image conversion enabled.", type = "message")
-        }
-      }
-      magick_ready(isTRUE(ready_m))
+      magick_ready(requireNamespace("magick", quietly = TRUE))
     })
 
     # Render folder chooser UI dynamically based on availability
     output$folder_chooser_ui <- renderUI({
       if (isTRUE(shinyfiles_ready())) {
         tagList(
-          shinyFiles::shinyDirButton(ns("folder_btn"), label = "Choose folder", title = "Select a folder with PNG files"),
+          shinyFiles::shinyDirButton(ns("folder_btn"), label = "Choose input folder", title = "Select a folder with PNG files"),
           br(), strong("Selected folder: "), textOutput(ns("folder_selected"), inline = TRUE)
         )
       } else {
@@ -117,32 +93,24 @@ image_processing_server <- function(id) {
     output$output_dir_ui <- renderUI({
       if (isTRUE(shinyfiles_ready())) {
         tagList(
-          shinyFiles::shinyDirButton(ns("outdir_btn"), label = "Choose output directory", title = "Select an output directory"),
+          shinyFiles::shinyDirButton(ns("outdir_btn"), label = "Choose output folder", title = "Select an output folder"),
           br(), strong("Output directory: "), textOutput(ns("outdir_selected"), inline = TRUE)
         )
       } else {
-        textInput(ns("output_dir_fallback"), "Output directory", value = selected_output_dir())
+        textInput(ns("output_dir_fallback"), "Output folder", value = selected_output_dir())
       }
     })
 
     # Setup folder chooser when shinyFiles becomes available
     observeEvent(shinyfiles_ready(), ignoreInit = FALSE, handlerExpr = {
       if (!isTRUE(shinyfiles_ready())) return()
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = vols, session = session)
-      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = vols, session = session)
+      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = stk_file_roots(), session = session)
+      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = stk_file_roots(), session = session)
     })
 
     observeEvent(input$folder_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      sel <- try(shinyFiles::parseDirPath(vols, input$folder_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$folder_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_folder(as.character(sel))
       }
@@ -150,11 +118,7 @@ image_processing_server <- function(id) {
 
     observeEvent(input$outdir_btn, {
       if (!isTRUE(shinyfiles_ready())) return()
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      sel <- try(shinyFiles::parseDirPath(vols, input$outdir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$outdir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         selected_output_dir(as.character(sel))
       }
@@ -174,29 +138,22 @@ image_processing_server <- function(id) {
       # basic validation (folder-only workflow)
       if (isTRUE(shinyfiles_ready())) {
         if (!nzchar(selected_folder())) {
-          showNotification("Please choose a folder.", type = "warning")
+          stk_notify("Please choose a folder.", type = "warning")
           return(invisible(NULL))
         }
       } else {
         if (is.null(input$folder_path_fallback) || trimws(input$folder_path_fallback) == "") {
-          showNotification("Please enter a valid folder path.", type = "warning")
+          stk_notify("Please enter a valid folder path.", type = "warning")
           return(invisible(NULL))
         }
       }
 
-      # Ensure magick is available (attempt on-demand install if needed)
-      if (!isTRUE(magick_ready())) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        if (!requireNamespace("magick", quietly = TRUE)) {
-          showNotification("Package 'magick' is required and could not be installed automatically. Please install it: install.packages('magick')", type = "error", duration = 10)
-          return(invisible(NULL))
-        } else {
-          magick_ready(TRUE)
-          showNotification("'magick' installed. Proceeding with conversion.", type = "message", duration = 5)
-        }
+      # Ensure magick is available
+      if (!requireNamespace("magick", quietly = TRUE)) {
+        stk_notify("Package 'magick' is required. Please install it: install.packages('magick')", type = "error")
+        return(invisible(NULL))
       }
+      magick_ready(TRUE)
 
       # build dimensions from user selection
       dims <- list()
@@ -215,7 +172,7 @@ image_processing_server <- function(id) {
       if (!dir.exists(out_dir)) {
         ok_create <- try(dir.create(out_dir, recursive = TRUE, showWarnings = FALSE), silent = TRUE)
         if (inherits(ok_create, "try-error") || !dir.exists(out_dir)) {
-          showNotification(sprintf("Cannot create output directory: %s", out_dir), type = "error")
+          stk_notify(sprintf("Cannot create output directory: %s", out_dir), type = "error")
           return(invisible(NULL))
         }
       }
@@ -227,12 +184,12 @@ image_processing_server <- function(id) {
         folder_path <- if (isTRUE(shinyfiles_ready())) selected_folder() else input$folder_path_fallback
         folder_path <- normalizePath(folder_path, winslash = "/", mustWork = FALSE)
         if (!dir.exists(folder_path)) {
-          showNotification(sprintf("Input folder does not exist: %s", folder_path), type = "error")
+          stk_notify(sprintf("Input folder does not exist: %s", folder_path), type = "error")
           return(invisible(NULL))
         }
         files <- list.files(folder_path, pattern = "\\.(png|bmp|jpg|jpeg)$", full.names = TRUE, ignore.case = TRUE, recursive = TRUE)
         if (length(files) == 0) {
-          showNotification(sprintf("No PNG, BMP, or JPG files found in folder: %s", folder_path), type = "warning", duration = 6)
+          stk_notify(sprintf("No PNG, BMP, or JPG files found in folder: %s", folder_path), type = "warning")
           res <- data.frame(
             input_file = character(0), output_file = character(0),
             original_size = character(0), processed_size = character(0),
@@ -269,7 +226,7 @@ image_processing_server <- function(id) {
       })
       if (!is.null(res) && nrow(res) > 0) {
         ok <- sum(res$success, na.rm = TRUE)
-        showNotification(sprintf("Conversion finished: %d/%d successful.", ok, nrow(res)), type = if (ok > 0) "message" else "warning")
+        stk_notify(sprintf("Conversion finished: %d/%d successful.", ok, nrow(res)), type = if (ok > 0) "message" else "warning")
       }
     })
 

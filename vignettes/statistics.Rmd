@@ -1,0 +1,174 @@
+---
+title: "Statistics"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Statistics}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The **4. Statistics** section analyses the morphospace produced by Shape Analysis
+(see the *Shape Analysis* vignette) and the table loaded in the **3. Data** section.
+It has five tabs: *Data Explorer*, *Gap Analysis*, *Morphospace Stability*, *PCA
+Saturation*, and *Clustering*.
+
+## Data Explorer
+
+Tests and summarises variables in an imported table. Sub-panels cover:
+
+- **Scatter / regression**: choose X and Y columns, an optional colour group, a
+  regression line method, a confidence band, and optional point labels.
+- **Correlation**: a correlation method, optional p-values, and stratification by
+  a group column.
+- **Group tests**: multivariate tests, parametric and non-parametric tests,
+  post-hoc tests with a p-value adjustment, a Shapiro-Wilk normality check per
+  group, and QQ plots. A PERMANOVA option supports the distance metric, the
+  formula terms, the number of permutations, and pairwise comparisons.
+- **Disparity**: described below.
+
+### Disparity analysis
+
+The disparity panel computes group-level disparity metrics from coordinates
+(for example, PC scores) and tests whether groups differ.
+
+- Select the same PC axes for every group. Coordinates are neither standardised
+  nor refitted.
+- Both metric selectors start empty. Choose only the metrics you need. Metrics
+  cover size, density, position and other families.
+- Centroid distances describe spread around each group's own centroid. They are
+  not the distance between group centroids, and they are not body size.
+
+**Calculate** gives one row per group and selected metric. The output includes
+observed values, optional rarefied means, sample sizes, and explicit status and
+error columns. Rarefaction subsamples without replacement to the smallest
+retained group. Rows with missing or non-finite coordinates are excluded and
+counted. Every included group needs at least two retained specimens.
+
+**Pairwise permutation tests** compare every selected metric. The labels are
+shuffled within each pair, which preserves the sample sizes. Two-sided p-values
+are `(1 + extreme permutations) / (1 + permutations)`. Adjustment covers all
+successful metric-by-pair tests.
+
+**Wilcoxon rank-sum** is available only for mean or median centroid distance. It
+compares specimen-level distances, not bootstrap or rarefaction replicates. It
+tests whether the distributions differ, not necessarily the medians. The group
+centroids are estimated from the same specimens, so the distances are dependent
+and these p-values are approximate. Label permutations are preferable for
+inference. Other metrics receive an explicit unsupported-test status.
+
+**Screen Metrics** runs `dispRity::test.metric` on pooled retained specimens. It
+can be limited to the selected groups and to a sample cap, and no group column is
+needed. Each metric uses the same sampled coordinates and random seed for its
+simulated reductions. Results include unrounded R-squared, adjusted R-squared,
+slope, p-value, model sample size, and warnings.
+
+Screening criteria use unadjusted R-squared:
+
+- the random response must be at most 0.1 by default (*Maximum random R-squared*);
+- the size response must be at least 0.7 and exceed the hollowing response;
+- the density and position responses must be at least 0.7 and exceed the size
+  response.
+
+The thresholds are editable. If a required shift is missing or a fit is
+undefined, the result is `NA`. The "other" category has no rule. R-squared
+measures the response to a simulated shift, not the overall quality of a metric,
+so also check the slopes and warnings.
+
+Pairwise tests use the full groups. Rarefaction changes only the descriptive
+summaries. All tests assume exchangeable specimens. They do not account for
+phylogeny, repeated measures, or other sampling dependence. Hull metrics need
+enough non-degenerate points, including after reduction. Undersized hull
+reductions and undefined reduced-space values produce explicit warnings and are
+left out of shift models. Other metric failures stay visible rather than being
+dropped silently. Large distance and hull runs can be slow.
+
+CSV downloads keep full precision for summaries, pairwise tests, and screening
+results. Re-running a stage clears its previous outputs, including after a
+validation failure, so an old result is never shown as a new one.
+
+## Gap Analysis
+
+Uses the PC scores of the table loaded in the **3. Data** section (or a scores file
+uploaded in the tab) to detect empty regions of the PCA morphospace with
+`detect_morphospace_gaps()`. Its main settings are:
+
+- `uncertainty` (default 0.05) and `grid_resolution` (default 150).
+- `domain_reference`: `"subset"` or `"all"`, which sets whether the domain comes
+  from the group being analysed or from the full dataset.
+- `estimation_method`: `"bootstrap_mc"` (default) or `"two_stage"`.
+- `hull_type`, which defaults to `"convex"`.
+
+Group-specific analysis is available. See `?detect_morphospace_gaps` and
+`?detect_morphospace_gaps_ndim` for the full argument lists.
+
+## Morphospace Stability
+
+Checks whether the morphospace stays similar as the sample size changes, using
+`compute_morphospace_stability()`. The app settings are:
+
+- **Analysis mode**: `fast` (default) or `strict`.
+- **Reference mode**: `full_dataset` (default) or `largest_fraction`.
+- **Repeats per fraction** (default 10), **start at specimen count** (default 20),
+  and **step size** (default 50).
+- **Grid resolution** (default 60), **max PCs for similarity** (default 4), and
+  **random seed** (default 42).
+- **Similarity thresholds**: maximum SD (default 0.05) and maximum mean shift in
+  degrees (default 5).
+
+Results can be plotted with `plot_morphospace_stability()`.
+
+## PCA Saturation
+
+Shows how the PCA changes as more specimens are included, using bootstrap
+resampling in `compute_pca_saturation()`. By default it tests sample fractions
+from 0.1 to 1 in steps of 0.1, with 200 bootstrap iterations. The metric is
+either total variance or cumulative variance, and subsamples smaller than
+`min_sample_size` (default 5) are not used. Set `seed` for reproducible results.
+
+Each bootstrap sample draws specimens with replacement, at the target size. The
+variance of each PC is computed and summed across the PCs analysed, and this is
+repeated for every iteration. Intervals are the 2.5% and 97.5% quantiles of the
+bootstrap distribution. Use `plot_pca_saturation()` to plot the result.
+
+A curve that levels off as the sample fraction grows suggests the morphospace
+has stabilised. A curve still rising at 100% suggests more specimens would
+change the PCA. Treat these as descriptive guides, not formal tests.
+
+## Clustering
+
+Clusters the PC scores. The **Method** options are k-means (default),
+hierarchical clustering with a chosen number of clusters, hierarchical
+clustering cut at a distance threshold, and Gaussian mixture models (GMM). The
+defaults are:
+
+- **Number of clusters (k)**: 3 (for the k-means and hierarchical methods).
+- **Distance threshold** (distance-threshold method): 1.
+- **Standardise variables before clustering**: on.
+- **Maximum k to test** (for the elbow plot): 10.
+- **Maximum components to test** (GMM): 30.
+
+Plot options include convex hulls, cluster centres, and confidence ellipses. Use
+*Compute Elbow Plot* to help choose k.
+
+### Gaussian mixture models (GMM)
+
+The GMM method fits mixture models to the variables selected under **Variables
+for GMM** (at least two numeric columns, for example PC1 to PC7). It tests
+1 up to the maximum number of components, keeps the model with the best BIC, and
+assigns each specimen to its most likely cluster. The scatter plot shows the
+chosen X and Y variables coloured by GMM cluster. The summary reports the
+selected model, its BIC, and the mean uncertainty.
+
+After a run, the Step 3 buttons download:
+
+- **GMM Results (XLSX)**: the data with `gmm_cluster`, `gmm_certainty` and
+  `gmm_uncertainty` columns, plus a cluster summary sheet.
+- **GMM Summary (CSV)**: the selected model and fit statistics.
+- **GMM Model (RDS)**: the fitted `mclust` model, including posterior
+  probabilities and BIC scores.
+- **GMM Plots (PDF)**: cluster projections, uncertainty, cluster sizes, and the
+  BIC curve.

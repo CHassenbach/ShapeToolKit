@@ -16,11 +16,8 @@ complete_shapes_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Complete Halved Shapes",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           
           p("This tool takes halved images (left or right half of symmetrical shapes) and completes them into full symmetrical images by mirroring."),
           
@@ -51,6 +48,16 @@ complete_shapes_ui <- function(id) {
             ),
             selected = "auto"
           ),
+
+          numericInput(
+            ns("overlap"),
+            "Half overlap (pixels)",
+            value = 5,
+            min = 0,
+            step = 1
+          ),
+
+          checkboxInput(ns("fill_holes"), "Fill holes automatically", value = FALSE),
           
           checkboxInput(ns("blend_seam"), "Blend seam between halves", value = FALSE),
           
@@ -84,7 +91,7 @@ complete_shapes_ui <- function(id) {
             )
           ),
           
-          checkboxInput(ns("crop_to_content"), "Crop to content", value = TRUE),
+          checkboxInput(ns("crop_to_content"), "Crop white margins before completion", value = TRUE),
           
           h4("Output Options"),
           
@@ -119,7 +126,7 @@ complete_shapes_ui <- function(id) {
           
           hr(),
           
-          actionButton(ns("process"), "Complete Shapes", class = "btn-success", icon = icon("magic"))
+          stk_action_button(ns("process"), "Complete Shapes", role = "primary", icon = icon("magic"))
         )
       )
     ),
@@ -127,11 +134,9 @@ complete_shapes_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
+        stk_box(
           title = "Processing Results",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           
@@ -163,31 +168,12 @@ complete_shapes_server <- function(id) {
     
     # Check for shinyFiles availability
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!ready) {
-        try({
-          install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-        if (ready) {
-          showNotification("Installed 'shinyFiles'. Folder chooser enabled.", type = "message")
-        }
-      }
-      rv$shinyfiles_ready <- ready
+      rv$shinyfiles_ready <- requireNamespace("shinyFiles", quietly = TRUE)
     })
     
     # Check for magick availability
     observe({
       ready <- requireNamespace("magick", quietly = TRUE)
-      if (!ready) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        ready <- requireNamespace("magick", quietly = TRUE)
-        if (ready) {
-          showNotification("Installed 'magick'. Image processing enabled.", type = "message")
-        }
-      }
       rv$magick_ready <- ready
     })
     
@@ -223,8 +209,8 @@ complete_shapes_server <- function(id) {
         tagList(
           shinyFiles::shinyDirButton(
             ns("outdir_btn"),
-            label = "Choose output directory",
-            title = "Select output directory for completed shapes"
+            label = "Choose output folder",
+            title = "Select output folder for completed shapes"
           ),
           br(),
           strong("Output directory: "),
@@ -233,7 +219,7 @@ complete_shapes_server <- function(id) {
       } else {
         textInput(
           ns("output_dir_fallback"),
-          "Output directory",
+          "Output folder",
           value = rv$selected_output_dir
         )
       }
@@ -243,25 +229,16 @@ complete_shapes_server <- function(id) {
     observeEvent(rv$shinyfiles_ready, ignoreInit = FALSE, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      
-      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = vols, session = session)
-      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = vols, session = session)
+      roots <- stk_file_roots()
+      shinyFiles::shinyDirChoose(input, id = "folder_btn", roots = roots, session = session)
+      shinyFiles::shinyDirChoose(input, id = "outdir_btn", roots = roots, session = session)
     })
     
     # Handle folder selection
     observeEvent(input$folder_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      
-      sel <- try(shinyFiles::parseDirPath(vols, input$folder_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$folder_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         rv$selected_folder <- as.character(sel)
       }
@@ -271,12 +248,7 @@ complete_shapes_server <- function(id) {
     observeEvent(input$outdir_btn, {
       if (!rv$shinyfiles_ready) return()
       
-      vols <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(vols, "try-error") || is.null(vols) || length(vols) == 0) {
-        vols <- c(Home = normalizePath("~"))
-      }
-      
-      sel <- try(shinyFiles::parseDirPath(vols, input$outdir_btn), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$outdir_btn), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) == 1) {
         rv$selected_output_dir <- as.character(sel)
       }
@@ -304,35 +276,27 @@ complete_shapes_server <- function(id) {
       # Validate inputs
       if (rv$shinyfiles_ready) {
         if (!nzchar(rv$selected_folder)) {
-          showNotification("Please choose an input folder.", type = "warning")
+          stk_notify("Please choose an input folder.", type = "warning")
           return()
         }
         folder_path <- rv$selected_folder
       } else {
         if (is.null(input$folder_path_fallback) || trimws(input$folder_path_fallback) == "") {
-          showNotification("Please enter a valid folder path.", type = "warning")
+          stk_notify("Please enter a valid folder path.", type = "warning")
           return()
         }
         folder_path <- input$folder_path_fallback
       }
       
       # Ensure magick is available
-      if (!rv$magick_ready) {
-        try({
-          install.packages("magick", repos = "https://cran.r-project.org", quiet = TRUE)
-        }, silent = TRUE)
-        if (!requireNamespace("magick", quietly = TRUE)) {
-          showNotification(
-            "Package 'magick' is required and could not be installed automatically. Please install it: install.packages('magick')",
-            type = "error",
-            duration = 10
-          )
-          return()
-        } else {
-          rv$magick_ready <- TRUE
-          showNotification("'magick' installed. Proceeding with processing.", type = "message", duration = 5)
-        }
+      if (!requireNamespace("magick", quietly = TRUE)) {
+        stk_notify(
+          "Package 'magick' is required. Please install it: install.packages('magick')",
+          type = "error"
+        )
+        return()
       }
+      rv$magick_ready <- TRUE
       
       # Resolve output directory
       out_dir <- if (rv$shinyfiles_ready) rv$selected_output_dir else input$output_dir_fallback
@@ -344,7 +308,7 @@ complete_shapes_server <- function(id) {
       if (!dir.exists(out_dir)) {
         ok_create <- try(dir.create(out_dir, recursive = TRUE, showWarnings = FALSE), silent = TRUE)
         if (inherits(ok_create, "try-error") || !dir.exists(out_dir)) {
-          showNotification(sprintf("Cannot create output directory: %s", out_dir), type = "error")
+          stk_notify(sprintf("Cannot create output directory: %s", out_dir), type = "error")
           return()
         }
       }
@@ -352,7 +316,7 @@ complete_shapes_server <- function(id) {
       # Validate input folder
       folder_path <- normalizePath(folder_path, winslash = "/", mustWork = FALSE)
       if (!dir.exists(folder_path)) {
-        showNotification(sprintf("Input folder does not exist: %s", folder_path), type = "error")
+        stk_notify(sprintf("Input folder does not exist: %s", folder_path), type = "error")
         return()
       }
       
@@ -366,10 +330,9 @@ complete_shapes_server <- function(id) {
       )
       
       if (length(files) == 0) {
-        showNotification(
+        stk_notify(
           sprintf("No image files found in folder: %s", folder_path),
-          type = "warning",
-          duration = 6
+          type = "warning"
         )
         return()
       }
@@ -385,7 +348,9 @@ complete_shapes_server <- function(id) {
               method = input$method,
               half_side = input$half_side,
               blend_seam = input$blend_seam,
-              seam_width = if (input$blend_seam) input$seam_width else 2
+              seam_width = if (input$blend_seam) input$seam_width else 2,
+              overlap = input$overlap,
+              fill_holes = input$fill_holes
             ),
             alignment_options = list(
               auto_align = input$auto_align,
@@ -407,10 +372,9 @@ complete_shapes_server <- function(id) {
             verbose = FALSE
           )
         }, error = function(e) {
-          showNotification(
+          stk_notify(
             paste("Error during processing:", e$message),
-            type = "error",
-            duration = 10
+            type = "error"
           )
           NULL
         })
@@ -420,14 +384,13 @@ complete_shapes_server <- function(id) {
         if (!is.null(result)) {
           rv$last_result <- result
           
-          showNotification(
+          stk_notify(
             sprintf(
               "Processing complete! Successfully processed %d/%d images.",
               result$summary$successful_count,
               result$summary$total_files
             ),
-            type = if (result$summary$successful_count > 0) "message" else "warning",
-            duration = 8
+            type = if (result$summary$successful_count > 0) "message" else "warning"
           )
         }
       })
@@ -447,6 +410,8 @@ complete_shapes_server <- function(id) {
         "Failed: ", result$summary$failed_count, "\n\n",
         "Completion Configuration:\n",
         "  Method: ", result$summary$completion_method, "\n",
+        "  Half overlap: ", result$summary$overlap, " pixels\n",
+        "  Fill holes: ", result$summary$fill_holes, "\n",
         "  Seam blending: ", result$summary$blend_seam, "\n",
         "  Auto alignment: ", result$summary$auto_align, "\n\n",
         if (!is.null(result$summary$average_processing_time)) {

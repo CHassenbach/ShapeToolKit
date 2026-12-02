@@ -31,10 +31,10 @@ as_PCA(x, fac)
 
 \item{center}{logical whether to center the input data}
 
-\item{fac}{any factor or data.frame to be passed to \code{as_PCA} and for use with \link{plot.PCA}}
+\item{fac}{any factor or data.frame to be passed to \code{as_PCA} and for use with the PCA plotters (eg \link{boxplot.PCA})}
 }
 \value{
-a 'PCA' object on which to apply \link{plot.PCA}, among others. This list has several
+a 'PCA' object on which to apply the PCA plotters (eg \link{boxplot.PCA}), among others. This list has several
 components, most of them inherited from the \code{prcomp} object:
 \enumerate{
   \item \code{sdev} the standard deviations of the principal components

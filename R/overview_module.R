@@ -12,42 +12,28 @@ overview_ui <- function(id) {
     fluidRow(
       column(
         width = 12,
-        box(
-          title = "Data mapping",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
+        stk_box(
+          title = "Data Mapping",
           collapsible = FALSE,
           helpText("Select an even number of columns; pairs are (1,2), (3,4), ..."),
           uiOutput(ns("cols_ui")),
           selectInput(ns("group_col"), "Group column (optional)", choices = c("(none)" = "")),
-          uiOutput(ns("group_vals_ui"))
+          uiOutput(ns("group_vals_ui")),
+          uiOutput(ns("colour_pickers_ui"))
         ),
-        box(
+        stk_box(
           title = "Options",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           selectInput(ns("plot_style"), "Plot style", choices = c("Haug", "inverted_Haug", "publication"), selected = "Haug"),
           numericInput(ns("point_size"), "Point size", value = 2, min = 0.1, step = 0.1),
-          selectInput(ns("point_shape"), "Point shape", choices = c(
-            "Circle filled (21)" = 21,
-            "Circle solid (16)" = 16,
-            "Square filled (22)" = 22,
-            "Diamond filled (23)" = 23,
-            "Triangle up (24)" = 24
-          ), selected = 21),
+          selectInput(ns("point_shape"), "Point shape", choices = stk_point_shape_choices(), selected = 21),
           numericInput(ns("title_size"), "Title size", value = 24, min = 6, step = 1),
           numericInput(ns("label_size"), "Axis label size", value = 20, min = 6, step = 1),
           numericInput(ns("tick_size"), "Tick label size", value = 15, min = 6, step = 1)
         ),
-        box(
+        stk_box(
           title = "Hulls & Contours",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("hulls_show_all"), "Show individual hull plots per group", value = FALSE),
@@ -55,11 +41,8 @@ overview_ui <- function(id) {
           checkboxInput(ns("contours_show_all"), "Show individual contour plots per group", value = FALSE),
           numericInput(ns("contour_linewidth"), "Contour linewidth", value = 1, min = 0, step = 0.1)
         ),
-        box(
+        stk_box(
           title = "Export & Tables",
-          status = "primary",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = TRUE,
           collapsed = TRUE,
           checkboxInput(ns("export_pdf"), "Export Overview to PDF", value = FALSE),
@@ -71,13 +54,11 @@ overview_ui <- function(id) {
           checkboxInput(ns("show_table"), "Generate hull specimen tables", value = FALSE)
         ),
         div(style = "margin: 10px 0;",
-            actionButton(ns("run"), "Run Overview", class = "btn-success btn-lg")
+            stk_action_button(ns("run"), "Run Overview", role = "primary")
         ),
-        box(
+        stk_box(
           title = "Overview Results",
           status = "info",
-          solidHeader = TRUE,
-          width = 12,
           collapsible = FALSE,
           uiOutput(ns("pair_selector_ui")),
           plotOutput(ns("pair_plot"), height = 500),
@@ -106,12 +87,7 @@ overview_server <- function(id, data_reactive) {
     # Optional directory picker for export
     shinyfiles_ready <- reactiveVal(FALSE)
     observe({
-      ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      if (!isTRUE(ready)) {
-        try(install.packages("shinyFiles", repos = "https://cran.r-project.org", quiet = TRUE), silent = TRUE)
-        ready <- requireNamespace("shinyFiles", quietly = TRUE)
-      }
-      shinyfiles_ready(isTRUE(ready))
+      shinyfiles_ready(requireNamespace("shinyFiles", quietly = TRUE))
     })
 
     output$export_dir_ui <- renderUI({
@@ -121,27 +97,12 @@ overview_server <- function(id, data_reactive) {
     export_dir_path <- reactiveVal("")
     observeEvent(shinyfiles_ready(), {
       if (!isTRUE(shinyfiles_ready())) return()
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
+      roots <- stk_file_roots()
       shinyFiles::shinyDirChoose(input, id = "export_dir", roots = roots, session = session)
     })
     observeEvent(input$export_dir, {
       req(shinyfiles_ready())
-      roots <- try(shinyFiles::getVolumes()(), silent = TRUE)
-      if (inherits(roots, "try-error") || is.null(roots) || length(roots) == 0) {
-        roots <- c()
-      }
-      if (.Platform$OS.type == "windows" && dir.exists("C:/")) {
-        roots <- c(`C:` = "C:/", roots)
-      }
-      roots <- c(roots, Home = normalizePath("~"), `Working Dir` = normalizePath(getwd()))
-      sel <- try(shinyFiles::parseDirPath(roots, input$export_dir), silent = TRUE)
+      sel <- try(shinyFiles::parseDirPath(stk_file_roots(), input$export_dir), silent = TRUE)
       if (!inherits(sel, "try-error") && length(sel) > 0) export_dir_path(as.character(sel))
     })
     output$export_dir_txt <- renderText({
@@ -170,18 +131,42 @@ overview_server <- function(id, data_reactive) {
       selectInput(ns("group_vals"), "Group values (optional)", choices = vals, selected = vals, multiple = TRUE)
     })
 
+    # One colour per selected group (or a single colour when ungrouped)
+    colour_input_id <- function(group) paste0("colour_", gsub("[^A-Za-z0-9_]", "_", as.character(group)))
+    overview_groups <- function(df) {
+      gcol <- input$group_col
+      if (is.null(gcol) || !nzchar(gcol) || !gcol %in% names(df)) return(NULL)
+      gv <- input$group_vals
+      if (!is.null(gv) && length(gv) > 0) gv else unique(df[[gcol]])
+    }
+    output$colour_pickers_ui <- renderUI({
+      if (!requireNamespace("colourpicker", quietly = TRUE)) {
+        return(helpText("Colour pickers unavailable (install 'colourpicker'); default colours are used."))
+      }
+      df <- data_reactive(); req(df)
+      groups <- overview_groups(df)
+      if (is.null(groups)) {
+        return(colourpicker::colourInput(ns("colour_single"), "Point colour", value = "#1f77b4"))
+      }
+      defaults <- stk_group_colours(groups)
+      pickers <- lapply(as.character(groups), function(g) {
+        colourpicker::colourInput(ns(colour_input_id(g)), paste0("Colour: ", g), value = defaults[[g]])
+      })
+      do.call(tagList, pickers)
+    })
+
     results <- reactiveVal(NULL)
     messages <- reactiveVal("")
 
     observeEvent(input$run, {
       df <- data_reactive()
       if (is.null(df) || !is.data.frame(df) || nrow(df) == 0) {
-        showNotification("No data available. Please import an Excel file in the Data Import tab.", type = "warning")
+        stk_notify("No data available. Please import an Excel file in the Data Import tab.", type = "warning")
         return()
       }
       cols <- input$cols
       if (is.null(cols) || length(cols) < 2 || length(cols) %% 2 != 0) {
-        showNotification("Please select an even number of columns (at least two).", type = "warning")
+        stk_notify("Please select an even number of columns (at least two).", type = "warning")
         return()
       }
       gcol <- input$group_col
@@ -191,13 +176,16 @@ overview_server <- function(id, data_reactive) {
         if (!is.null(gv) && length(gv) > 0) gvals <- gv
       }
 
-      # Colors per group (auto if grouped)
-      colors <- NULL
-      if (!is.null(gcol) && nzchar(gcol)) {
-        grps <- if (!is.null(gvals) && length(gvals)) gvals else unique(df[[gcol]])
-        colors <- tryCatch({ if (requireNamespace("scales", quietly = TRUE)) scales::hue_pal()(length(grps)) else rep("#1f77b4", length(grps)) }, error = function(...) rep("#1f77b4", length(grps)))
-        # Name the colors by group for reliable mapping
-        if (length(colors) == length(grps)) names(colors) <- as.character(grps)
+      # Colours: one per group from the pickers (palette fallback), or one for all
+      groups <- overview_groups(df)
+      colors <- if (is.null(groups)) {
+        input$colour_single
+      } else {
+        picked <- vapply(as.character(groups), function(g) {
+          val <- input[[colour_input_id(g)]]
+          if (is.null(val)) NA_character_ else val
+        }, character(1))
+        stk_group_colours(groups, picked)
       }
 
       # Build style + options lists
@@ -237,7 +225,7 @@ overview_server <- function(id, data_reactive) {
         NULL
       })
       results(res)
-      if (!is.null(res)) showNotification("Overview complete.", type = "message")
+      if (!is.null(res)) stk_notify("Overview complete.", type = "message")
     })
 
     # Pair selector UI based on results

@@ -21,5 +21,5 @@ shapes to data).}
 UI and server for generating a specimen shape panel from mapped shape data.
 Displays all specimens as outline shapes arranged in a figure grid,
 optionally coloured by a group column. Shapes must have been mapped to the
-data using the "Map shapes to data" feature in the Data Import module.
+data using the "Map Shapes to Data" feature in the Data Import module.
 }

@@ -31,17 +31,14 @@ devtools::install_github("CHassenbach/ShapeToolKit")
 ```r
 library(ShapeToolKit)
 
-# Run the interactive Shiny app (development)
-# Option 1: From the project root
-# source('app.R')
-
-# Option 2: Using the helper function
-ShapeToolKit::run_shape_app()
+# Launch the interactive app
+run_shape_app()
 
 # Analyze shapes in a directory
 result <- shape_analysis(
   shape_dir = "path/to/your/shapes",
-  output_file = "analysis_results.xlsx"
+  output_file = "analysis_results.xlsx",
+  seed = 42
 )
 
 # Create overview plots
@@ -49,42 +46,59 @@ overview <- Haug_overview(
   data = your_data,
   cols = c("PC1", "PC2", "PC3", "PC4"),
   group_col = "species",
-  export_pdf = TRUE
+  export_options = list(pdf = TRUE)
 )
 ```
+
+See the [getting-started vignette](vignettes/getting-started.Rmd) for installation
+details, the app's section layout, and optional video export.
 
 ## Main Functions
 
 ### Shape Analysis
-- `shape_analysis()`: Perform comprehensive shape analysis with EFA and PCA
+- `shape_analysis()`: Perform EFA and PCA on outline images. The `seed` argument
+  defaults to 42 and is reset for each analysis; the caller's random state is restored.
 - `Haug_overview()`: Generate multi-panel overview plots
 - `shape_plot()`: Create customizable shape plots
 - `cluster_plot()`: Generate cluster analysis plots
 
 ### Image Processing & Morphing
 - `split_image()`: Split images at specified positions with mirroring options
-- `morph_shapes()`: Generate morphed shapes using advanced algorithms
-- `morph_shapes_ui()` / `morph_shapes_server()`: Interactive Shiny module for image morphing
+- `morph_shapes()`: Generate morphed shapes
+- `morph_shapes_ui()` / `morph_shapes_server()`: Shiny module for image morphing
+
+### Statistics
+- `detect_morphospace_gaps()`: Detect empty regions of the PCA morphospace
+- `compute_pca_saturation()`: Assess how PCA results change with sample size
+- `compute_morphospace_stability()`: Assess how stable the morphospace is across subsamples
 
 ### Interactive Application
-- `run_shape_app()`: Launch interactive Shiny application with all features
+- `run_shape_app()`: Launch the interactive Shiny application with all features
 
-## New Features: Image Morphing
+## Vignettes
 
-The package now includes a powerful image morphing module accessible through the Shiny app:
-
-1. **Upload and Preview**: Load images with automatic format detection
-2. **Smart Splitting**: Split images vertically or horizontally at any position
-3. **Mirroring Options**: Mirror left/right or top/bottom halves
-4. **Advanced Morphing**: Three morphing algorithms (Distance Transform, Linear, Spline)
-5. **Interactive Preview**: Animate through morphing sequences
-
-For detailed instructions, see `MORPH_SHAPES_GUIDE.md` or the quick reference in `MORPH_SHAPES_QUICKREF.md`.
+The package vignettes describe each section of the app in detail:
+`vignette("getting-started")`, `vignette("image-processing")`,
+`vignette("shape-analysis")`, `vignette("statistics")`, and
+`vignette("visualization")`.
 
 ## Requirements
 
-- R >= 4.0.0
+- R >= 4.1.0
 - Required packages: ggplot2, dplyr, tidyr, scales, readxl, openxlsx, magick, shiny, shinydashboard, DT, plotly, and others (see DESCRIPTION)
+
+### Optional 3D rotation video export
+
+Ordinary plotting and interactive HTML export do not require the video packages.
+To export rotation videos, install them explicitly:
+
+```r
+install.packages(c("av", "webshot2", "chromote"))
+```
+
+Video export also requires Pandoc and a Chromium-based browser such as Chrome or
+Edge. If the browser is not detected, set `CHROMOTE_CHROME` to its executable path.
+The app reports missing video packages without installing them automatically.
 
 ## Citation
 
@@ -109,7 +123,7 @@ For detailed attribution information, see `ATTRIBUTION.md`.
 
 ## License
 
-MIT License
+GPL (>= 3); see [LICENSE.md](LICENSE.md).
 
 This package incorporates code adapted from Momocs (https://github.com/MomX/Momocs), which is licensed under GPL-2 | GPL-3.
 

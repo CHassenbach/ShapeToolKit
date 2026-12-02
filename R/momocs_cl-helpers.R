@@ -1,4 +1,4 @@
-﻿# Momocs class helpers
+# Momocs class helpers
 #
 # This file contains code adapted from the Momocs package
 # (https://github.com/MomX/Momocs)
@@ -7,103 +7,29 @@
 # Reference: Bonhomme et al. (2014) J. Stat. Softw. 56(13). doi:10.18637/jss.v056.i13
 
 # class appenders ------------------------------------------
-.prepend_class <- function(x, class_to_add){
-  if (!(class_to_add %in% class(x)))
-    class(x) %<>% c(class_to_add, .)
-  x
-}
-
-.append_class <- function(x, class_to_add){
-  if (!(class_to_add %in% class(x)))
-    class(x) %<>% c(., class_to_add)
-  x
-}
 
 # class testers -------------
-#' Class and component testers
-#'
-#' Class testers test if any of the classes of an object _is_ of a given class. For instance
-#' `is_PCA` on a [PCA] object (of classes `PCA` and `prcomp`) will return `TRUE`.
-#' Component testers check if _there_is_ a particular component (eg `$fac`, etc.) in an object.
-#' @param x the object to test
-#' @return `logical`
-#' @examples
-#' t <- seq(0, 2 * pi, length.out = 40)
-#' shp <- cbind(cos(t), sin(t))
-#' coo_obj <- Out(list(shp))
-#' ldk_obj <- structure(list(), class = "Ldk")
-#' is_Coo(coo_obj)
-#' is_Out(coo_obj)
-#' is_Ldk(ldk_obj)
-#' is_ldk(coo_obj)
-#' @name is
-#' @export
-is_Coo <- function(x){
-  ifelse(any(class(x) == "Coo"), TRUE, FALSE)
-}
 
 #' @rdname is
-#' @export
+#' @noRd
 is_PCA <- function(x){
   ifelse(any(class(x) == "PCA"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
-is_LDA <- function(x){
-  ifelse(any(class(x) == "LDA"), TRUE, FALSE)
-}
-
-#' @rdname is
-#' @export
+#' @noRd
 is_Out <- function(x){
   ifelse(any(class(x) == "Out"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
-is_Opn <- function(x){
-  ifelse(any(class(x) == "Opn"), TRUE, FALSE)
-}
-
-#' @rdname is
-#' @export
+#' @noRd
 is_Ldk <- function(x){
   ifelse(any(class(x) == "Ldk"), TRUE, FALSE)
 }
 
 #' @rdname is
-#' @export
-is_Coe <- function(x){
-  ifelse(any(class(x) == "Coe"), TRUE, FALSE)
-}
-
-#' @rdname is
-#' @export
-is_OutCoe <- function(x){
-  ifelse(any(class(x) == "OutCoe"), TRUE, FALSE)
-}
-
-#' @rdname is
-#' @export
-is_OpnCoe <- function(x){
-  ifelse(any(class(x) == "OpnCoe"), TRUE, FALSE)
-}
-
-#' @rdname is
-#' @export
-is_LdkCoe <- function(x){
-  ifelse(any(class(x) == "LdkCoe"), TRUE, FALSE)
-}
-
-#' @rdname is
-#' @export
-is_TraCoe <- function(x){
-  ifelse(any(class(x) == "TraCoe"), TRUE, FALSE)
-}
-
-#' @rdname is
-#' @export
+#' @noRd
 is_shp <- function(x){
   if (is.matrix(x))
     if (ncol(x)==2 & all(!is.na(x)))
@@ -112,20 +38,16 @@ is_shp <- function(x){
 }
 
 #' @rdname is
-#' @export
+#' @noRd
 is_fac <- function(x) length(x$fac) > 0
 
 #' @rdname is
-#' @export
+#' @noRd
 is_ldk   <- function(x) length(x$ldk) > 0
 
 #' @rdname is
-#' @export
+#' @noRd
 is_slidings   <- function(x) length(x$slidings) > 0
-
-#' @rdname is
-#' @export
-is_links <- function(x) is.matrix(x$links)
 
 # outliers ---------
 
@@ -189,13 +111,13 @@ which_out.Coe <- function(x, conf=1e-3, nax=0.99, ...){
 
 #' @export
 which_out.Ldk <- function(x, conf=1e-3, ...){
-  arr <- x$coo %>% l2a %>% apply(1:2, function(.) dnorm(., mean(.), sd(.)))
+  arr <- x$coo %>% l2a %>% apply(1:2, function(v) dnorm(v, mean(v), sd(v)))
   out <- which(arr < conf, arr.ind=TRUE)
   if (nrow(out)==0){
     return(NA)
   } else {
-    message("found ", nrow(arr), " possible outliers")
-    data.frame(shape=names(x)[out[, 1]],
+    message("found ", nrow(out), " possible outliers")
+    data.frame(shape=names(x$coo)[out[, 1]],
                id=out[, 1],
                row=out[, 2],
                coordinate=c("x", "y")[out[, 3]])
@@ -272,3 +194,10 @@ verify.Coo <- function(Coo){
 }
 
 ##### End Miscellaneous
+
+#' @rdname is
+#' @noRd
+is_Opn <- function(x){
+  ifelse(any(class(x) == "Opn"), TRUE, FALSE)
+}
+

@@ -489,7 +489,7 @@ elbow_plot <- function(data,
       color = params$styling$point_color
     ) +
     ggplot2::geom_line(
-      size = params$styling$line_size,
+      linewidth = params$styling$line_size,
       color = params$styling$line_color
     ) +
     ggplot2::labs(
