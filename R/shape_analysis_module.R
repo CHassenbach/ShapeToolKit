@@ -79,6 +79,11 @@ shape_analysis_ui <- function(id) {
           helpText("All imported outlines are centered for comparison, without rotating them. Select an image to highlight its outline in red and identify suspicious imports. These are the extracted outlines, not Fourier reconstructions."),
           checkboxInput(ns("outline_scale"), "Scale outlines to the same centroid size", value = TRUE),
           uiOutput(ns("outline_file_ui")),
+          tags$div(
+            class = "btn-group", role = "group",
+            actionButton(ns("outline_prev"), "Previous", icon = icon("chevron-left")),
+            actionButton(ns("outline_next"), "Next", icon = icon("chevron-right"))
+          ),
           plotOutput(ns("outline_overlay"), height = 500),
           br(),
           plotOutput(ns("pc_plot"), height = 400),
@@ -89,6 +94,13 @@ shape_analysis_ui <- function(id) {
       )
     )
   )
+}
+
+# Index of the outline to highlight after stepping by `delta`; a missing
+# current selection (NA) counts as "none" and steps to the first or last shape.
+step_outline_index <- function(current, delta, n) {
+  if (is.na(current)) current <- 0L
+  min(max(current + delta, 1L), n)
 }
 
 #' Shape Analysis Module Server
@@ -493,6 +505,16 @@ shape_analysis_server <- function(id, store = NULL) {
                               stats::setNames(as.character(seq_along(outlines)), labels)),
                   selected = "")
     })
+
+    step_outline_file <- function(delta) {
+      n <- length(results()$imported_outlines)
+      if (n == 0L) return()
+      current <- suppressWarnings(as.integer(input$outline_file))
+      target <- step_outline_index(current, delta, n)
+      updateSelectInput(session, "outline_file", selected = as.character(target))
+    }
+    observeEvent(input$outline_next, step_outline_file(1L))
+    observeEvent(input$outline_prev, step_outline_file(-1L))
 
     outline_coordinates <- reactive({
       res <- results(); req(length(res$imported_outlines) > 0L)

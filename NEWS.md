@@ -2,6 +2,10 @@
 
 ## ShapeToolKit 0.1.0
 
+* The Shape Analysis outline overlay has Previous and Next buttons next to the
+  "Highlight an imported shape" dropdown, so imported shapes can be reviewed in
+  order without selecting each one from the list.
+
 * Interactive 2D morphospace plots are now built directly with plotly instead of
   converting the ggplot with `plotly::ggplotly()`, which failed for every plot
   with the installed ggplot2 4.0.4. Hover text shows IDs and coordinates rounded
