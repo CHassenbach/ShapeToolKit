@@ -119,7 +119,7 @@ Out.Coo <- function(x, fac = data.frame(), ldk = list()) {
 #' methods(class='OutCoe')
 #' @export
 OutCoe <- function(coe = matrix(), fac = data.frame(), method,
-                   norm) {
+                   norm = NULL) {
   if (missing(method))
     stop("a method must be provided to OutCoe")
   OutCoe <- structure(list(coe = coe, fac = fac, method = method, norm = norm),

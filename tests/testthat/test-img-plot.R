@@ -1,0 +1,12 @@
+test_that("img_plot and img_plot0 draw a jpeg from a path or a matrix", {
+  pdf(NULL)
+  on.exit(dev.off())
+  img <- matrix(runif(20 * 30), 20, 30)
+  path <- tempfile(fileext = ".jpg")
+  on.exit(unlink(path), add = TRUE)
+  jpeg::writeJPEG(img, path)
+  expect_no_error(img_plot(path))
+  expect_no_error(img_plot0(path))
+  expect_no_error(img_plot(array(img, c(20, 30, 3))))
+  expect_no_error(img_plot0(array(img, c(20, 30, 3))))
+})

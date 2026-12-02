@@ -67,10 +67,10 @@ fac_dispatcher <- function(x, fac) {
 #' @aliases PCA
 #' @rdname PCA
 #' @param x a \code{Coe} object or an appropriate object (eg \link{prcomp}) for \code{as_PCA}
-#' @param fac any factor or data.frame to be passed to \code{as_PCA} and for use with \link{plot.PCA}
+#' @param fac any factor or data.frame to be passed to \code{as_PCA} and for use with the PCA plotters (eg \link{boxplot.PCA})
 #' @param scale. logical whether to scale the input data
 #' @param center logical whether to center the input data
-#' @return a 'PCA' object on which to apply \link{plot.PCA}, among others. This list has several
+#' @return a 'PCA' object on which to apply the PCA plotters (eg \link{boxplot.PCA}), among others. This list has several
 #' components, most of them inherited from the \code{prcomp} object:
 #' \enumerate{
 #'   \item \code{sdev} the standard deviations of the principal components
@@ -214,7 +214,9 @@ as_PCA.default <- function(x, fac){
   if (class(x)[1] != "PCA"){
     class(x) <- c("PCA", class(x))
     if (!missing(fac)) x$fac <- tibble::as_tibble(fac)
-    return(x)}}
+  }
+  x
+}
 
 #' @export
 print.PCA <- function(x, ...){
@@ -391,24 +393,20 @@ get_chull_area <- function (x, fac, xax = 1, yax = 2) {
   fac <- fac_dispatcher(x, fac)
   x <- x$x[, c(xax, yax)]
   # we prepare the list
-  res <- list()
+  res <- vector("list", nlevels(fac))
   # we loop over to extract subset of coordinates
   for (i in seq(along = levels(fac))) {
     xy.i <- x[fac == levels(fac)[i], ]
     # boring but prevents the numeric/2rows matrices
-    if (is.matrix(xy.i)) {
-      if (nrow(xy.i) > 2) {
-        res[[i]] <- coo_chull(xy.i)
-      }  else {
-        res[[i]] <- NULL
-      }
+    if (is.matrix(xy.i) && nrow(xy.i) > 2) {
+      res[[i]] <- coo_chull(xy.i)
     } else {
-      res[[i]] <- NULL
+      res[i] <- list(NULL)
     }
   }
   # we calculate the area and return the results
   names(res) <- levels(fac)
-  res <- lapply(res, coo_area)
+  res <- lapply(res, function(hull) if (is.null(hull)) NULL else coo_area(hull))
   return(res)
 }
 
@@ -427,7 +425,7 @@ get_chull_volume <- function (x, fac, xax = 1, yax = 2, zax = 3) {
   fac <- fac_dispatcher(x, fac)
   # we prepare the list
   x <- x$x[, c(xax, yax, zax)]
-  res <- list()
+  res <- vector("list", nlevels(fac))
   # we loop over to extract subset of coordinates
   for (i in seq(along = levels(fac))) {
     xy.i <- x[fac == levels(fac)[i], ]
@@ -436,10 +434,10 @@ get_chull_volume <- function (x, fac, xax = 1, yax = 2, zax = 3) {
       if (nrow(xy.i) >= 4) {
         res[[i]] <- geometry::convhulln(xy.i, options="FA")$vol
       }  else {
-        res[[i]] <- NULL
+        res[i] <- list(NULL)
       }
     } else {
-      res[[i]] <- NULL
+      res[i] <- list(NULL)
     }
   }
   # we calculate the area and return the results

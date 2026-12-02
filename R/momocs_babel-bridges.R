@@ -265,7 +265,7 @@ as_df.PCA <- function(x, retain, ...){
 
   # if retain is not provided, all returned
   if (missing(retain)){
-    retain <- nrow(scores_df)
+    retain <- ncol(scores_df)
   }
 
   # check for too ambitious

@@ -55,8 +55,8 @@ your data, or you can load one with **Load PCA Model**. Reconstruction is
 disabled while the 3D Specimen Viewer is on.
 
 Use **Open Interactive Plot in New Window** to view the plot in a separate
-window, or **Export as Interactive HTML** to save a self-contained file. In R,
-`convert_to_interactive_plot()` converts a ggplot object, and
+window, or **Export as Interactive HTML** to save a self-contained file. `convert_to_interactive_plot(data, x_col, y_col)` builds an interactive plotly
+scatter plot from a data frame, and
 `load_pca_model_for_plotting()` loads a PCA model from a folder of CSV files.
 
 ## Distributions

@@ -42,7 +42,6 @@ morphospace.pos <-
       return(pos)}
     # shapes covering the entire graph
     if (pos.shp == "full") {
-      # because of coord_equal in plot.PCA
       w <- max(.wdw.gg(gg)) * 0.45
       pos <- expand.grid(seq(-w, w, len = nr.shp),
                          seq(-w, w, len = nc.shp))

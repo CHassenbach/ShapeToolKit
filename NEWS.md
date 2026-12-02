@@ -2,6 +2,13 @@
 
 ## ShapeToolKit 0.1.0
 
+* Interactive 2D morphospace plots are now built directly with plotly instead of
+  converting the ggplot with `plotly::ggplotly()`, which failed for every plot
+  with the installed ggplot2 4.0.4. Hover text shows IDs and coordinates rounded
+  to 3 decimals, and clicks still reconstruct shapes from the morphospace.
+  `convert_to_interactive_plot()` now takes `(data, x_col, y_col, id_col,
+  source_id)` instead of a ggplot object, and builds its plot the same way.
+
 * The clustering module in Statistics has a new Gaussian mixture model (GMM)
   method. It fits the selected variables (at least two, for example PC1 to PC7),
   selects the number of components by BIC, and offers XLSX, CSV, RDS and PDF
@@ -30,6 +37,41 @@
   `split_image()` (vertical or horizontal split, with optional mirroring of
   the parts) and `cut_image_right_half()` (keep the left or right side, with an
   optional offset). Blank suffixes use the automatic `_left`/`_right` names.
+
+* Bug fixes in exported functions:
+  - `a2l()` now checks that its input is a 3-dimensional array. Previously the
+    check was always true, so 2-dimensional input was not rejected.
+  - `pix2chc()` no longer returns a vector for two identical points; it
+    returns a 1-row matrix, like other inputs.
+  - `tps2coo()` now parses curves from TPS files. Curve lines were removed
+    before they were read, so `cur` was always empty. The number of landmarks
+    per outline is now read correctly when the file starts with `LM=`.
+  - `which_out()` for `Ldk` objects now flags outliers. The standard deviation
+    was computed on single values and was `NA`, so nothing was flagged.
+  - `as_PCA()` returns an object that is already a `PCA` unchanged. Previously
+    it returned `NULL`.
+  - `get_chull_volume()` and `get_chull_area()` no longer fail when a group has
+    too few points; that group now returns `NULL`.
+  - `OutCoe()` no longer requires `norm`; it defaults to `NULL`.
+  - `as_df()` on a `PCA` object no longer prints a false "`retain` is too
+    ambitious" message when `retain` is omitted.
+  - `PCcontrib()` now varies the shapes and labels each facet with the axis
+    given in `nax`. Previously every facet showed PC1 variation, labelled
+    1, 2, ... instead of the requested axes.
+  - `import_Conte()` (used by `import_jpg1()` when you click a point inside the
+    shape) now moves up to the top edge before tracing. It used to move down,
+    which gave an outline that spilled outside the shape.
+  - `img_plot()` and `img_plot0()` no longer fail with "could not find function
+    `.title`". They use `graphics::title()` instead.
+  - `convert_to_interactive_plot()` now maps the hover text to the plotly
+    tooltip. The hover text was stored in the data but never mapped to the
+    `text` aesthetic, so the tooltip did not show the specimen ID.
+
+* Removed the exported `plot.PCA()` method. It always failed because it called
+  about 20 helper functions that are not defined in the package. Calling
+  `plot()` on a `PCA` object now uses R's default method, which does not draw a
+  PCA plot. For PCA plots use `boxplot.PCA()`, `PCcontrib()` or the morphospace
+  functions.
 
 * Breaking: the Momocs-derived helper functions `coo_*`, `calibrate_*`,
   `PCA2shp_*` and `is_*` are no longer exported and their help pages were

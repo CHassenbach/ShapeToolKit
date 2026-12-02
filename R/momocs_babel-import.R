@@ -80,8 +80,9 @@ import_txt <- function(txt.paths = .lf.auto(), ...) {
 #' @family import functions
 #' @export
 import_Conte <- function(img, x) {
-  while (abs(img[x[1], x[2]] - img[x[1] - 1, x[2]]) < 0.1) {
-    x[1] <- x[1] + 1
+  # move up to the top edge of the shape, so that the trace starts on it
+  while (x[1] > 1 && abs(img[x[1], x[2]] - img[x[1] - 1, x[2]]) < 0.1) {
+    x[1] <- x[1] - 1
   }
   a <- 1
   M <- matrix(c(0, -1, -1, -1, 0, 1, 1, 1, 1, 1, 0, -1, -1,
@@ -842,7 +843,7 @@ img_plot <- function(img) {
   # axes=TRUE, ann=TRUE)
   rasterImage(img, 1, 1, w, h, interpolate = FALSE)
   # rect(1, 1, w, h, col=NA, border='red')
-  .title(paste(w, h, sep = " x "))
+  title(main = paste(w, h, sep = " x "))
   box()
 }
 
@@ -872,7 +873,7 @@ img_plot0 <- function(img) {
   # axes=TRUE, ann=TRUE)
   rasterImage(img, 1, 1, w, h, interpolate = FALSE)
   rect(1, 1, w, h, col = NA, border = "red")
-  .title(paste(w, h, sep = " x "))
+  title(main = paste(w, h, sep = " x "))
   box()
 }
 
