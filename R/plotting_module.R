@@ -2951,6 +2951,14 @@ plotting_server <- function(id, data_reactive, store = NULL) {
   invisible(out_file)
 }
 
+#' Colourbar guide for gap overlay fill scales
+#'
+#' @return A \code{ggplot2} colourbar guide with ticks disabled.
+#' @keywords internal
+gap_colourbar_guide <- function() {
+  ggplot2::guide_colourbar(theme = ggplot2::theme(legend.ticks = ggplot2::element_blank()))
+}
+
 #' Add Gap Overlay to Plot
 #'
 #' Internal helper function to add morphospace gap overlay to an existing ggplot
@@ -3039,6 +3047,8 @@ plotting_server <- function(id, data_reactive, store = NULL) {
         high = high_color,
         midpoint = 0.5,
         limits = c(0, 1),
+        # Blank colourbar ticks: ggplot2 4.0.x fails to merge legend.ticks when a discrete colour legend is also shown
+        guide = gap_colourbar_guide(),
         name = {
           method <- gap_results$parameters$estimation_method
           if (!is.null(method) && identical(method, "bootstrap_mc")) {
@@ -3123,6 +3133,7 @@ plotting_server <- function(id, data_reactive, store = NULL) {
       ggplot2::scale_fill_gradientn(
         colors = topo_colors,
         limits = c(0, 1),
+        guide  = gap_colourbar_guide(),
         name   = "Elevation\n(1\u2212gap)"
       )
     
