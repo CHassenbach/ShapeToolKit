@@ -19,9 +19,10 @@
 #' @param start_point A character string specifying the starting point for alignment during shape
 #'   normalization. Options are "up", "left", "down", or "right". Default is "left".
 #' @param harmonics Integer. Number of harmonics to use for EFA. Default is NULL (automatic).
-#'   Automatic selection uses all specimens and selects 99 percent harmonic power
-#'   relative to a maximum of 50 harmonics (or the shortest outline's limit),
-#'   excluding the first harmonic.
+#'   Automatic selection selects 99 percent harmonic power relative to a maximum of
+#'   50 harmonics (or the shortest outline's limit), excluding the first harmonic.
+#'   It uses the specimens chosen by \code{harmonic_specimens}. Ignored when
+#'   \code{harmonics} is set.
 #' @param align_orientation Logical. If TRUE, orients each shape so the longest axis is horizontal
 #'   before EFA. Default is FALSE.
 #' @param verbose Logical. Should progress messages be printed? Default is TRUE.
@@ -35,6 +36,11 @@
 #' @param seed Random-number seed for automatic foreground searching. Default is 42.
 #'   Must be a whole number between 0 and 2147483647, or NULL to use the current
 #'   random state. This is distinct from the image pixels in \code{seed_points}.
+#' @param harmonic_specimens Integer or NULL. Number of specimens used to choose the number
+#'   of harmonics when \code{harmonics} is NULL. Specimens are picked evenly across the
+#'   imported set in file order, so the choice is reproducible. NULL (default) uses all
+#'   specimens. Values at or above the number of specimens also use all specimens.
+#'   The chosen harmonic count is then applied to every specimen.
 #'
 #' @return A list containing:
 #'   \describe{
@@ -111,12 +117,20 @@ shape_analysis <- function(shape_dir,
                           seed_points = NULL,
                           threshold = 0.5,
                           auto.notcentered = TRUE,
-                          seed = 42L) {
+                          seed = 42L,
+                          harmonic_specimens = NULL) {
   .validate_shape_import_settings(threshold, auto.notcentered)
   if (!is.null(seed) &&
       (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) ||
        seed < 0 || seed > .Machine$integer.max || seed != floor(seed))) {
     stop("'seed' must be NULL or a whole number between 0 and 2147483647.",
+         call. = FALSE)
+  }
+  if (!is.null(harmonic_specimens) &&
+      (!is.numeric(harmonic_specimens) || length(harmonic_specimens) != 1L ||
+       is.na(harmonic_specimens) || harmonic_specimens < 1 ||
+       harmonic_specimens != floor(harmonic_specimens))) {
+    stop("'harmonic_specimens' must be NULL or a whole number of at least 1.",
          call. = FALSE)
   }
   
@@ -172,7 +186,8 @@ shape_analysis <- function(shape_dir,
   # 'norm' controls whether Fourier coefficients are normalized to the first harmonic.
   # Use start = TRUE to set a consistent phasing across shapes.
   
-  efa_results <- .perform_efa(normalized_shapes, norm = norm, harmonics = harmonics, start = TRUE, verbose = verbose)
+  efa_results <- .perform_efa(normalized_shapes, norm = norm, harmonics = harmonics, start = TRUE,
+                              verbose = verbose, harmonic_specimens = harmonic_specimens)
   
   # Perform PCA ----
   if (verbose) message("Performing Principal Component Analysis...")
@@ -494,10 +509,19 @@ shape_analysis <- function(shape_dir,
 
 #' Perform Elliptical Fourier Analysis
 #' @noRd
-.perform_efa <- function(normalized_shapes, norm, harmonics, start = NULL, verbose) {
+.perform_efa <- function(normalized_shapes, norm, harmonics, start = NULL, verbose,
+                         harmonic_specimens = NULL) {
   tryCatch({
     # Build argument list to support optional 'start' parameter
     args <- list(x = normalized_shapes, norm = norm)
+    n_total <- length(normalized_shapes$coo)
+    if (is.null(harmonics) && !is.null(harmonic_specimens) && harmonic_specimens < n_total) {
+      harmonics <- .select_harmonic_count(normalized_shapes, harmonic_specimens)
+      if (verbose) {
+        message("Harmonics selected from ", harmonic_specimens, " of ", n_total,
+                " specimens: ", harmonics)
+      }
+    }
     if (!is.null(harmonics)) args$nb.h <- harmonics
     if (!is.null(start)) args$start <- start
     efa_results <- do.call(efourier, args)
@@ -507,6 +531,25 @@ shape_analysis <- function(shape_dir,
   }, error = function(e) {
     stop("Elliptical Fourier Analysis failed: ", e$message, call. = FALSE)
   })
+}
+
+#' Select the automatic harmonic count from evenly spaced specimens
+#' @noRd
+.select_harmonic_count <- function(shapes, harmonic_specimens) {
+  n_total <- length(shapes$coo)
+  idx <- round(seq(1, n_total, length.out = harmonic_specimens))
+  # Same ceiling as efourier.Out, computed over all specimens
+  calibration_max <- min(50L, floor(min(coo_nb(shapes) / 2)) - 1)
+  subset <- shapes
+  subset$coo <- shapes$coo[idx]
+  nb_h <- calibrate_harmonicpower_efourier(
+    subset, nb.h = calibration_max, thresh = 99, plot = FALSE
+  )$minh
+  if (is.na(nb_h)) {
+    stop("Could not determine the number of harmonics from the selected specimens. ",
+         "Increase 'harmonic_specimens' or set 'harmonics'.", call. = FALSE)
+  }
+  as.integer(unname(nb_h))
 }
 
 #' Perform Principal Component Analysis

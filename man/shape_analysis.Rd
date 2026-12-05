@@ -17,7 +17,8 @@ shape_analysis(
   seed_points = NULL,
   threshold = 0.5,
   auto.notcentered = TRUE,
-  seed = 42L
+  seed = 42L,
+  harmonic_specimens = NULL
 )
 }
 \arguments{
@@ -42,9 +43,10 @@ Must be between 1 and 50. Default is 10.}
 normalization. Options are "up", "left", "down", or "right". Default is "left".}
 
 \item{harmonics}{Integer. Number of harmonics to use for EFA. Default is NULL (automatic).
-Automatic selection uses all specimens and selects 99 percent harmonic power
-relative to a maximum of 50 harmonics (or the shortest outline's limit),
-excluding the first harmonic.}
+Automatic selection selects 99 percent harmonic power relative to a maximum of
+50 harmonics (or the shortest outline's limit), excluding the first harmonic.
+It uses the specimens chosen by \code{harmonic_specimens}. Ignored when
+\code{harmonics} is set.}
 
 \item{align_orientation}{Logical. If TRUE, orients each shape so the longest axis is horizontal
 before EFA. Default is FALSE.}
@@ -64,6 +66,12 @@ No graphics-device locator is opened by this analysis function.}
 \item{seed}{Random-number seed for automatic foreground searching. Default is 42.
 Must be a whole number between 0 and 2147483647, or NULL to use the current
 random state. This is distinct from the image pixels in \code{seed_points}.}
+
+\item{harmonic_specimens}{Integer or NULL. Number of specimens used to choose the number
+of harmonics when \code{harmonics} is NULL. Specimens are picked evenly across the
+imported set in file order, so the choice is reproducible. NULL (default) uses all
+specimens. Values at or above the number of specimens also use all specimens.
+The chosen harmonic count is then applied to every specimen.}
 }
 \value{
 A list containing:

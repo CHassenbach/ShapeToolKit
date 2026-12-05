@@ -2,6 +2,12 @@
 
 ## ShapeToolKit 0.1.0
 
+* Shape Analysis has a "Specimens for automatic harmonic selection" setting. It
+  limits the number of harmonics chosen automatically to evenly spaced specimens,
+  which saves time on large sets. `shape_analysis()` has a matching
+  `harmonic_specimens` argument. The default (all specimens) is unchanged, and the
+  setting is ignored when a fixed number of harmonics is given.
+
 * The Shape Analysis outline overlay has Previous and Next buttons next to the
   "Highlight an imported shape" dropdown, so imported shapes can be reviewed in
   order without selecting each one from the list.

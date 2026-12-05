@@ -42,6 +42,9 @@ shape_analysis_ui <- function(id) {
           selectInput(ns("start_point"), "Start point for alignment", choices = c("up","left","down","right"), selected = "left"),
           numericInput(ns("num_pcs"), "Number of PCs to plot (1-50)", value = 10, min = 1, max = 50, step = 1),
           numericInput(ns("harmonics"), "Harmonics (NULL for auto)", value = NA, min = 1, max = 100, step = 1),
+          numericInput(ns("harmonic_specimens"), "Specimens for automatic harmonic selection (empty = all)",
+                       value = NA, min = 1, step = 1),
+          helpText("Automatic harmonics are chosen from this many evenly spaced specimens to save time on large sets. Ignored when Harmonics is set."),
           numericInput(ns("threshold"), "Foreground threshold", value = 0.5, min = 0, max = 0.99, step = 0.05),
           helpText("Pixels at or below the threshold are foreground. Higher thresholds include lighter gray pixels."),
           numericInput(ns("seed"), "Random seed", value = 42, min = 0, max = 2147483647, step = 1),
@@ -439,6 +442,8 @@ shape_analysis_server <- function(id, store = NULL) {
       # Parse harmonics (NA => NULL)
       harm <- input$harmonics
       if (is.na(harm)) harm <- NULL
+      harm_specimens <- input$harmonic_specimens
+      if (length(harm_specimens) == 0L || is.na(harm_specimens)) harm_specimens <- NULL
 
       withProgress(message = "Running shape analysis...", value = 0, {
         incProgress(0.2, detail = "Processing shapes")
@@ -451,6 +456,7 @@ shape_analysis_server <- function(id, store = NULL) {
             num_pcs = as.integer(input$num_pcs),
             start_point = input$start_point,
             harmonics = if (is.null(harm)) NULL else as.integer(harm),
+            harmonic_specimens = if (is.null(harm_specimens)) NULL else as.integer(harm_specimens),
             seed_points = if (isTRUE(input$manual_seed)) seed_points() else NULL,
             threshold = input$threshold,
             auto.notcentered = !isTRUE(input$manual_seed),

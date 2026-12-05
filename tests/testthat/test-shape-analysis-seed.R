@@ -72,6 +72,30 @@ test_that("import progress reports the number of outlines rather than container 
   expect_length(shapes$coo, 5L)
 })
 
+test_that("harmonic_specimens selects automatic harmonics from a subset of specimens", {
+  path <- tempfile("shape-harmonic-specimens-")
+  dir.create(path)
+  on.exit(unlink(path, recursive = TRUE), add = TRUE)
+  input_path <- file.path(path, "input")
+  dir.create(input_path)
+  seeded_shape_images(input_path)
+
+  run <- function(...) {
+    shape_analysis(input_path, output_dir = path, output_file = "h.xlsx",
+                   num_pcs = 2, verbose = FALSE, ...)
+  }
+  full <- run()
+  expect_identical(run(harmonic_specimens = 5L)$efa_results$coe, full$efa_results$coe)
+
+  one <- run(harmonic_specimens = 1L)
+  harmonics <- ncol(one$efa_results$coe) / 4
+  expect_identical(run(harmonics = harmonics)$efa_results$coe, one$efa_results$coe)
+
+  for (bad in list(0, 1.5, NA, "2", c(1, 2))) {
+    expect_error(run(harmonic_specimens = bad), "'harmonic_specimens'")
+  }
+})
+
 test_that("analysis seeds are validated before filesystem work", {
   for (seed in list(NA_real_, NaN, Inf, -1, 0.5, 2147483648,
                    "42", TRUE, numeric(0), c(1, 2))) {
